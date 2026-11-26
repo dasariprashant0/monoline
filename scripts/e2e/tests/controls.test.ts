@@ -283,6 +283,32 @@ test('radio-group: arrows move focus and selection, wrap; one tab stop; horizont
   await p.key('ArrowRight');
   await h.expectActive('[role=radio]|=S', 'ArrowRight wraps');
   eq(await h.attr('[role=radio]|=S', 'aria-checked'), 'true', 'selection follows');
+  await p.key('ArrowDown');
+  await h.expectActive('[role=radio]|=S', 'a horizontal group ignores ArrowDown');
+  await p.key('End');
+  await h.expectActive('[role=radio]|=L', 'End');
+  await p.key('Home');
+  await h.expectActive('[role=radio]|=S', 'Home');
+  await p.key('Tab', 'shift');
+  await p.key('Tab');
+  await h.expectActive('[role=radio]|=S', 'Tab comes back to the checked radio only');
+});
+test('radio-group: in a form it submits the chosen value; Enter does nothing; Reset restores it', async (p) => {
+  await p.open('components/radio-group');
+  const ex = await p.example('In a form');
+  const sent = () => ex.prop('form', `(f) => [...new FormData(f)].map((x) => x.join('=')).join('&')`);
+  eq(await sent(), 'period=month', 'starts with month');
+  await ex.focus('[role=radio]|Every month');
+  await p.key('ArrowDown');
+  eq(await sent(), 'period=year', 'ArrowDown picks year');
+  await p.key('ArrowUp');
+  await p.key('Enter');
+  eq(await sent(), 'period=month', 'Enter does not change the choice');
+  await ex.click('span|Every year');
+  eq(await sent(), 'period=year', 'label click picks year');
+  await ex.click('button|Reset');
+  eq(await ex.attr('[role=radio]|Every month', 'aria-checked'), 'true', 'Reset picks month again');
+  eq(await sent(), 'period=month', 'Reset restores what the form sends');
 });
 
 // ---- otp-input
