@@ -21,12 +21,12 @@ export interface NotificationItem {
 export interface NotificationCenterProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** The notifications, newest first. You own this list: update it in the callbacks below. */
   notifications: NotificationItem[];
-  /** Called with the id when the user marks one notification as read. Hides that item's "Mark read" button once `read` is true. */
-  onMarkRead?: ((id: string) => void) | undefined;
-  /** Called when the user chooses "Mark all read". The button is disabled when nothing is unread. */
-  onMarkAllRead?: (() => void) | undefined;
-  /** Called when the user chooses "Clear all". The button is disabled when the list is empty. */
-  onClear?: (() => void) | undefined;
+  /** Called with the id when the user marks one notification as read. Hides that item's "Mark read" button once `read` is true. Required: without it the buttons are not rendered (ADR 0019). */
+  onMarkRead: (id: string) => void;
+  /** Called when the user chooses "Mark all read". The button is disabled when nothing is unread. Required: without it the button is not rendered. */
+  onMarkAllRead: () => void;
+  /** Called when the user chooses "Clear all". The button is disabled when the list is empty. Required: without it the button is not rendered. */
+  onClear: () => void;
   /** Name of the bell button and the panel. Default "Notifications". */
   label?: string | undefined;
   /** Shown when there are no notifications. Default "You're all caught up." */
@@ -75,12 +75,17 @@ export const NotificationCenter = forwardRef<HTMLSpanElement, NotificationCenter
           <div className="notification-center-head">
             <strong>{label}</strong>
             <span className="notification-center-actions">
-              <Button variant="ghost" size="sm" disabled={!unread} onClick={onMarkAllRead}>
-                Mark all read
-              </Button>
-              <Button variant="ghost" size="sm" disabled={!notifications.length} onClick={onClear}>
-                Clear all
-              </Button>
+              {/* A JavaScript caller can still omit a handler: render no button rather than an inert one. */}
+              {onMarkAllRead && (
+                <Button variant="ghost" size="sm" disabled={!unread} onClick={onMarkAllRead}>
+                  Mark all read
+                </Button>
+              )}
+              {onClear && (
+                <Button variant="ghost" size="sm" disabled={!notifications.length} onClick={onClear}>
+                  Clear all
+                </Button>
+              )}
             </span>
           </div>
           {notifications.length === 0 ? (
@@ -97,12 +102,12 @@ export const NotificationCenter = forwardRef<HTMLSpanElement, NotificationCenter
                     {n.description && <span className="notification-center-desc">{n.description}</span>}
                     {n.time && <span className="notification-center-time">{n.time}</span>}
                   </div>
-                  {!n.read && (
+                  {!n.read && onMarkRead && (
                     <Button
                       variant="ghost"
                       size="sm"
                       aria-label={`Mark read: ${n.title}`}
-                      onClick={() => onMarkRead?.(n.id)}
+                      onClick={() => onMarkRead(n.id)}
                     >
                       Mark read
                     </Button>

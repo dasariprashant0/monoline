@@ -21,8 +21,8 @@ export interface BlockLoginProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   description?: ReactNode | undefined;
   /** Text of the submit button. Default "Sign in". */
   submitLabel?: ReactNode | undefined;
-  /** Called with the values once they pass validation. */
-  onSubmit?: ((values: LoginValues) => void) | undefined;
+  /** Called with the values once they pass validation. Required: without it the submit button is not rendered, since the form has nowhere to send the values (ADR 0019). */
+  onSubmit: (values: LoginValues) => void;
   /** Shows a spinner on the submit button while you sign in. */
   loading?: boolean | undefined;
   /** Links under the form: forgot password, create an account. */
@@ -80,7 +80,7 @@ export const BlockLogin = forwardRef<HTMLElement, BlockLoginProps>(function Bloc
           else if (!/^\S+@\S+\.\S+$/.test(email)) next.push({name: 'email', message: m.emailInvalid});
           if (!password) next.push({name: 'password', message: m.password});
           setErrors(next);
-          if (!next.length) onSubmit?.({email, password});
+          if (!next.length) onSubmit({email, password});
         }}
       >
         <Field label="Email" required error={msg('email')}>
@@ -89,11 +89,14 @@ export const BlockLogin = forwardRef<HTMLElement, BlockLoginProps>(function Bloc
         <Field label="Password" required error={msg('password')}>
           <PasswordInput name="password" autoComplete="current-password" />
         </Field>
-        <FormActions>
-          <Button type="submit" variant="solid" loading={loading}>
-            {submitLabel}
-          </Button>
-        </FormActions>
+        {/* A JavaScript caller can still omit onSubmit: render no submit button rather than an inert one. */}
+        {typeof onSubmit === 'function' && (
+          <FormActions>
+            <Button type="submit" variant="solid" loading={loading}>
+              {submitLabel}
+            </Button>
+          </FormActions>
+        )}
       </Form>
       {footer && <div className="block-login-footer">{footer}</div>}
     </section>

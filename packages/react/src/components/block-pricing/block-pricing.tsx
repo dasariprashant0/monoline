@@ -24,13 +24,11 @@ export interface PricingTier {
   highlighted?: boolean | undefined;
 }
 
-export interface BlockPricingProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'onSelect'> {
+interface PricingBase extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'onSelect'> {
   /** Section heading shown above the tiers. */
   title: ReactNode;
   /** Optional muted line under the heading. */
   description?: ReactNode | undefined;
-  /** The plans to compare, each with a name, monthly and yearly price, features and a call to action. */
-  tiers: PricingTier[];
   /** Start on yearly billing. */
   defaultInterval?: PricingInterval | undefined;
   /** Overrides for the built-in English texts (Monthly, Yearly, Billing period, Popular, / month, / year); use it to translate. */
@@ -45,11 +43,26 @@ export interface BlockPricingProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
     | undefined;
   /** Renders a tier's link (the ones with `href`), so a client router can handle the click. Default a plain `<a href>`. */
   renderLink?: RenderLink | undefined;
-  /** Called when a tier's button (one without `href`) is pressed. */
-  onSelect?: ((tier: PricingTier, interval: PricingInterval) => void) | undefined;
   /** Outline level of the section title, 1 to 5. Default 2; each tier name is one level lower. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | undefined;
 }
+
+/** Props of `BlockPricing`. `onSelect` is required unless every tier links out with `href` (ADR 0019). */
+export type BlockPricingProps = PricingBase &
+  (
+    | {
+        /** The plans to compare, each with a name, monthly and yearly price, features and a call to action. */
+        tiers: PricingTier[];
+        /** Called when a tier's button (one without `href`) is pressed. Required unless every tier has `href`; a tier with neither renders no button. */
+        onSelect: (tier: PricingTier, interval: PricingInterval) => void;
+      }
+    | {
+        /** The plans to compare, each with a name, monthly and yearly price, features and a call to action. */
+        tiers: (PricingTier & {href: string})[];
+        /** Not needed when every tier links out with `href`. */
+        onSelect?: undefined;
+      }
+  );
 
 /** Plan cards with a monthly or yearly switch. Prices are copy you pass in; the block does no maths. */
 export const BlockPricing = forwardRef<HTMLElement, BlockPricingProps>(function BlockPricing(
@@ -128,9 +141,12 @@ export const BlockPricing = forwardRef<HTMLElement, BlockPricingProps>(function 
                   )}
                 </Button>
               ) : (
-                <Button variant={tier.highlighted ? 'solid' : 'line'} onClick={() => onSelect?.(tier, interval)}>
-                  {tier.ctaLabel}
-                </Button>
+                // A JavaScript caller can still omit onSelect: render no button rather than an inert one.
+                onSelect && (
+                  <Button variant={tier.highlighted ? 'solid' : 'line'} onClick={() => onSelect(tier, interval)}>
+                    {tier.ctaLabel}
+                  </Button>
+                )
               )}
             </li>
           ))}

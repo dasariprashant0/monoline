@@ -1,11 +1,13 @@
+import {useState} from 'react';
 import type {Demo} from '../../demo';
 import {BlockSettingsForm} from './block-settings-form';
 
-export const demos: Demo[] = [
-  {
-    title: 'Account settings',
-    render: () => (
+function Settings() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
       <BlockSettingsForm
+        onSubmit={(values) => setStatus(`Saved: ${Object.keys(values).length} settings.`)}
         title="Settings"
         description="Changes apply to your account."
         sections={[
@@ -51,6 +53,9 @@ export const demos: Demo[] = [
           },
         ]}
       />
-    ),
-  },
-];
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+export const demos: Demo[] = [{title: 'Account settings', render: () => <Settings />}];

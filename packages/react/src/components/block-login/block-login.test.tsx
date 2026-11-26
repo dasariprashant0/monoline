@@ -1,11 +1,11 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
-import {BlockLogin} from './block-login';
+import {BlockLogin, type BlockLoginProps} from './block-login';
 
 describe('BlockLogin', () => {
   it('renders an h1 title, fields and submit', () => {
-    render(<BlockLogin />);
+    render(<BlockLogin onSubmit={() => {}} />);
     expect(screen.getByRole('heading', {level: 1, name: 'Sign in'})).toBeInTheDocument();
     expect(screen.getByLabelText(/Email/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Password/)).toBeInTheDocument();
@@ -21,13 +21,13 @@ describe('BlockLogin', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
   it('moves focus to the field from the summary link', async () => {
-    render(<BlockLogin />);
+    render(<BlockLogin onSubmit={() => {}} />);
     await userEvent.click(screen.getByRole('button', {name: 'Sign in'}));
     await userEvent.click(screen.getByRole('link', {name: 'Enter your email.'}));
     expect(screen.getByLabelText(/Email/)).toHaveFocus();
   });
   it('rejects a malformed email', async () => {
-    render(<BlockLogin />);
+    render(<BlockLogin onSubmit={() => {}} />);
     await userEvent.type(screen.getByLabelText(/Email/), 'nope');
     await userEvent.type(screen.getByLabelText(/Password/), 'secret');
     await userEvent.click(screen.getByRole('button', {name: 'Sign in'}));
@@ -44,14 +44,19 @@ describe('BlockLogin', () => {
   });
   it('forwards ref', () => {
     const ref = {current: null as HTMLElement | null};
-    render(<BlockLogin ref={ref} footer={<a href="/x">Create an account</a>} />);
+    render(<BlockLogin onSubmit={() => {}} ref={ref} footer={<a href="/x">Create an account</a>} />);
     expect(ref.current).toBeInstanceOf(HTMLElement);
     expect(screen.getByRole('link', {name: 'Create an account'})).toBeInTheDocument();
   });
   it('has no axe violations, with and without errors', async () => {
-    const {container} = render(<BlockLogin description="Welcome back." />);
+    const {container} = render(<BlockLogin onSubmit={() => {}} description="Welcome back." />);
     expect(await axe(container)).toHaveNoViolations();
     await userEvent.click(screen.getByRole('button', {name: 'Sign in'}));
     expect(await axe(container)).toHaveNoViolations();
+  });
+  it('renders no submit button when a JavaScript caller leaves out onSubmit', () => {
+    const props = {} as unknown as BlockLoginProps;
+    render(<BlockLogin {...props} />);
+    expect(screen.queryByRole('button', {name: 'Sign in'})).toBeNull();
   });
 });

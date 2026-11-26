@@ -1,11 +1,13 @@
+import {useState} from 'react';
 import type {Demo} from '../../demo';
 import {BlockPricing} from './block-pricing';
 
-export const demos: Demo[] = [
-  {
-    title: 'Three plans',
-    render: () => (
+function Plans() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
       <BlockPricing
+        onSelect={(tier, interval) => setStatus(`Chose ${String(tier.name)}, billed ${interval}.`)}
         title="Simple pricing"
         description="Switch to yearly for two months free."
         tiers={[
@@ -35,6 +37,9 @@ export const demos: Demo[] = [
           },
         ]}
       />
-    ),
-  },
-];
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+export const demos: Demo[] = [{title: 'Three plans', render: () => <Plans />}];

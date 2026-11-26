@@ -22,8 +22,8 @@ export interface BlockSignupProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   description?: ReactNode | undefined;
   /** Text of the submit button. Default "Create account". */
   submitLabel?: ReactNode | undefined;
-  /** Called with the values once they pass validation. */
-  onSubmit?: ((values: SignupValues) => void) | undefined;
+  /** Called with the values once they pass validation. Required: without it the submit button is not rendered, since the form has nowhere to send the values (ADR 0019). */
+  onSubmit: (values: SignupValues) => void;
   /** Shows a spinner on the submit button while you sign in. */
   loading?: boolean | undefined;
   /** Links under the form: forgot password, create an account. */
@@ -91,7 +91,7 @@ export const BlockSignup = forwardRef<HTMLElement, BlockSignupProps>(function Bl
           if (!password) next.push({name: 'password', message: m.password});
           else if (password.length < passwordMin) next.push({name: 'password', message: m.passwordShort});
           setErrors(next);
-          if (!next.length) onSubmit?.({name, email, password});
+          if (!next.length) onSubmit({name, email, password});
         }}
       >
         <Field label="Name" required error={msg('name')}>
@@ -103,11 +103,14 @@ export const BlockSignup = forwardRef<HTMLElement, BlockSignupProps>(function Bl
         <Field label="Password" required hint={`At least ${passwordMin} characters.`} error={msg('password')}>
           <PasswordInput name="password" autoComplete="new-password" />
         </Field>
-        <FormActions>
-          <Button type="submit" variant="solid" loading={loading}>
-            {submitLabel}
-          </Button>
-        </FormActions>
+        {/* A JavaScript caller can still omit onSubmit: render no submit button rather than an inert one. */}
+        {typeof onSubmit === 'function' && (
+          <FormActions>
+            <Button type="submit" variant="solid" loading={loading}>
+              {submitLabel}
+            </Button>
+          </FormActions>
+        )}
       </Form>
       {footer && <div className="block-signup-footer">{footer}</div>}
     </section>

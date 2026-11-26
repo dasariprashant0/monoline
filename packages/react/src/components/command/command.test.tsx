@@ -100,4 +100,10 @@ describe('Command', () => {
     rerender(<Command items={items} open onOpenChange={() => {}} />);
     expect(await screen.findByRole('combobox')).toHaveValue('');
   });
+  it('lists no item that a JavaScript caller left without onSelect', () => {
+    const items = [...make(), {id: 'inert', label: 'Does nothing'}] as unknown as CommandItem[];
+    render(<Command defaultOpen items={items} />);
+    expect(screen.queryByRole('option', {name: /Does nothing/})).toBeNull();
+    expect(screen.getByRole('option', {name: /New file/})).toBeInTheDocument();
+  });
 });
