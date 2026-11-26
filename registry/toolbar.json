@@ -4,7 +4,9 @@
   "category": "buttons",
   "description": "A row of related controls that share one tab stop and arrow-key movement.",
   "status": "stable",
-  "primitive": "radix-ui/Toolbar",
+  "uses": [
+    "direction-provider"
+  ],
   "css": [
     {
       "path": "packages/css/src/components/toolbar.css",
@@ -12,8 +14,9 @@
     }
   ],
   "a11y": [
-    "role=\"toolbar\" with a required name; one Tab stop, arrow keys move between controls.",
-    "Home and End jump to the first and last control."
+    "role=\"toolbar\" with a required name and aria-orientation; one Tab stop, arrow keys move between controls and wrap, disabled controls are skipped, ArrowLeft and ArrowRight swap in rtl.",
+    "Home and End jump to the first and last control.",
+    "Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative."
   ],
   "keywords": [
     "formatting bar",
@@ -31,9 +34,7 @@
     "packages/react/src/components/toolbar/toolbar.tsx"
   ],
   "related": [
-    "button",
-    "button-group",
-    "copy-button"
+    "direction-provider"
   ],
   "props": [
     {
@@ -45,6 +46,84 @@
           "optional": false,
           "default": null,
           "description": "Names the toolbar, for example \"Text formatting\"."
+        },
+        {
+          "name": "orientation",
+          "type": "Orientation",
+          "optional": true,
+          "default": "'horizontal'",
+          "description": "`horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down)."
+        },
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "optional": true,
+          "default": null,
+          "description": "Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Arrow past the last control wraps to the first, and back. Default true."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the toolbar's props onto its only child instead of a `div`."
+        }
+      ]
+    },
+    {
+      "name": "ToolbarButtonProps",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the button's props onto its only child instead of a `button`."
+        }
+      ]
+    },
+    {
+      "name": "ToolbarLinkProps",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the link's props onto its only child instead of an `a`."
+        }
+      ]
+    },
+    {
+      "name": "ToolbarSeparatorProps",
+      "props": [
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Purely visual: `role=\"none\"` instead of `separator`. Default false."
+        },
+        {
+          "name": "orientation",
+          "type": "Orientation",
+          "optional": true,
+          "default": "'horizontal'",
+          "description": "Defaults to across the toolbar: `vertical` in a horizontal toolbar and the other way round."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the separator's props onto its only child instead of a `div`."
         }
       ]
     }
@@ -63,22 +142,37 @@
     "toolbar-item",
     "toolbar-sep"
   ],
-  "dependencies": {
-    "radix-ui": "^1.4.2"
-  },
+  "dependencies": {},
   "source": [
     {
       "path": "packages/react/src/components/toolbar/index.ts",
-      "content": "export {Toolbar, ToolbarButton, ToolbarSeparator, ToolbarLink} from './toolbar';\nimport type {ComponentPropsWithoutRef} from 'react';\nimport type {Toolbar, ToolbarButton, ToolbarSeparator, ToolbarLink} from './toolbar';\n/** Props of `Toolbar`. */\nexport type ToolbarProps = ComponentPropsWithoutRef<typeof Toolbar>;\n/** Props of `ToolbarButton`. */\nexport type ToolbarButtonProps = ComponentPropsWithoutRef<typeof ToolbarButton>;\n/** Props of `ToolbarSeparator`. */\nexport type ToolbarSeparatorProps = ComponentPropsWithoutRef<typeof ToolbarSeparator>;\n/** Props of `ToolbarLink`. */\nexport type ToolbarLinkProps = ComponentPropsWithoutRef<typeof ToolbarLink>;\n"
+      "content": "export {Toolbar, ToolbarButton, ToolbarSeparator, ToolbarLink} from './toolbar';\nexport type {ToolbarProps, ToolbarButtonProps, ToolbarSeparatorProps, ToolbarLinkProps} from './toolbar';\n"
     },
     {
       "path": "packages/react/src/components/toolbar/meta.json",
-      "content": "{\"name\":\"toolbar\",\"title\":\"Toolbar\",\"category\":\"buttons\",\"description\":\"A row of related controls that share one tab stop and arrow-key movement.\",\"status\":\"stable\",\"primitive\":\"radix-ui/Toolbar\",\"css\":[\"toolbar.css\"],\"a11y\":[\"role=\\\"toolbar\\\" with a required name; one Tab stop, arrow keys move between controls.\",\"Home and End jump to the first and last control.\"],\"keywords\":[\"formatting bar\",\"actions\",\"editor\"]}\n"
+      "content": "{\"name\":\"toolbar\",\"title\":\"Toolbar\",\"category\":\"buttons\",\"description\":\"A row of related controls that share one tab stop and arrow-key movement.\",\"status\":\"stable\",\"uses\":[\"direction-provider\"],\"css\":[\"toolbar.css\"],\"a11y\":[\"role=\\\"toolbar\\\" with a required name and aria-orientation; one Tab stop, arrow keys move between controls and wrap, disabled controls are skipped, ArrowLeft and ArrowRight swap in rtl.\",\"Home and End jump to the first and last control.\",\"Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative.\"],\"keywords\":[\"formatting bar\",\"actions\",\"editor\"]}\n"
     },
     {
       "path": "packages/react/src/components/toolbar/toolbar.tsx",
-      "content": "import {forwardRef, type ComponentPropsWithoutRef, type ElementRef} from 'react';\nimport {Toolbar as Radix} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\ntype RootProps = Omit<ComponentPropsWithoutRef<typeof Radix.Root>, 'aria-label'> & {\n  /** Names the toolbar, for example \"Text formatting\". */\n  'aria-label': string;\n};\n\n/** Props of Toolbar: `orientation`, `dir`, `loop`. */\nexport type ToolbarProps = RootProps;\n\n/** A single tab stop that groups related controls; arrow keys move between them. Requires an `aria-label`. */\nexport const Toolbar = forwardRef<ElementRef<typeof Radix.Root>, RootProps>(function Toolbar(\n  {className, ...rest},\n  ref,\n) {\n  return <Radix.Root ref={ref} className={cx('toolbar', className)} {...rest} />;\n});\n/** A button inside the toolbar. */\nexport const ToolbarButton = forwardRef<ElementRef<typeof Radix.Button>, ComponentPropsWithoutRef<typeof Radix.Button>>(\n  function ToolbarButton({className, ...rest}, ref) {\n    return <Radix.Button ref={ref} className={cx('toolbar-item', className)} {...rest} />;\n  },\n);\n/** A link inside the toolbar. */\nexport const ToolbarLink = forwardRef<ElementRef<typeof Radix.Link>, ComponentPropsWithoutRef<typeof Radix.Link>>(\n  function ToolbarLink({className, ...rest}, ref) {\n    return <Radix.Link ref={ref} className={cx('toolbar-item', className)} {...rest} />;\n  },\n);\n/** A thin divider between groups of controls. */\nexport const ToolbarSeparator = forwardRef<\n  ElementRef<typeof Radix.Separator>,\n  ComponentPropsWithoutRef<typeof Radix.Separator>\n>(function ToolbarSeparator({className, ...rest}, ref) {\n  return <Radix.Separator ref={ref} className={cx('toolbar-sep', className)} {...rest} />;\n});\n"
+      "content": "'use client';\nimport {\n  createContext,\n  forwardRef,\n  useContext,\n  type AnchorHTMLAttributes,\n  type ButtonHTMLAttributes,\n  type HTMLAttributes,\n} from 'react';\nimport {cx} from '../../utils/cx';\nimport {chain, useRovingFocus} from '../../utils/roving-focus';\nimport {Slot} from '../../utils/slot';\nimport {useDirection} from '../direction-provider';\n\ntype Orientation = 'horizontal' | 'vertical';\nconst OrientationCtx = createContext<Orientation>('horizontal');\n\n/** Props of Toolbar: `orientation`, `dir`, `loop`. */\nexport interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'dir'> {\n  /** Names the toolbar, for example \"Text formatting\". */\n  'aria-label': string;\n  /** `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down). */\n  orientation?: Orientation | undefined;\n  /** Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`. */\n  dir?: 'ltr' | 'rtl' | undefined;\n  /** Arrow past the last control wraps to the first, and back. Default true. */\n  loop?: boolean | undefined;\n  /** Renders the toolbar's props onto its only child instead of a `div`. */\n  asChild?: boolean | undefined;\n}\n\n/** A single tab stop that groups related controls; arrow keys, Home and End move between them, skipping disabled ones. Requires an `aria-label`. */\nexport const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(\n  {className, orientation = 'horizontal', dir: dirProp, loop, asChild, ...rest},\n  ref,\n) {\n  const dir = useDirection(dirProp);\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <OrientationCtx.Provider value={orientation}>\n      <Comp\n        role=\"toolbar\"\n        aria-orientation={orientation}\n        dir={dir}\n        data-orientation={orientation}\n        {...rest}\n        {...useRovingFocus({orientation, dir, loop}, ref, rest)}\n        className={cx('toolbar', className)}\n      />\n    </OrientationCtx.Provider>\n  );\n});\n\n/** Props of ToolbarButton. */\nexport interface ToolbarButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n  /** Renders the button's props onto its only child instead of a `button`. */\n  asChild?: boolean | undefined;\n}\n\n/** A button inside the toolbar. */\nexport const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(function ToolbarButton(\n  {className, asChild, ...rest},\n  ref,\n) {\n  const Comp = asChild ? Slot : 'button';\n  return (\n    <Comp\n      type=\"button\"\n      data-orientation={useContext(OrientationCtx)}\n      data-roving-item=\"\"\n      {...rest}\n      ref={ref}\n      className={cx('toolbar-item', className)}\n    />\n  );\n});\n\n/** Props of ToolbarLink. */\nexport interface ToolbarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {\n  /** Renders the link's props onto its only child instead of an `a`. */\n  asChild?: boolean | undefined;\n}\n\n/** A link inside the toolbar. Space follows it too, like the buttons beside it. */\nexport const ToolbarLink = forwardRef<HTMLAnchorElement, ToolbarLinkProps>(function ToolbarLink(\n  {className, asChild, onKeyDown, ...rest},\n  ref,\n) {\n  const Comp = asChild ? Slot : 'a';\n  return (\n    <Comp\n      data-orientation={useContext(OrientationCtx)}\n      data-roving-item=\"\"\n      {...rest}\n      ref={ref}\n      className={cx('toolbar-item', className)}\n      onKeyDown={chain(onKeyDown, (e) => {\n        if (e.target === e.currentTarget && e.key === ' ') e.currentTarget.click();\n      })}\n    />\n  );\n});\n\n/** Props of ToolbarSeparator. */\nexport interface ToolbarSeparatorProps extends HTMLAttributes<HTMLDivElement> {\n  /** Purely visual: `role=\"none\"` instead of `separator`. Default false. */\n  decorative?: boolean | undefined;\n  /** Defaults to across the toolbar: `vertical` in a horizontal toolbar and the other way round. */\n  orientation?: Orientation | undefined;\n  /** Renders the separator's props onto its only child instead of a `div`. */\n  asChild?: boolean | undefined;\n}\n\n/** A thin divider between groups of controls. */\nexport const ToolbarSeparator = forwardRef<HTMLDivElement, ToolbarSeparatorProps>(function ToolbarSeparator(\n  {className, decorative, orientation, asChild, ...rest},\n  ref,\n) {\n  const across = useContext(OrientationCtx) === 'horizontal' ? 'vertical' : 'horizontal';\n  const o = orientation ?? across;\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <Comp\n      data-orientation={o}\n      {...(decorative ? {role: 'none'} : {role: 'separator', 'aria-orientation': o === 'vertical' ? o : undefined})}\n      {...rest}\n      ref={ref}\n      className={cx('toolbar-sep', className)}\n    />\n  );\n});\n"
     }
   ],
-  "utils": []
+  "utils": [
+    {
+      "path": "packages/react/src/utils/overlay.ts",
+      "content": "import type {Ref} from 'react';\n\n/** Selector for elements a Tab key press can land on. */\nexport const TABBABLE =\n  'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])';\n\n/** Calls an optional handler with a cancelable event dispatched on `on` (so `currentTarget` is that element) and\n *  reports whether it called `preventDefault()`. */\nexport const vetoed = (h?: (e: Event) => void, on: EventTarget = document) => {\n  const e = new Event('x', {cancelable: true});\n  if (h) {\n    on.addEventListener('x', h, {once: true});\n    on.dispatchEvent(e);\n  }\n  return e.defaultPrevented;\n};\n\n/** Points every ref (callback or object) at the node. */\nexport const setRefs = <T>(node: T | null, ...refs: Array<Ref<T> | undefined>) => {\n  for (const r of refs)\n    if (typeof r === 'function') r(node);\n    else if (r) (r as {current: T | null}).current = node;\n};\n\n/** Roving-list keys shared by Select and the menus. Returns the item to focus next (`undefined` if there is none),\n *  or `null` when the key is not a navigation key. Arrows stop at the ends; letters type ahead, repeating a letter\n *  cycles; a lone Space is not a navigation key. `typed` is per-list scratch state, `{text: '', at: 0}`. */\nexport function nextItem(\n  key: string,\n  plain: boolean,\n  items: HTMLElement[],\n  typed: {text: string; at: number},\n): HTMLElement | undefined | null {\n  const at = items.indexOf(document.activeElement as HTMLElement);\n  if (key === 'ArrowDown') return items[Math.min(at + 1, items.length - 1)];\n  if (key === 'ArrowUp') return items[Math.max(at - 1, 0)];\n  if (key === 'Home' || key === 'PageUp') return items[0];\n  if (key === 'End' || key === 'PageDown') return items[items.length - 1];\n  if (key.length !== 1 || !plain) return null;\n  const now = Date.now(),\n    ch = key.toLowerCase();\n  if (ch === ' ' && now - typed.at > 500) return null;\n  typed.text = now - typed.at > 500 ? ch : typed.text + ch;\n  typed.at = now;\n  const from = typed.text.length === 1 ? at + 1 : at;\n  return [...items.slice(from), ...items.slice(0, from)].find((o) =>\n    o.textContent!.trim().toLowerCase().startsWith(typed.text),\n  );\n}\n\n/** The index of the next enabled item after `from` in direction `dir`, wrapping round; `from` itself if none is enabled. */\nexport function nextEnabled(list: ReadonlyArray<{disabled?: boolean | undefined}>, from: number, dir: 1 | -1): number {\n  let i = from;\n  for (let n = 0; n < list.length; n++) {\n    i = (i + dir + list.length) % list.length;\n    if (!list[i]!.disabled) break;\n  }\n  return i;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/roving-focus.ts",
+      "content": "'use client';\nimport {useCallback, useRef, type FocusEvent, type KeyboardEvent, type Ref} from 'react';\nimport {setRefs} from './overlay';\nimport {useIsoLayoutEffect} from './use-iso-layout-effect';\n\n/** Options of `useRovingFocus`. */\nexport interface RovingFocusOptions {\n  /** Which arrows move focus: `horizontal` (Left/Right), `vertical` (Up/Down), or both when undefined. */\n  orientation?: 'horizontal' | 'vertical' | undefined;\n  /** Text direction; in `rtl` ArrowLeft moves forward. Undefined reads the nearest `dir` attribute, then the computed CSS direction. */\n  dir?: 'ltr' | 'rtl' | undefined;\n  /** Arrow past the last item wraps to the first, and back. Default true. */\n  loop?: boolean | undefined;\n  /** Click the item that an arrow, Home or End moves to, so moving also selects (the radio pattern). Default false. */\n  select?: boolean | undefined;\n  /** False turns roving off: no keys handled and every item keeps its own tab stop. Default true. */\n  enabled?: boolean | undefined;\n}\n\n/** The container's own `ref`, `onKeyDown`, `onFocus` and `onBlur`, which run before the group's and can `preventDefault()`. */\ninterface Own<T> {\n  onKeyDown?: ((e: KeyboardEvent<T>) => void) | undefined;\n  onFocus?: ((e: FocusEvent<T>) => void) | undefined;\n  onBlur?: ((e: FocusEvent<T>) => void) | undefined;\n}\n\n/** Runs `theirs`, then `ours` unless `theirs` called `preventDefault()`: how Radix composed a part's handlers with the consumer's. */\nexport const chain =\n  <E extends {defaultPrevented: boolean}>(theirs: ((e: E) => void) | undefined, ours: (e: E) => void) =>\n  (e: E) => {\n    theirs?.(e);\n    if (!e.defaultPrevented) ours(e);\n  };\n\nconst groups = new WeakSet<Element>();\nconst KEYS: Record<string, number> = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};\nconst ACTIVE = '[data-state=active],[data-state=on],[data-state=checked]';\n\n/**\n * Roving focus for a composite widget (tablist, toolbar, radio or toggle group): the group is one Tab stop and the\n * arrow keys, Home/End and PageUp/PageDown move between its items. Mark each item with `data-roving-item` and spread\n * the returned props on the container. Items of a nested group belong to that group only. Disabled items\n * (`disabled` or `data-disabled`) are skipped. The Tab stop is the item focused last while focus is inside; when\n * focus leaves, it goes back to the first active item (`data-state` `active`, `on` or `checked`), else stays on the\n * last one; with neither, it is the first enabled item. Keys with Ctrl, Alt, Meta or Shift are left alone.\n * Returns `{ref, onKeyDown, onFocus, onBlur}`. During server rendering it does nothing: every item is a Tab stop\n * until the first layout effect.\n * @example <div role=\"toolbar\" {...rest} {...useRovingFocus({orientation: 'horizontal'}, ref, rest)}>\n */\nexport function useRovingFocus<T extends HTMLElement>(\n  {orientation, dir, loop = true, select = false, enabled = true}: RovingFocusOptions,\n  ref?: Ref<T> | undefined,\n  own: Own<T> = {},\n) {\n  const root = useRef<T | null>(null);\n  const last = useRef<HTMLElement | null>(null);\n  const items = (all?: boolean) =>\n    [...(root.current?.querySelectorAll<HTMLElement>('[data-roving-item]') ?? [])].filter((el) => {\n      let p = el.parentElement;\n      while (p && !groups.has(p)) p = p.parentElement;\n      return p === root.current && (all || !el.matches('[disabled],[data-disabled]'));\n    });\n  const sync = () => {\n    if (!enabled) return;\n    const live = items();\n    const stop = live.find((el) => el === last.current) ?? live.find((el) => el.matches(ACTIVE)) ?? live[0];\n    for (const el of items(true)) el.tabIndex = el === stop ? 0 : -1;\n  };\n  // ponytail: syncs when the container renders or focus moves; an item mounted by its own state stays a Tab stop until then.\n  useIsoLayoutEffect(sync);\n\n  return {\n    ref: useCallback(\n      (n: T | null) => {\n        root.current = n;\n        if (n) groups.add(n);\n        setRefs(n, ref);\n      },\n      [ref],\n    ),\n    onKeyDown(e: KeyboardEvent<T>) {\n      own.onKeyDown?.(e);\n      if (!enabled || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;\n      const live = items();\n      const at = live.indexOf(e.target as HTMLElement);\n      if (at < 0) return;\n      const el = e.currentTarget;\n      const rtl = (dir ?? el.closest('[dir]')?.getAttribute('dir') ?? getComputedStyle(el).direction) === 'rtl';\n      const key = rtl && e.key === 'ArrowLeft' ? 'ArrowRight' : rtl && e.key === 'ArrowRight' ? 'ArrowLeft' : e.key;\n      const step = KEYS[key];\n      const axis = key === 'ArrowLeft' || key === 'ArrowRight' ? 'horizontal' : 'vertical';\n      let to: number;\n      if (key === 'Home' || key === 'PageUp') to = 0;\n      else if (key === 'End' || key === 'PageDown') to = live.length - 1;\n      else if (step && (!orientation || orientation === axis)) {\n        to = at + step;\n        if (loop) to = (to + live.length) % live.length;\n        else if (to < 0 || to >= live.length) return void e.preventDefault();\n      } else return;\n      e.preventDefault();\n      const next = live[to]!;\n      next.focus();\n      if (select && next !== e.target) next.click();\n    },\n    onFocus(e: FocusEvent<T>) {\n      own.onFocus?.(e);\n      if (items().includes(e.target as HTMLElement)) {\n        last.current = e.target as HTMLElement;\n        sync();\n      }\n    },\n    onBlur(e: FocusEvent<T>) {\n      own.onBlur?.(e);\n      if (root.current?.contains(e.relatedTarget as Node | null)) return;\n      if (items().some((el) => el.matches(ACTIVE))) last.current = null;\n      sync();\n    },\n  };\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/slot.tsx",
+      "content": "import {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useCallback,\n  version,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactElement,\n  type ReactNode,\n  type Ref,\n} from 'react';\nimport {setRefs} from './overlay';\n\n/** The child's ref: `props.ref` in React 19, `element.ref` before. In React 18 development builds an element that has a ref also has a `props.ref` warning getter that returns undefined, so `'ref' in props` is no test. */\nconst refOf = (el: ReactElement<{ref?: Ref<unknown> | undefined}>): Ref<unknown> | undefined =>\n  Number(version.split('.')[0]) < 19 ? (el as unknown as {ref?: Ref<unknown> | undefined}).ref : el.props.ref;\n\n/** `asChild` without the weight: renders its only child element with the Slot's props merged in. The child's props win,\n *  except `aria-*` and `data-state`, which describe the Slot's own widget and so come from the Slot. Event handlers of\n *  both run (the child's first; the Slot's is skipped when the child called `preventDefault()`); `className` joins;\n *  `style` merges; refs compose. */\ntype AnyProps = Record<string, unknown> & {style?: CSSProperties | undefined; className?: string | undefined};\nexport const Slot = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {children?: ReactNode | undefined}>(\n  function Slot({children, ...slot}, ref) {\n    const valid = isValidElement(children);\n    const childRef = valid ? refOf(children as ReactElement<{ref?: Ref<unknown> | undefined}>) : undefined;\n    // One stable callback while the two refs stay the same, so the child's ref is not detached and re-attached on every render.\n    const merged = useCallback(\n      (n: HTMLElement | null) => setRefs(n, ref, childRef as Ref<HTMLElement> | undefined),\n      [ref, childRef],\n    );\n    if (!valid) {\n      if (children != null)\n        console.warn('Monoline: `asChild` needs exactly one React element as its child; nothing was rendered.');\n      return null;\n    }\n    const child = children as ReactElement<AnyProps>,\n      own = child.props,\n      from = slot as AnyProps;\n    const props: AnyProps = {...from, ...own};\n    for (const k in own) {\n      const a = from[k],\n        b = own[k];\n      if (/^on[A-Z]/.test(k) && typeof a === 'function' && typeof b === 'function') {\n        props[k] = (e: {defaultPrevented?: boolean | undefined}, ...x: unknown[]) => {\n          (b as (...a: unknown[]) => void)(e, ...x);\n          if (!e?.defaultPrevented) (a as (...a: unknown[]) => void)(e, ...x);\n        };\n      }\n    }\n    for (const k in from) if (k === 'data-state' || k.startsWith('aria-')) props[k] = from[k];\n    if (from.style || own.style) props.style = {...from.style, ...own.style};\n    if (from.className || own.className) props.className = [from.className, own.className].filter(Boolean).join(' ');\n    props.ref = merged;\n    return cloneElement(child, props);\n  },\n);\n"
+    },
+    {
+      "path": "packages/react/src/utils/use-iso-layout-effect.ts",
+      "content": "import {useEffect, useLayoutEffect} from 'react';\n\n/** `useLayoutEffect` in the browser, `useEffect` on the server: React 18 warns when a layout effect is rendered on the server. */\nexport const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;\n"
+    }
+  ]
 }

@@ -5972,13 +5972,16 @@
       "category": "buttons",
       "description": "A row of related controls that share one tab stop and arrow-key movement.",
       "status": "stable",
-      "primitive": "radix-ui/Toolbar",
+      "uses": [
+        "direction-provider"
+      ],
       "css": [
         "toolbar.css"
       ],
       "a11y": [
-        "role=\"toolbar\" with a required name; one Tab stop, arrow keys move between controls.",
-        "Home and End jump to the first and last control."
+        "role=\"toolbar\" with a required name and aria-orientation; one Tab stop, arrow keys move between controls and wrap, disabled controls are skipped, ArrowLeft and ArrowRight swap in rtl.",
+        "Home and End jump to the first and last control.",
+        "Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative."
       ],
       "keywords": [
         "formatting bar",
@@ -5996,12 +5999,19 @@
         "packages/react/src/components/toolbar/toolbar.tsx"
       ],
       "related": [
-        "button",
-        "button-group",
-        "copy-button"
+        "direction-provider"
       ],
       "propNames": [
-        "aria-label"
+        "aria-label",
+        "orientation",
+        "dir",
+        "loop",
+        "asChild",
+        "asChild",
+        "asChild",
+        "decorative",
+        "orientation",
+        "asChild"
       ]
     },
     {

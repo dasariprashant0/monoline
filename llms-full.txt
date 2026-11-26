@@ -4943,11 +4943,24 @@ Source: https://monoline.prashantdasari.com/registry/toggle-group.json
 
 ## Toolbar (toolbar)
 A row of related controls that share one tab stop and arrow-key movement.
-Status: stable | Category: buttons | Primitive: radix-ui/Toolbar | Related: button, button-group, copy-button
+Status: stable | Category: buttons | Related: direction-provider
 Import: import {Toolbar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+ToolbarProps:
 - aria-label: string — Names the toolbar, for example "Text formatting".
+- orientation?: Orientation = 'horizontal' — `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down).
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`.
+- loop?: boolean — Arrow past the last control wraps to the first, and back. Default true.
+- asChild?: boolean — Renders the toolbar's props onto its only child instead of a `div`.
+ToolbarButtonProps:
+- asChild?: boolean — Renders the button's props onto its only child instead of a `button`.
+ToolbarLinkProps:
+- asChild?: boolean — Renders the link's props onto its only child instead of an `a`.
+ToolbarSeparatorProps:
+- decorative?: boolean — Purely visual: `role="none"` instead of `separator`. Default false.
+- orientation?: Orientation = 'horizontal' — Defaults to across the toolbar: `vertical` in a horizontal toolbar and the other way round.
+- asChild?: boolean — Renders the separator's props onto its only child instead of a `div`.
 
 Usage:
 ```tsx
@@ -4963,8 +4976,9 @@ import {Toolbar, ToolbarButton, ToolbarSeparator} from '@monoline/react';
 ```
 
 A11y:
-- role="toolbar" with a required name; one Tab stop, arrow keys move between controls.
+- role="toolbar" with a required name and aria-orientation; one Tab stop, arrow keys move between controls and wrap, disabled controls are skipped, ArrowLeft and ArrowRight swap in rtl.
 - Home and End jump to the first and last control.
+- Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep
 Data attributes: data-state: on

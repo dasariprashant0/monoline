@@ -1,38 +1,131 @@
-import {forwardRef, type ComponentPropsWithoutRef, type ElementRef} from 'react';
-import {Toolbar as Radix} from 'radix-ui';
+'use client';
+import {
+  createContext,
+  forwardRef,
+  useContext,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+} from 'react';
 import {cx} from '../../utils/cx';
+import {chain, useRovingFocus} from '../../utils/roving-focus';
+import {Slot} from '../../utils/slot';
+import {useDirection} from '../direction-provider';
 
-type RootProps = Omit<ComponentPropsWithoutRef<typeof Radix.Root>, 'aria-label'> & {
-  /** Names the toolbar, for example "Text formatting". */
-  'aria-label': string;
-};
+type Orientation = 'horizontal' | 'vertical';
+const OrientationCtx = createContext<Orientation>('horizontal');
 
 /** Props of Toolbar: `orientation`, `dir`, `loop`. */
-export type ToolbarProps = RootProps;
+export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'dir'> {
+  /** Names the toolbar, for example "Text formatting". */
+  'aria-label': string;
+  /** `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down). */
+  orientation?: Orientation | undefined;
+  /** Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`. */
+  dir?: 'ltr' | 'rtl' | undefined;
+  /** Arrow past the last control wraps to the first, and back. Default true. */
+  loop?: boolean | undefined;
+  /** Renders the toolbar's props onto its only child instead of a `div`. */
+  asChild?: boolean | undefined;
+}
 
-/** A single tab stop that groups related controls; arrow keys move between them. Requires an `aria-label`. */
-export const Toolbar = forwardRef<ElementRef<typeof Radix.Root>, RootProps>(function Toolbar(
-  {className, ...rest},
+/** A single tab stop that groups related controls; arrow keys, Home and End move between them, skipping disabled ones. Requires an `aria-label`. */
+export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
+  {className, orientation = 'horizontal', dir: dirProp, loop, asChild, ...rest},
   ref,
 ) {
-  return <Radix.Root ref={ref} className={cx('toolbar', className)} {...rest} />;
+  const dir = useDirection(dirProp);
+  const Comp = asChild ? Slot : 'div';
+  return (
+    <OrientationCtx.Provider value={orientation}>
+      <Comp
+        role="toolbar"
+        aria-orientation={orientation}
+        dir={dir}
+        data-orientation={orientation}
+        {...rest}
+        {...useRovingFocus({orientation, dir, loop}, ref, rest)}
+        className={cx('toolbar', className)}
+      />
+    </OrientationCtx.Provider>
+  );
 });
+
+/** Props of ToolbarButton. */
+export interface ToolbarButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Renders the button's props onto its only child instead of a `button`. */
+  asChild?: boolean | undefined;
+}
+
 /** A button inside the toolbar. */
-export const ToolbarButton = forwardRef<ElementRef<typeof Radix.Button>, ComponentPropsWithoutRef<typeof Radix.Button>>(
-  function ToolbarButton({className, ...rest}, ref) {
-    return <Radix.Button ref={ref} className={cx('toolbar-item', className)} {...rest} />;
-  },
-);
-/** A link inside the toolbar. */
-export const ToolbarLink = forwardRef<ElementRef<typeof Radix.Link>, ComponentPropsWithoutRef<typeof Radix.Link>>(
-  function ToolbarLink({className, ...rest}, ref) {
-    return <Radix.Link ref={ref} className={cx('toolbar-item', className)} {...rest} />;
-  },
-);
+export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(function ToolbarButton(
+  {className, asChild, ...rest},
+  ref,
+) {
+  const Comp = asChild ? Slot : 'button';
+  return (
+    <Comp
+      type="button"
+      data-orientation={useContext(OrientationCtx)}
+      data-roving-item=""
+      {...rest}
+      ref={ref}
+      className={cx('toolbar-item', className)}
+    />
+  );
+});
+
+/** Props of ToolbarLink. */
+export interface ToolbarLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Renders the link's props onto its only child instead of an `a`. */
+  asChild?: boolean | undefined;
+}
+
+/** A link inside the toolbar. Space follows it too, like the buttons beside it. */
+export const ToolbarLink = forwardRef<HTMLAnchorElement, ToolbarLinkProps>(function ToolbarLink(
+  {className, asChild, onKeyDown, ...rest},
+  ref,
+) {
+  const Comp = asChild ? Slot : 'a';
+  return (
+    <Comp
+      data-orientation={useContext(OrientationCtx)}
+      data-roving-item=""
+      {...rest}
+      ref={ref}
+      className={cx('toolbar-item', className)}
+      onKeyDown={chain(onKeyDown, (e) => {
+        if (e.target === e.currentTarget && e.key === ' ') e.currentTarget.click();
+      })}
+    />
+  );
+});
+
+/** Props of ToolbarSeparator. */
+export interface ToolbarSeparatorProps extends HTMLAttributes<HTMLDivElement> {
+  /** Purely visual: `role="none"` instead of `separator`. Default false. */
+  decorative?: boolean | undefined;
+  /** Defaults to across the toolbar: `vertical` in a horizontal toolbar and the other way round. */
+  orientation?: Orientation | undefined;
+  /** Renders the separator's props onto its only child instead of a `div`. */
+  asChild?: boolean | undefined;
+}
+
 /** A thin divider between groups of controls. */
-export const ToolbarSeparator = forwardRef<
-  ElementRef<typeof Radix.Separator>,
-  ComponentPropsWithoutRef<typeof Radix.Separator>
->(function ToolbarSeparator({className, ...rest}, ref) {
-  return <Radix.Separator ref={ref} className={cx('toolbar-sep', className)} {...rest} />;
+export const ToolbarSeparator = forwardRef<HTMLDivElement, ToolbarSeparatorProps>(function ToolbarSeparator(
+  {className, decorative, orientation, asChild, ...rest},
+  ref,
+) {
+  const across = useContext(OrientationCtx) === 'horizontal' ? 'vertical' : 'horizontal';
+  const o = orientation ?? across;
+  const Comp = asChild ? Slot : 'div';
+  return (
+    <Comp
+      data-orientation={o}
+      {...(decorative ? {role: 'none'} : {role: 'separator', 'aria-orientation': o === 'vertical' ? o : undefined})}
+      {...rest}
+      ref={ref}
+      className={cx('toolbar-sep', className)}
+    />
+  );
 });
