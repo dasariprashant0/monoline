@@ -5239,14 +5239,18 @@
       "category": "navigation",
       "description": "Switch between related views in the same place.",
       "status": "stable",
-      "primitive": "radix-ui/Tabs",
+      "uses": [
+        "direction-provider"
+      ],
       "css": [
         "tabs.css",
         "18-navigation.css"
       ],
       "a11y": [
-        "role=tablist, tab and tabpanel with aria-selected and aria-controls.",
-        "Arrow keys move between tabs, Home and End jump; only the active tab is a Tab stop.",
+        "role=tablist, tab and tabpanel with aria-selected, aria-controls, aria-labelledby and aria-orientation.",
+        "One Tab stop (the active tab); arrow keys move between tabs and wrap, Home and End jump, disabled tabs are skipped; ArrowLeft and ArrowRight swap in rtl; vertical tabs use ArrowUp and ArrowDown.",
+        "Selection follows focus; with activationMode=\"manual\" arrows only move focus and Enter or Space selects.",
+        "Tab from the tab list goes to the panel, which is focusable.",
         "Give the list an accessible name with aria-label."
       ],
       "keywords": [
@@ -5256,7 +5260,8 @@
       ],
       "related": [
         "accordion",
-        "toggle-group"
+        "toggle-group",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {Tabs} from '@monoline/react'",
@@ -5269,13 +5274,20 @@
         "packages/react/src/components/tabs/tabs.tsx"
       ],
       "propNames": [
-        "defaultValue",
-        "dir",
-        "asChild",
         "value",
+        "defaultValue",
         "onValueChange",
         "orientation",
-        "activationMode"
+        "dir",
+        "activationMode",
+        "asChild",
+        "loop",
+        "asChild",
+        "value",
+        "asChild",
+        "value",
+        "forceMount",
+        "asChild"
       ]
     },
     {

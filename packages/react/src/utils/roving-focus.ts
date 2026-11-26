@@ -24,6 +24,14 @@ interface Own<T> {
   onBlur?: ((e: FocusEvent<T>) => void) | undefined;
 }
 
+/** Runs `theirs`, then `ours` unless `theirs` called `preventDefault()`: how Radix composed a part's handlers with the consumer's. */
+export const chain =
+  <E extends {defaultPrevented: boolean}>(theirs: ((e: E) => void) | undefined, ours: (e: E) => void) =>
+  (e: E) => {
+    theirs?.(e);
+    if (!e.defaultPrevented) ours(e);
+  };
+
 const groups = new WeakSet<Element>();
 const KEYS: Record<string, number> = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};
 const ACTIVE = '[data-state=active],[data-state=on],[data-state=checked]';

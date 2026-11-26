@@ -4321,17 +4321,28 @@ Source: https://monoline.prashantdasari.com/registry/table.json
 
 ## Tabs (tabs)
 Switch between related views in the same place.
-Status: stable | Category: navigation | Primitive: radix-ui/Tabs | Related: accordion, toggle-group
+Status: stable | Category: navigation | Related: accordion, toggle-group, direction-provider
 Import: import {Tabs} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- defaultValue?: string — The value of the tab to select by default, if uncontrolled
-- dir?: Direction — The direction of navigation between toolbar items.
-- asChild?: boolean
-- value?: string — The value for the selected tab, if controlled
-- onValueChange?: ((value: string) => void) — A function called when a new tab is selected
-- orientation?: Orientation — The orientation the tabs are layed out. Mainly so arrow navigation is done accordingly (left & right vs. up & down)
-- activationMode?: ActivationMode — Whether a tab is activated automatically or manually.
+TabsProps:
+- value?: string — The selected tab's `value` when controlled. Pair with `onValueChange`.
+- defaultValue?: string — The tab selected at first when uncontrolled.
+- onValueChange?: ((value: string) => void) — Called with the new tab's `value` when the user selects it.
+- orientation?: "horizontal" | "vertical" = 'horizontal' — `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down).
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next tab. Defaults to the `DirectionProvider`, else `ltr`.
+- activationMode?: "manual" | "automatic" — `automatic` (the default) selects a tab when it gets focus; `manual` waits for Enter, Space or a click.
+- asChild?: boolean — Renders the root's props onto its only child instead of a `div`.
+TabsListProps:
+- loop?: boolean — Arrow past the last tab wraps to the first, and back. Default true.
+- asChild?: boolean — Renders the list's props onto its only child instead of a `div`.
+TabsTriggerProps:
+- value: string — Matches the `value` of the `TabsContent` this tab shows.
+- asChild?: boolean — Renders the tab's props onto its only child instead of a `button`.
+TabsContentProps:
+- value: string — Matches the `value` of the `TabsTrigger` that shows this panel.
+- forceMount?: true — Keeps the panel's content mounted and visible while inactive, for your own show/hide (style `[data-state="inactive"]`).
+- asChild?: boolean — Renders the panel's props onto its only child instead of a `div`.
 
 Usage:
 ```tsx
@@ -4350,8 +4361,10 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '@monoline/react';
 ```
 
 A11y:
-- role=tablist, tab and tabpanel with aria-selected and aria-controls.
-- Arrow keys move between tabs, Home and End jump; only the active tab is a Tab stop.
+- role=tablist, tab and tabpanel with aria-selected, aria-controls, aria-labelledby and aria-orientation.
+- One Tab stop (the active tab); arrow keys move between tabs and wrap, Home and End jump, disabled tabs are skipped; ArrowLeft and ArrowRight swap in rtl; vertical tabs use ArrowUp and ArrowDown.
+- Selection follows focus; with activationMode="manual" arrows only move focus and Enter or Space selects.
+- Tab from the tab list goes to the panel, which is focusable.
 - Give the list an accessible name with aria-label.
 
 CSS classes: tabs-root, tabs-list, tabs-trigger, tabs-content, crumbs, pager, steps, step, topbar, brand, topbar-nav, tab, tabpanel
