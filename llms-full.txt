@@ -2626,11 +2626,12 @@ Source: https://monoline.prashantdasari.com/registry/kbd.json
 
 ## Label (label)
 The visible name of a form control.
-Status: stable | Category: forms | Primitive: radix-ui/Label | Related: autocomplete, calendar, checkbox
+Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {Label} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - required?: boolean — Adds a required marker. Pair with `required` on the control.
+- asChild?: boolean — Renders the label's props onto its only child element instead of a `<label>`.
 
 Usage:
 ```tsx
@@ -2646,6 +2647,7 @@ import {Label} from '@monoline/react';
 
 A11y:
 - A real <label>: clicking it focuses the control it names.
+- A double click on the label text does not select it, so clicking a label twice does not highlight words.
 - required adds a visual marker; set required on the control for assistive tech.
 
 CSS classes: field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt

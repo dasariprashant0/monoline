@@ -3154,12 +3154,12 @@
       "category": "forms",
       "description": "The visible name of a form control.",
       "status": "stable",
-      "primitive": "radix-ui/Label",
       "css": [
         "03-form-fields.css"
       ],
       "a11y": [
         "A real <label>: clicking it focuses the control it names.",
+        "A double click on the label text does not select it, so clicking a label twice does not highlight words.",
         "required adds a visual marker; set required on the control for assistive tech."
       ],
       "keywords": [
@@ -3182,7 +3182,8 @@
         "checkbox"
       ],
       "propNames": [
-        "required"
+        "required",
+        "asChild"
       ]
     },
     {
