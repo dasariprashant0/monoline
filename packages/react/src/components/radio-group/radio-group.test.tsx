@@ -248,6 +248,33 @@ describe('RadioGroup', () => {
         ),
       ),
     ).toEqual(['-1', '0', '-1']);
+    // Items wrapped in other elements get the stop too: the checked one, else the first enabled one.
+    expect(
+      tabStops(
+        renderToString(
+          <RadioGroup aria-label="W" defaultValue="z">
+            <div>
+              <RadioGroupItem value="y" aria-label="Y" />
+            </div>
+            <div>
+              <RadioGroupItem value="z" aria-label="Z" />
+            </div>
+          </RadioGroup>,
+        ),
+      ),
+    ).toEqual(['-1', '0']);
+    expect(
+      tabStops(
+        renderToString(
+          <RadioGroup aria-label="V">
+            <div>
+              <RadioGroupItem value="x" aria-label="X" disabled />
+              <RadioGroupItem value="y" aria-label="Y" />
+            </div>
+          </RadioGroup>,
+        ),
+      ),
+    ).toEqual(['-1', '0']);
   });
   it('has no axe violations', async () => {
     const {container} = render(ui());
