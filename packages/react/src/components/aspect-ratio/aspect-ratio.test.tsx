@@ -63,6 +63,23 @@ describe('AspectRatio', () => {
     render(<AspectRatio ref={ref} ratio={4} />);
     expect(ref.current).toBeEmptyDOMElement();
   });
+  it('keeps Radix markup: a relative full-width wrapper and an absolutely filled content element', () => {
+    const ref = {current: null as HTMLDivElement | null};
+    render(
+      <AspectRatio ref={ref} ratio={2} style={{color: 'red', position: 'static'}}>
+        x
+      </AspectRatio>,
+    );
+    const wrapper = ref.current!.parentElement!;
+    expect(wrapper.tagName).toBe('DIV');
+    expect(wrapper).toHaveAttribute('data-radix-aspect-ratio-wrapper', '');
+    expect(wrapper.style.position).toBe('relative');
+    expect(wrapper.style.width).toBe('100%');
+    // the caller's style joins, but cannot undo the absolute fill
+    expect(ref.current!.style.color).toBe('red');
+    expect(ref.current!.style.position).toBe('absolute');
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) expect(ref.current!.style[side]).toBe('0px');
+  });
   it('has no axe violations', async () => {
     const {container} = render(
       <AspectRatio ratio={16 / 9}>
