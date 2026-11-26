@@ -4837,14 +4837,14 @@ Source: https://monoline.prashantdasari.com/registry/toc.json
 
 ## Toggle (toggle)
 A button that stays pressed or not.
-Status: stable | Category: buttons | Primitive: radix-ui/Toggle | Related: toggle-group
+Status: stable | Category: buttons | Related: toggle-group
 Import: import {Toggle} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- pressed?: boolean — The controlled state of the toggle.
-- defaultPressed?: boolean — The state of the toggle when initially rendered. Use `defaultPressed` if you do not need to control the state of the toggle.
-- onPressedChange?: ((pressed: boolean) => void) — The callback that fires when the state of the toggle changes.
+- pressed?: boolean — Pressed or not, when you control it. Pair with `onPressedChange`.
+- defaultPressed?: boolean = false — Starting state when uncontrolled. Default false.
+- onPressedChange?: ((pressed: boolean) => void) — Called with the new state when the user presses the toggle.
+- asChild?: boolean — Renders the toggle's props onto its only child instead of a `button`.
 
 Usage:
 ```tsx
@@ -4858,7 +4858,7 @@ import {Toggle} from '@monoline/react';
 ```
 
 A11y:
-- A button with aria-pressed; Space and Enter toggle it.
+- A native button with aria-pressed and data-state on or off; Space and Enter toggle it.
 - Icon-only toggles need an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
@@ -4867,20 +4867,52 @@ Source: https://monoline.prashantdasari.com/registry/toggle.json
 
 ## Toggle group (toggle-group)
 A row of toggles where one or several can be on.
-Status: stable | Category: buttons | Primitive: radix-ui/ToggleGroup | Related: toggle, tabs
+Status: stable | Category: buttons | Related: toggle, tabs, direction-provider
 Import: import {ToggleGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- defaultValue?: string | string[] — The value of the item that is pressed when initially rendered. Use `defaultValue` if you do not need to control the state of a toggle group. The value of the items that are pressed when initially rendered. Use `defaultValue` if you do not need to control the state of a toggle group.
-- dir?: Direction
-- asChild?: boolean
-- type: "single" | "multiple"
-- value?: string | string[] — The controlled stateful value of the item that is pressed. The controlled stateful value of the items that are pressed.
-- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — The callback that fires when the value of the toggle group changes. The callback that fires when the state of the toggle group changes.
-- disabled?: boolean — Whether the group is disabled from user interaction.
-- orientation?: Orientation
-- rovingFocus?: boolean — Whether the group should maintain roving focus of its buttons.
-- loop?: boolean
+ToggleGroupBaseProps:
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupSingleProps:
+- type: "single" — One item at most is on.
+- value?: string — The pressed item's `value` (`''` for none) when controlled. Pair with `onValueChange`.
+- defaultValue?: string — The item pressed at first when uncontrolled. Default none.
+- onValueChange?: ((value: string) => void) — Called with the pressed item's `value`, or `''` when the user presses the active item again.
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupMultipleProps:
+- type: "multiple" — Any number of items can be on.
+- value?: string[] — The pressed items' values when controlled. Pair with `onValueChange`.
+- defaultValue?: string[] — The items pressed at first when uncontrolled. Default none.
+- onValueChange?: ((value: string[]) => void) — Called with the pressed items' values, in the order they were pressed.
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupProps:
+- type: "single" | "multiple" — One item at most is on. Any number of items can be on.
+- value?: string | string[] — The pressed item's `value` (`''` for none) when controlled. Pair with `onValueChange`. The pressed items' values when controlled. Pair with `onValueChange`.
+- defaultValue?: string | string[] — The item pressed at first when uncontrolled. Default none. The items pressed at first when uncontrolled. Default none.
+- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — Called with the pressed item's `value`, or `''` when the user presses the active item again. Called with the pressed items' values, in the order they were pressed.
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupItemProps:
+- value: string — This item's value in the group's `value`.
 
 Usage:
 ```tsx
@@ -4894,8 +4926,9 @@ import {ToggleGroup, ToggleGroupItem} from '@monoline/react';
 ```
 
 A11y:
-- single type is role=radiogroup with radio items; multiple type is a group of toggle buttons.
-- Arrow keys move focus between items; Space and Enter toggle.
+- single type is role=radiogroup with radio items (aria-checked); multiple type is role=toolbar with aria-pressed buttons.
+- One Tab stop (the pressed item, else the first); arrow keys move focus and wrap, Home and End jump, disabled items are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter toggle.
+- rovingFocus={false} makes every item its own Tab stop.
 - Give the group an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
