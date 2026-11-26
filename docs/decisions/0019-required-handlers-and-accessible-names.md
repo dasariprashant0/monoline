@@ -14,7 +14,7 @@ Status: proposed (M3, 2026-11-26).
   - OverflowList lists hidden items without `onSelect` as menu items in its "+N" menu. Its documented use is display-only (`items={tags.map(...)}` with no `onSelect`), so requiring the handler would break that use; the fix is a rendering decision (a plain list when no item has `onSelect`), left open.
 - **Live call sites.** Every non-test call site in the repo passes the handlers: `apps/docs/src/shell/Search.tsx` (Command items), `examples/dashboard` (Command items), `examples/landing` (BlockPricing). The demos did not: Command's and AppShell's palette items, the login, signup and settings blocks and the pricing demo rendered inert controls on the docs site.
 - **Names.** 15 files required a name in the type; 13 accepted only `aria-label`, 2 (DataGrid, RichTextEditor) either `aria-label` or `aria-labelledby`. Every other icon-only control found outside the folders being migrated off Radix already has a default name (`CopyButton` "Copy", `Spinner` "Loading", `ResizableHandle` "Resize panels", `ColorPicker` "Colour", NotificationCenter's bell). 6 components that can render with no visible text have no requirement yet; all are in folders other M3 workers are migrating off Radix (listed under action items).
-- **No-op props.** Switch's `asChild` type-checks but renders the switch's props onto a `Slot` around the thumb since the native rewrite (ADR 0016): nothing a consumer wants. A scan for props declared in a `*Props` type and never read found no other (two hits, AreaChart `stacked`/`showPoints` and LineChart `showPoints`, are passed through to `SeriesChart`).
+- **No-op props.** Switch's `asChild` type-checks but renders the switch's props onto a `Slot` around the thumb since the native rewrite (ADR 0016): nothing a consumer wants. A scan for props declared in a `*Props` type and never read found none (its two hits, AreaChart `stacked`/`showPoints` and LineChart `showPoints`, are passed through to `SeriesChart`). It missed one that is destructured and dropped: SelectContent `position` (`position: _p`), found later through the variant check's behaviour list.
 
 ## Options
 
@@ -62,7 +62,10 @@ Names (before: `'aria-label': string`; after: `{'aria-label': string; 'aria-labe
 
 Tree, SortableList, Rating, OtpInput, Carousel, AvatarGroup, VirtualList, IconButton, ButtonGroup. Carousel names its slide track "Slides" when it has only `aria-labelledby` (it built "`<label>` slides" from `aria-label`).
 
-Deprecated (change in worker A's folder, listed for the lead): Switch `asChild`, `/** @deprecated Does nothing useful since Switch renders a native button (ADR 0016); removed in 1.0. */`.
+Deprecated (changes in worker A's folders, listed for the lead):
+
+- Switch `asChild`: `/** @deprecated Does nothing useful since Switch renders a native button (ADR 0016); removed in 1.0. */`.
+- SelectContent `position` (`select/select.tsx:186`): accepted and ignored (`position: _p`); `/** @deprecated Ignored: the list is always positioned against the trigger. Removed in 1.0. */`. Found by the variant check's behaviour list after review.
 
 ## Deprecation path
 
@@ -82,7 +85,7 @@ Deprecated (change in worker A's folder, listed for the lead): Switch `asChild`,
 ## Action items
 
 1. [ ] Lead: CHANGELOG lines (below) and the decisions README row.
-2. [ ] Worker A (`switch/switch.tsx:29`): add the `@deprecated` line above to `asChild`.
+2. [ ] Worker A: add the `@deprecated` lines above to Switch `asChild` (`switch/switch.tsx:29`) and SelectContent `position` (`select/select.tsx:186`).
 3. [ ] Owners, widen `'aria-label': string` to the union: `segmented-control/segmented-control.tsx:26`, `progress/progress.tsx:7`, `toolbar/toolbar.tsx:7`, `slider/slider.tsx:14`.
 4. [ ] Owners, add a type-level name where there is no visible text: Checkbox (`checkbox/checkbox.tsx:9`), Switch (`switch/switch.tsx:31`) and RadioGroupItem (`radio-group/radio-group.tsx:15`) as `{label: ReactNode} | Name`; RadioGroup (`radio-group/radio-group.tsx:6`), TabsList (`tabs/tabs.tsx:15`) and ToggleGroup (`toggle-group/toggle-group.tsx:9`) require `Name`; Toggle and ToggleGroupItem need a rule for icon-only children (`{children: string} | ({children?: ReactNode} & Name)` is one option).
 5. [ ] OverflowList: decide how to show hidden items that have no `onSelect` (plain list rather than menu items).
@@ -100,3 +103,4 @@ Breaking (types):
 Deprecated:
 
 - Switch `asChild` does nothing useful since Switch renders a native button; it will be removed in 1.0.
+- SelectContent `position` is ignored (the list is always positioned against the trigger); it will be removed in 1.0.
