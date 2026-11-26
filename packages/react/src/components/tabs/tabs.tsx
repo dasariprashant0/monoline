@@ -3,7 +3,7 @@ import {createContext, forwardRef, useContext, useId, type ButtonHTMLAttributes,
 import {useDirection} from '../direction-provider';
 import {useControllableState} from '../../hooks/use-controllable-state';
 import {cx} from '../../utils/cx';
-import {chain, useRovingFocus} from '../../utils/roving-focus';
+import {chain, tabStop, useFirstTabIndex, useRovingFocus, type TabStop} from '../../utils/roving-focus';
 import {Slot} from '../../utils/slot';
 
 type Ctx = {
@@ -13,6 +13,7 @@ type Ctx = {
   orientation: 'horizontal' | 'vertical';
   dir: 'ltr' | 'rtl';
   manual: boolean;
+  stop: TabStop;
 };
 const TabsCtx = createContext<Ctx | null>(null);
 const useTabs = () => {
@@ -62,7 +63,17 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   });
   const Comp = asChild ? Slot : 'div';
   return (
-    <TabsCtx.Provider value={{id: useId(), value, select, orientation, dir, manual: activationMode === 'manual'}}>
+    <TabsCtx.Provider
+      value={{
+        id: useId(),
+        value,
+        select,
+        orientation,
+        dir,
+        manual: activationMode === 'manual',
+        stop: tabStop(value !== ''),
+      }}
+    >
       <Comp dir={dir} data-orientation={orientation} {...rest} ref={ref} className={cx('tabs-root', className)} />
     </TabsCtx.Provider>
   );
@@ -108,8 +119,9 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(funct
   {className, value, disabled = false, asChild, onMouseDown, onKeyDown, onFocus, ...rest},
   ref,
 ) {
-  const {id, value: current, select, orientation, manual} = useTabs();
+  const {id, value: current, select, orientation, manual, stop} = useTabs();
   const selected = value === current;
+  const first = useFirstTabIndex(stop, selected, disabled);
   const Comp = asChild ? Slot : 'button';
   return (
     <Comp
@@ -121,6 +133,7 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(funct
       data-disabled={disabled ? '' : undefined}
       data-orientation={orientation}
       data-roving-item=""
+      tabIndex={first}
       disabled={disabled}
       id={`${id}-trigger-${value}`}
       {...rest}

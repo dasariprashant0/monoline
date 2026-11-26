@@ -8,12 +8,12 @@ import {
   type HTMLAttributes,
 } from 'react';
 import {cx} from '../../utils/cx';
-import {chain, useRovingFocus} from '../../utils/roving-focus';
+import {chain, tabStop, useFirstTabIndex, useRovingFocus, type TabStop} from '../../utils/roving-focus';
 import {Slot} from '../../utils/slot';
 import {useDirection} from '../direction-provider';
 
 type Orientation = 'horizontal' | 'vertical';
-const OrientationCtx = createContext<Orientation>('horizontal');
+const ToolbarCtx = createContext<{orientation: Orientation; stop?: TabStop | undefined}>({orientation: 'horizontal'});
 
 /** Props of Toolbar: `orientation`, `dir`, `loop`. */
 export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'dir'> {
@@ -37,7 +37,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
   const dir = useDirection(dirProp);
   const Comp = asChild ? Slot : 'div';
   return (
-    <OrientationCtx.Provider value={orientation}>
+    <ToolbarCtx.Provider value={{orientation, stop: tabStop(false)}}>
       <Comp
         role="toolbar"
         aria-orientation={orientation}
@@ -47,7 +47,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
         {...useRovingFocus({orientation, dir, loop}, ref, rest)}
         className={cx('toolbar', className)}
       />
-    </OrientationCtx.Provider>
+    </ToolbarCtx.Provider>
   );
 });
 
@@ -62,12 +62,15 @@ export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(f
   {className, asChild, ...rest},
   ref,
 ) {
+  const {orientation, stop} = useContext(ToolbarCtx);
+  const first = useFirstTabIndex(stop, false, Boolean(rest.disabled));
   const Comp = asChild ? Slot : 'button';
   return (
     <Comp
       type="button"
-      data-orientation={useContext(OrientationCtx)}
+      data-orientation={orientation}
       data-roving-item=""
+      tabIndex={first}
       {...rest}
       ref={ref}
       className={cx('toolbar-item', className)}
@@ -86,11 +89,14 @@ export const ToolbarLink = forwardRef<HTMLAnchorElement, ToolbarLinkProps>(funct
   {className, asChild, onKeyDown, ...rest},
   ref,
 ) {
+  const {orientation, stop} = useContext(ToolbarCtx);
+  const first = useFirstTabIndex(stop, false, false);
   const Comp = asChild ? Slot : 'a';
   return (
     <Comp
-      data-orientation={useContext(OrientationCtx)}
+      data-orientation={orientation}
       data-roving-item=""
+      tabIndex={first}
       {...rest}
       ref={ref}
       className={cx('toolbar-item', className)}
@@ -116,7 +122,7 @@ export const ToolbarSeparator = forwardRef<HTMLDivElement, ToolbarSeparatorProps
   {className, decorative, orientation, asChild, ...rest},
   ref,
 ) {
-  const across = useContext(OrientationCtx) === 'horizontal' ? 'vertical' : 'horizontal';
+  const across = useContext(ToolbarCtx).orientation === 'horizontal' ? 'vertical' : 'horizontal';
   const o = orientation ?? across;
   const Comp = asChild ? Slot : 'div';
   return (

@@ -2,7 +2,7 @@
 import {createContext, forwardRef, useContext, type HTMLAttributes} from 'react';
 import {useControllableState} from '../../hooks/use-controllable-state';
 import {cx} from '../../utils/cx';
-import {useRovingFocus} from '../../utils/roving-focus';
+import {tabStop, useFirstTabIndex, useRovingFocus, type TabStop} from '../../utils/roving-focus';
 import {Slot} from '../../utils/slot';
 import {useDirection} from '../direction-provider';
 import {Toggle, type ToggleProps} from '../toggle';
@@ -54,6 +54,7 @@ type Ctx = {
   disabled: boolean;
   roving: boolean;
   orientation: 'horizontal' | 'vertical' | undefined;
+  stop: TabStop | undefined;
 };
 const GroupCtx = createContext<Ctx | null>(null);
 
@@ -88,7 +89,17 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
   const roving = useRovingFocus({orientation, dir, loop, enabled: rovingFocus}, ref, rest);
   const Comp = asChild ? Slot : 'div';
   return (
-    <GroupCtx.Provider value={{single, on, set, disabled, roving: rovingFocus, orientation}}>
+    <GroupCtx.Provider
+      value={{
+        single,
+        on,
+        set,
+        disabled,
+        roving: rovingFocus,
+        orientation,
+        stop: rovingFocus ? tabStop(on.length > 0) : undefined,
+      }}
+    >
       <Comp
         role={single ? 'radiogroup' : 'toolbar'}
         dir={dir}
@@ -115,11 +126,13 @@ export const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProp
   const g = useContext(GroupCtx);
   if (!g) throw new Error('Monoline: ToggleGroupItem must be inside <ToggleGroup>.');
   const pressed = g.on.includes(value);
+  const first = useFirstTabIndex(g.stop, pressed, Boolean(g.disabled || disabled));
   return (
     <Toggle
       {...(g.single ? {role: 'radio', 'aria-checked': pressed, 'aria-pressed': undefined} : {})}
       data-orientation={g.roving ? g.orientation : undefined}
       data-roving-item={g.roving ? '' : undefined}
+      tabIndex={first}
       {...rest}
       ref={ref}
       pressed={pressed}

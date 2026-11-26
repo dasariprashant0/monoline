@@ -61,6 +61,9 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
   });
   const roving = useRovingFocus({orientation, dir, loop, enabled: rovingFocus}, ref, rest);
   const o = rovingFocus ? orientation : undefined;
+  // The Tab stop before hydration: the selected segment, else the first enabled one; useRovingFocus owns it after mount.
+  const live = options.filter((opt) => !disabled && !opt.disabled);
+  const stop = (live.find((opt) => opt.value === current) ?? live[0])?.value;
   const Comp = asChild ? Slot : 'div';
   return (
     <Comp role="radiogroup" dir={dir} data-orientation={o} {...rest} {...roving} className={cx('segmented', className)}>
@@ -77,6 +80,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
             data-disabled={off ? '' : undefined}
             data-orientation={o}
             data-roving-item={rovingFocus ? '' : undefined}
+            tabIndex={rovingFocus ? (opt.value === stop ? 0 : -1) : undefined}
             disabled={off}
             className="segment"
             onClick={() => setCurrent(opt.value)}
