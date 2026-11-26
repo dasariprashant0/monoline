@@ -6,7 +6,7 @@
 .checkbox[aria-invalid="true"], .radio[aria-invalid="true"] { border-color: var(--danger); }
 .checkbox-mark { width: 10px; height: 10px; }
 .radio-dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--background); }
-.radio-group { display: grid; gap: var(--s3); }
+.radio-group, .radio-group[data-orientation="vertical"] { display: grid; gap: var(--s3); }
 .radio-group[data-orientation="horizontal"] { display: flex; flex-wrap: wrap; gap: var(--s5); }
 .sw { flex: none; width: 36px; height: 20px; padding: 0; border: 1px solid var(--foreground); background: transparent; position: relative; cursor: pointer; transition: background var(--fast); }
 .sw[data-state="checked"] { background: var(--foreground); }

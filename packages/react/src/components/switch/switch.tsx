@@ -58,7 +58,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
   },
   ref,
 ) {
-  const f = useFieldControl();
+  const f = useFieldControl(rest);
+  const req = required ?? f.required;
   const [checked, setChecked] = useControllableState({
     value: checkedProp,
     defaultValue: defaultChecked,
@@ -95,7 +96,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         type="button"
         role="switch"
         aria-checked={checked}
-        aria-required={required}
+        aria-required={req}
         data-state={state}
         data-disabled={disabled ? '' : undefined}
         disabled={disabled}
@@ -103,8 +104,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         id={id ?? f.id}
         className={cx('sw', className)}
         {...invalidAttrs(invalid || Boolean(f['aria-invalid']))}
-        aria-describedby={f['aria-describedby']}
         {...rest}
+        aria-describedby={f['aria-describedby'] ?? rest['aria-describedby']}
         ref={mergedRef}
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
@@ -123,7 +124,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
           aria-hidden
           tabIndex={-1}
           defaultChecked={first}
-          required={required}
+          required={req}
           disabled={disabled}
           name={name}
           value={value}

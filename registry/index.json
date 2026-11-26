@@ -1575,7 +1575,6 @@
       "category": "forms",
       "description": "A box to turn one choice on or off, with an indeterminate state.",
       "status": "stable",
-      "primitive": "radix-ui/Checkbox",
       "uses": [
         "field"
       ],
@@ -1584,9 +1583,10 @@
         "10-choices.css"
       ],
       "a11y": [
-        "role=checkbox; Space toggles; Tab focuses.",
-        "indeterminate is exposed as aria-checked=mixed.",
-        "A visible label is clickable; without one, aria-label is required."
+        "A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.",
+        "indeterminate is exposed as aria-checked=mixed; a click turns it on.",
+        "A visible label is clickable; without one, aria-label is required.",
+        "Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state."
       ],
       "keywords": [
         "tick",
@@ -1607,6 +1607,11 @@
         "field"
       ],
       "propNames": [
+        "checked",
+        "defaultChecked",
+        "onCheckedChange",
+        "required",
+        "asChild",
         "label",
         "invalid"
       ]
@@ -3154,12 +3159,12 @@
       "category": "forms",
       "description": "The visible name of a form control.",
       "status": "stable",
-      "primitive": "radix-ui/Label",
       "css": [
         "03-form-fields.css"
       ],
       "a11y": [
         "A real <label>: clicking it focuses the control it names.",
+        "A double click on the label text does not select it, so clicking a label twice does not highlight words.",
         "required adds a visual marker; set required on the control for assistive tech."
       ],
       "keywords": [
@@ -3182,7 +3187,8 @@
         "checkbox"
       ],
       "propNames": [
-        "required"
+        "required",
+        "asChild"
       ]
     },
     {
@@ -4583,7 +4589,7 @@
       "a11y": [
         "Trigger is role=combobox with aria-expanded; the list is role=listbox with option items.",
         "Arrow keys, Home, End and type-ahead move; Enter selects; Escape closes.",
-        "Inside a Field it is labelled by the Field's label."
+        "Inside a Field it is labelled by the Field's label, described by its hint and error, and a required Field sets aria-required."
       ],
       "keywords": [
         "dropdown",
@@ -5461,7 +5467,7 @@
         "11-field-states.css"
       ],
       "a11y": [
-        "Native <textarea>.",
+        "Native <textarea>: Tab focuses, Enter adds a new line, autofill and spellcheck are the browser's.",
         "Inside a Field it is labelled and described automatically; invalid sets aria-invalid."
       ],
       "keywords": [

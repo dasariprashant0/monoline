@@ -65,6 +65,52 @@ describe('Button', () => {
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
   });
 
+  it('activates with Enter and Space', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<Button onClick={onClick}>Go</Button>);
+    screen.getByRole('button').focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays focusable while loading, but a loading submit button does not submit its form', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((e: {preventDefault: () => void}) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" loading>
+          Save
+        </Button>
+      </form>,
+    );
+    const btn = screen.getByRole('button', {name: 'Save'});
+    expect(btn).toHaveAttribute('aria-disabled', 'true');
+    await user.tab();
+    expect(btn).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.click(btn);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('a disabled link (asChild) leaves the tab order and ignores clicks', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn((e: {defaultPrevented: boolean}) => e.defaultPrevented);
+    render(
+      <div onClick={onClick}>
+        <Button asChild disabled>
+          <a href="#docs">Docs</a>
+        </Button>
+      </div>,
+    );
+    const link = screen.getByRole('link', {name: 'Docs'});
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toHaveAttribute('tabindex', '-1');
+    await user.click(link);
+    expect(onClick).toHaveReturnedWith(true);
+  });
+
   it('has no axe violations', async () => {
     const {container} = render(<Button>Accessible</Button>);
     expect(await axe(container)).toHaveNoViolations();

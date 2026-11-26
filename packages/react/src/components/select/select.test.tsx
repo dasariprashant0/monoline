@@ -42,6 +42,24 @@ describe('Select', () => {
     await user.keyboard('{ArrowDown}{Enter}');
     expect(onChange).toHaveBeenCalled();
   });
+  it('takes required from its Field and joins its own aria-describedby to the hint', () => {
+    render(
+      <Field label="Interval" hint="How often." required>
+        <Select>
+          <SelectTrigger aria-describedby="own">
+            <SelectValue placeholder="Choose" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="5">5 minutes</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>,
+    );
+    const el = screen.getByRole('combobox', {name: 'Interval'});
+    expect(el).toHaveAttribute('aria-required', 'true');
+    expect(el.getAttribute('aria-describedby')?.split(' ')).toContain('own');
+    expect(el).toHaveAccessibleDescription(/How often/);
+  });
   it('has no axe violations closed', async () => {
     const {container} = render(ui());
     expect(await axe(container)).toHaveNoViolations();

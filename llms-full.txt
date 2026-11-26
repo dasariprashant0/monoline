@@ -1318,10 +1318,15 @@ Source: https://monoline.prashantdasari.com/registry/carousel.json
 
 ## Checkbox (checkbox)
 A box to turn one choice on or off, with an indeterminate state.
-Status: stable | Category: forms | Primitive: radix-ui/Checkbox | Related: field
+Status: stable | Category: forms | Related: field
 Import: import {Checkbox} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- checked?: CheckedState — The state, when you control it. Pair with `onCheckedChange`.
+- defaultChecked?: CheckedState = false — Starting state when uncontrolled. Default false.
+- onCheckedChange?: ((checked: CheckedState) => void) — Called with the new state when the user toggles the box, or a form reset restores it. A click on an indeterminate box turns it on.
+- required?: boolean — Inside a form, the checkbox blocks submit while off. Sets `aria-required`.
+- asChild?: boolean — Renders the checkbox's props onto its mark instead of a button. Kept from the Radix version; you rarely want it.
 - label?: ReactNode — Visible label. Without it, give the checkbox an `aria-label`.
 - invalid?: boolean — Marks the checkbox as having an error: sets `aria-invalid` and shows the error border.
 
@@ -1337,9 +1342,10 @@ import {Checkbox} from '@monoline/react';
 ```
 
 A11y:
-- role=checkbox; Space toggles; Tab focuses.
-- indeterminate is exposed as aria-checked=mixed.
+- A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.
+- indeterminate is exposed as aria-checked=mixed; a click turns it on.
 - A visible label is clickable; without one, aria-label is required.
+- Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group
 Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
@@ -2626,11 +2632,12 @@ Source: https://monoline.prashantdasari.com/registry/kbd.json
 
 ## Label (label)
 The visible name of a form control.
-Status: stable | Category: forms | Primitive: radix-ui/Label | Related: autocomplete, calendar, checkbox
+Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {Label} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - required?: boolean — Adds a required marker. Pair with `required` on the control.
+- asChild?: boolean — Renders the label's props onto its only child element instead of a `<label>`.
 
 Usage:
 ```tsx
@@ -2646,6 +2653,7 @@ import {Label} from '@monoline/react';
 
 A11y:
 - A real <label>: clicking it focuses the control it names.
+- A double click on the label text does not select it, so clicking a label twice does not highlight words.
 - required adds a visual marker; set required on the control for assistive tech.
 
 CSS classes: field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt
@@ -3797,7 +3805,7 @@ import {Field, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, Sele
 A11y:
 - Trigger is role=combobox with aria-expanded; the list is role=listbox with option items.
 - Arrow keys, Home, End and type-ahead move; Enter selects; Escape closes.
-- Inside a Field it is labelled by the Field's label.
+- Inside a Field it is labelled by the Field's label, described by its hint and error, and a required Field sets aria-required.
 
 CSS classes: select-trigger, select-content, select-item, select-label, input-sm, input-lg
 Data attributes: data-placeholder; data-state: open; data-highlighted; data-disabled; data-invalid
@@ -4491,7 +4499,7 @@ import {Textarea} from '@monoline/react';
 ```
 
 A11y:
-- Native <textarea>.
+- Native <textarea>: Tab focuses, Enter adds a new line, autofill and spellcheck are the browser's.
 - Inside a Field it is labelled and described automatically; invalid sets aria-invalid.
 
 CSS classes: field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row
