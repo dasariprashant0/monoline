@@ -1,7 +1,16 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
-import {Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger} from './dialog';
+import {createRef} from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './dialog';
 
 const ui = () => (
   <Dialog>
@@ -45,6 +54,18 @@ describe('Dialog', () => {
     await user.click(screen.getByRole('button', {name: 'Open'}));
     await user.click(await screen.findByRole('button', {name: 'Close'}));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+  it('header and footer forward refs and merge className', () => {
+    const h = createRef<HTMLDivElement>();
+    const f = createRef<HTMLDivElement>();
+    render(
+      <>
+        <DialogHeader ref={h} className="mine" />
+        <DialogFooter ref={f} className="mine" />
+      </>,
+    );
+    expect(h.current).toHaveClass('dialog-header', 'mine');
+    expect(f.current).toHaveClass('dialog-footer', 'mine');
   });
   it('has no axe violations when open', async () => {
     const user = userEvent.setup();
