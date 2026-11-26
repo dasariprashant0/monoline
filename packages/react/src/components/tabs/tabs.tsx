@@ -188,7 +188,7 @@ export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(function
       ref={ref}
       className={cx('tabs-content', className)}
     >
-      {present && children}
+      {present ? children : null}
     </Comp>
   );
 });

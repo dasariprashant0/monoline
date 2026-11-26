@@ -4,3 +4,5 @@
 .toolbar-item:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
 .toolbar-item[data-state="on"] { background: var(--foreground); color: var(--background); }
 .toolbar-sep { width: 1px; background: var(--rule); }
+.toolbar[data-orientation="vertical"] { flex-direction: column; }
+.toolbar[data-orientation="vertical"] .toolbar-sep { width: auto; height: 1px; }
