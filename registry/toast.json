@@ -50,6 +50,27 @@
           "description": ""
         },
         {
+          "name": "open",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onOpenChange",
+          "type": "((open: boolean) => void)",
+          "optional": true,
+          "default": null,
+          "description": ""
+        },
+        {
           "name": "asChild",
           "type": "boolean",
           "optional": true,
@@ -59,13 +80,6 @@
         {
           "name": "type",
           "type": "ToastType",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "open",
-          "type": "boolean",
           "optional": true,
           "default": null,
           "description": ""
@@ -115,20 +129,6 @@
         {
           "name": "onSwipeEnd",
           "type": "((event: SwipeEvent) => void)",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "defaultOpen",
-          "type": "boolean",
-          "optional": true,
-          "default": null,
-          "description": ""
-        },
-        {
-          "name": "onOpenChange",
-          "type": "((open: boolean) => void)",
           "optional": true,
           "default": null,
           "description": ""

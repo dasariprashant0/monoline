@@ -54,16 +54,16 @@
           "description": ""
         },
         {
-          "name": "asChild",
+          "name": "disabled",
           "type": "boolean",
           "optional": true,
           "default": null,
-          "description": ""
+          "description": "Whether the group is disabled from user interaction."
         },
         {
-          "name": "type",
-          "type": "\"single\" | \"multiple\"",
-          "optional": false,
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
           "default": null,
           "description": ""
         },
@@ -75,18 +75,18 @@
           "description": "The controlled stateful value of the item that is pressed.\nThe controlled stateful value of the items that are pressed."
         },
         {
+          "name": "type",
+          "type": "\"single\" | \"multiple\"",
+          "optional": false,
+          "default": null,
+          "description": ""
+        },
+        {
           "name": "onValueChange",
           "type": "((value: string) => void) | ((value: string[]) => void)",
           "optional": true,
           "default": null,
           "description": "The callback that fires when the value of the toggle group changes.\nThe callback that fires when the state of the toggle group changes."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "optional": true,
-          "default": null,
-          "description": "Whether the group is disabled from user interaction."
         },
         {
           "name": "orientation",

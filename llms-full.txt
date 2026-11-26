@@ -6,18 +6,40 @@ Start with AGENTS.md (https://github.com/dasariprashant0/monoline/blob/master/AG
 
 ## Accordion (accordion)
 Stacked headings that each show or hide a section.
-Status: stable | Category: data-display | Primitive: radix-ui/Accordion | Related: collapsible, tabs
+Status: stable | Category: data-display | Related: collapsible, tabs, direction-provider
 Import: import {Accordion} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- defaultValue?: string | string[] — The value of the item whose content is expanded when the accordion is initially rendered. Use `defaultValue` if you do not need to control the state of an accordion. The value of the items whose contents are expanded when the accordion is initially rendered. Use `defaultValue` if you do not need to control the state of an accordion.
-- dir?: Direction — The language read direction.
-- asChild?: boolean
-- type: "single" | "multiple"
-- value?: string | string[] — The controlled stateful value of the accordion item whose content is expanded. The controlled stateful value of the accordion items whose contents are expanded.
-- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — The callback that fires when the state of the accordion changes.
-- disabled?: boolean — Whether or not an accordion is disabled from user interaction.
-- orientation?: Orientation — The layout in which the Accordion operates.
+AccordionSingleProps:
+- type: "single" — `single`: at most one item is open; opening one closes the other.
+- value?: string — The open item's value, when you control it; an empty string means none.
+- defaultValue?: string — The item open at first when uncontrolled.
+- onValueChange?: ((value: string) => void) — Called with the value of the item that opens, or an empty string when the open item closes.
+- collapsible?: boolean — Lets the open item close, leaving none open. Default false.
+- disabled?: boolean — Disables every item. Default false.
+- orientation?: Orientation = 'vertical' — `vertical` moves between triggers with Up/Down, `horizontal` with Left/Right. Default `vertical`.
+- dir?: "ltr" | "rtl" — Text direction for Left/Right in a horizontal accordion; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+AccordionMultipleProps:
+- type: "multiple" — `multiple`: any number of items can be open.
+- value?: string[] — The open items' values, when you control them.
+- defaultValue?: string[] — The items open at first when uncontrolled.
+- onValueChange?: ((value: string[]) => void) — Called with the values of every open item after one opens or closes.
+- disabled?: boolean — Disables every item. Default false.
+- orientation?: Orientation = 'vertical' — `vertical` moves between triggers with Up/Down, `horizontal` with Left/Right. Default `vertical`.
+- dir?: "ltr" | "rtl" — Text direction for Left/Right in a horizontal accordion; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+AccordionProps:
+- type: "single" | "multiple" — `single`: at most one item is open; opening one closes the other. `multiple`: any number of items can be open.
+- value?: string | string[] — The open item's value, when you control it; an empty string means none. The open items' values, when you control them.
+- defaultValue?: string | string[] — The item open at first when uncontrolled. The items open at first when uncontrolled.
+- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — Called with the value of the item that opens, or an empty string when the open item closes. Called with the values of every open item after one opens or closes.
+- disabled?: boolean — Disables every item. Default false.
+- orientation?: Orientation = 'vertical' — `vertical` moves between triggers with Up/Down, `horizontal` with Left/Right. Default `vertical`.
+- dir?: "ltr" | "rtl" — Text direction for Left/Right in a horizontal accordion; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+AccordionItemProps:
+- value: string — This item's value; unique within the accordion. The accordion's `value` names the open items.
 
 Usage:
 ```tsx
@@ -36,9 +58,10 @@ import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from '@mon
 ```
 
 A11y:
-- Each trigger is a button inside a heading with aria-expanded and aria-controls.
-- Enter and Space toggle; Arrow keys, Home and End move between triggers.
-- single or multiple open items; collapsible lets the last one close.
+- Each trigger is a button inside an h3 with aria-expanded, and aria-controls while open; each content is a region named by its trigger.
+- Enter and Space toggle; Arrow keys, Home and End move between triggers and wrap; each trigger stays a Tab stop.
+- single or multiple open items; collapsible lets the last one close, otherwise the open trigger is aria-disabled.
+- Closed content is found by Find in page where hidden=until-found is supported, and opens when found.
 
 CSS classes: acc-item, acc-header, acc-trigger, acc-content, acc-body, accordion, accordion-body
 Data attributes: data-state: open
@@ -1147,7 +1170,7 @@ Status: stable | Category: buttons | Related: shimmer-button, toggle
 Import: import {Button} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- variant?: "line" | "danger" | "solid" | "ghost" = 'solid' — Default `solid`: the one main action per view. `line` for the rest, `ghost` for inline links, `danger` for destructive.
+- variant?: "danger" | "line" | "solid" | "ghost" = 'solid' — Default `solid`: the one main action per view. `line` for the rest, `ghost` for inline links, `danger` for destructive.
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense toolbars and table rows, or `lg` for prominent calls to action. Same heights as Input and Select.
 - loading?: boolean = false — Shows a spinner, sets `aria-busy` and ignores clicks. The label stays so the width does not jump.
 - asChild?: boolean = false — Render the child element (a link, a router link) with the button styles instead of a `<button>`. With `disabled` the link gets `aria-disabled`, leaves the tab order and ignores clicks.
@@ -1604,7 +1627,7 @@ Status: stable | Category: layout | Related: app-shell, aspect-ratio, box
 Import: import {Container} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- size?: "text" | "page" | "full" = 'page' — `text` is a reading column, `page` the widest main column, `full` no limit.
+- size?: "page" | "text" | "full" = 'page' — `text` is a reading column, `page` the widest main column, `full` no limit.
 - asChild?: boolean — Render the child (a `main`, `section`) with the container styles.
 
 Usage:
@@ -1721,7 +1744,7 @@ Props (name: type = default, ? means optional):
 - rowHeight?: number = 36 — Row height in px. Every row has the same height; that is what makes virtualising cheap. Default 36.
 - height?: string | number = 400 — Height of the scrolling grid, header included. Default 400.
 - overscan?: number = 5 — Extra rows rendered above and below the visible ones. Default 5.
-- selectionMode?: "none" | "single" | "multiple" = 'none' — Whether rows can be selected: `none` (default), `single` or `multiple`.
+- selectionMode?: "single" | "multiple" | "none" = 'none' — Whether rows can be selected: `none` (default), `single` or `multiple`.
 - selectedIds?: string[] — Controlled selected row ids. Pair with `onSelectedIdsChange`.
 - defaultSelectedIds?: string[] — Initially selected row ids when uncontrolled.
 - onSelectedIdsChange?: ((ids: string[]) => void) — Called with the new list of selected row ids.
@@ -3695,7 +3718,7 @@ Status: stable | Category: layout | Primitive: radix-ui/ScrollArea | Related: ap
 Import: import {ScrollArea} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- orientation?: "both" | "horizontal" | "vertical" = 'vertical' — Which scrollbars to render.
+- orientation?: "horizontal" | "vertical" | "both" = 'vertical' — Which scrollbars to render.
 - viewportProps?: Omit<Radix.ScrollAreaViewportProps & RefAttributes<HTMLDivElement>, "ref"> — Passed to the focusable viewport, e.g. a name for the region.
 
 Usage:
@@ -4685,9 +4708,11 @@ Import: import {Toast} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - onPause?: (() => void)
+- open?: boolean
+- defaultOpen?: boolean
+- onOpenChange?: ((open: boolean) => void)
 - asChild?: boolean
 - type?: ToastType
-- open?: boolean
 - duration?: number — Time in milliseconds that toast should remain visible for. Overrides value given to `ToastProvider`.
 - onEscapeKeyDown?: ((event: KeyboardEvent) => void)
 - onResume?: (() => void)
@@ -4695,8 +4720,6 @@ Props (name: type = default, ? means optional):
 - onSwipeMove?: ((event: SwipeEvent) => void)
 - onSwipeCancel?: ((event: SwipeEvent) => void)
 - onSwipeEnd?: ((event: SwipeEvent) => void)
-- defaultOpen?: boolean
-- onOpenChange?: ((open: boolean) => void)
 - forceMount?: true — Used to force mounting when more control is needed. Useful when controlling animation with React animation libraries.
 
 Usage:
@@ -4894,11 +4917,11 @@ Import: import {ToggleGroup} from '@monoline/react'
 Props (name: type = default, ? means optional):
 - defaultValue?: string | string[] — The value of the item that is pressed when initially rendered. Use `defaultValue` if you do not need to control the state of a toggle group. The value of the items that are pressed when initially rendered. Use `defaultValue` if you do not need to control the state of a toggle group.
 - dir?: Direction
-- asChild?: boolean
-- type: "single" | "multiple"
-- value?: string | string[] — The controlled stateful value of the item that is pressed. The controlled stateful value of the items that are pressed.
-- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — The callback that fires when the value of the toggle group changes. The callback that fires when the state of the toggle group changes.
 - disabled?: boolean — Whether the group is disabled from user interaction.
+- asChild?: boolean
+- value?: string | string[] — The controlled stateful value of the item that is pressed. The controlled stateful value of the items that are pressed.
+- type: "single" | "multiple"
+- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — The callback that fires when the value of the toggle group changes. The callback that fires when the state of the toggle group changes.
 - orientation?: Orientation
 - rovingFocus?: boolean — Whether the group should maintain roving focus of its buttons.
 - loop?: boolean

@@ -44,7 +44,7 @@
       "props": [
         {
           "name": "variant",
-          "type": "\"line\" | \"danger\" | \"solid\" | \"ghost\"",
+          "type": "\"danger\" | \"line\" | \"solid\" | \"ghost\"",
           "optional": true,
           "default": "'solid'",
           "description": "Default `solid`: the one main action per view. `line` for the rest, `ghost` for inline links, `danger` for destructive."

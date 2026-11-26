@@ -41,7 +41,7 @@
       "props": [
         {
           "name": "orientation",
-          "type": "\"both\" | \"horizontal\" | \"vertical\"",
+          "type": "\"horizontal\" | \"vertical\" | \"both\"",
           "optional": true,
           "default": "'vertical'",
           "description": "Which scrollbars to render."
