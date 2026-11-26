@@ -7,7 +7,7 @@
   "css": [
     {
       "path": "packages/css/src/components/accordion-item.css",
-      "content": "/* Radix accordion: item, trigger, content. The legacy details.accordion still works for CSS-only markup. */\n.acc-item { border-top: 1px solid var(--rule); }\n.acc-item:last-child { border-bottom: 1px solid var(--rule); }\n.acc-header { margin: 0; display: flex; }\n.acc-trigger { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding: var(--s4) 0; font-weight: var(--weight-medium); text-align: start; }\n.acc-trigger::after { content: \"+\" / \"\"; color: var(--muted); font-weight: var(--weight-regular); }\n.acc-trigger[data-state=\"open\"]::after { content: \"−\" / \"\"; }\n.acc-trigger:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }\n.acc-content { overflow: hidden; }\n.acc-body { padding: 0 0 var(--s5); max-width: var(--measure); color: var(--muted); }\n"
+      "content": "/* Radix accordion: item, trigger, content. The legacy details.accordion still works for CSS-only markup. */\n.acc-item { border-top: 1px solid var(--rule); }\n.acc-item:last-child { border-bottom: 1px solid var(--rule); }\n.acc-header { margin: 0; display: flex; }\n.acc-trigger { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding: var(--s4) 0; font-weight: var(--weight-medium); text-align: start; }\n.acc-trigger::after { content: \"+\" / \"\"; color: var(--muted); font-weight: var(--weight-regular); }\n.acc-trigger[data-state=\"open\"]::after { content: \"−\" / \"\"; }\n.acc-trigger:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }\n.acc-content { overflow: hidden; }\n.acc-body { padding: 0 0 var(--s5); max-width: var(--measure); color: var(--muted); }\n/* orientation=\"horizontal\": lay the items in a row yourself (className on Accordion); they get vertical rules. */\n.acc-item[data-orientation=\"horizontal\"] { border: 0; border-inline-start: 1px solid var(--rule); }\n"
     },
     {
       "path": "packages/css/src/components/15-accordion.css",
@@ -254,6 +254,12 @@
       "name": "data-state",
       "values": [
         "open"
+      ]
+    },
+    {
+      "name": "data-orientation",
+      "values": [
+        "horizontal"
       ]
     }
   ],

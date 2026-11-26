@@ -8,3 +8,5 @@
 .acc-trigger:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--muted); }
 .acc-content { overflow: hidden; }
 .acc-body { padding: 0 0 var(--s5); max-width: var(--measure); color: var(--muted); }
+/* orientation="horizontal": lay the items in a row yourself (className on Accordion); they get vertical rules. */
+.acc-item[data-orientation="horizontal"] { border: 0; border-inline-start: 1px solid var(--rule); }

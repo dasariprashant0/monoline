@@ -64,7 +64,7 @@ A11y:
 - Closed content is found by Find in page where hidden=until-found is supported, and opens when found.
 
 CSS classes: acc-item, acc-header, acc-trigger, acc-content, acc-body, accordion, accordion-body
-Data attributes: data-state: open
+Data attributes: data-state: open; data-orientation: horizontal
 Source: https://monoline.prashantdasari.com/registry/accordion.json
 
 ## Alert (alert)

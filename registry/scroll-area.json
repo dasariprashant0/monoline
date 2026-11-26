@@ -138,7 +138,7 @@
   "source": [
     {
       "path": "packages/react/src/components/scroll-area/index.ts",
-      "content": "export {ScrollArea} from './scroll-area';\nexport type {ScrollAreaProps} from './scroll-area';\n"
+      "content": "export {ScrollArea} from './scroll-area';\nexport type {ScrollAreaProps, ScrollAreaViewportProps} from './scroll-area';\n"
     },
     {
       "path": "packages/react/src/components/scroll-area/meta.json",
