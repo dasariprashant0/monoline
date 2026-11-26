@@ -1318,10 +1318,15 @@ Source: https://monoline.prashantdasari.com/registry/carousel.json
 
 ## Checkbox (checkbox)
 A box to turn one choice on or off, with an indeterminate state.
-Status: stable | Category: forms | Primitive: radix-ui/Checkbox | Related: field
+Status: stable | Category: forms | Related: field
 Import: import {Checkbox} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- checked?: CheckedState — The state, when you control it. Pair with `onCheckedChange`.
+- defaultChecked?: CheckedState = false — Starting state when uncontrolled. Default false.
+- onCheckedChange?: ((checked: CheckedState) => void) — Called with the new state when the user toggles the box, or a form reset restores it. A click on an indeterminate box turns it on.
+- required?: boolean — Inside a form, the checkbox blocks submit while off. Sets `aria-required`.
+- asChild?: boolean — Renders the checkbox's props onto its mark instead of a button. Kept from the Radix version; you rarely want it.
 - label?: ReactNode — Visible label. Without it, give the checkbox an `aria-label`.
 - invalid?: boolean — Marks the checkbox as having an error: sets `aria-invalid` and shows the error border.
 
@@ -1337,9 +1342,10 @@ import {Checkbox} from '@monoline/react';
 ```
 
 A11y:
-- role=checkbox; Space toggles; Tab focuses.
-- indeterminate is exposed as aria-checked=mixed.
+- A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.
+- indeterminate is exposed as aria-checked=mixed; a click turns it on.
 - A visible label is clickable; without one, aria-label is required.
+- Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group
 Data attributes: data-state: checked | indeterminate; data-orientation: horizontal

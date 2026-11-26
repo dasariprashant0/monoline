@@ -1575,7 +1575,6 @@
       "category": "forms",
       "description": "A box to turn one choice on or off, with an indeterminate state.",
       "status": "stable",
-      "primitive": "radix-ui/Checkbox",
       "uses": [
         "field"
       ],
@@ -1584,9 +1583,10 @@
         "10-choices.css"
       ],
       "a11y": [
-        "role=checkbox; Space toggles; Tab focuses.",
-        "indeterminate is exposed as aria-checked=mixed.",
-        "A visible label is clickable; without one, aria-label is required."
+        "A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.",
+        "indeterminate is exposed as aria-checked=mixed; a click turns it on.",
+        "A visible label is clickable; without one, aria-label is required.",
+        "Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state."
       ],
       "keywords": [
         "tick",
@@ -1607,6 +1607,11 @@
         "field"
       ],
       "propNames": [
+        "checked",
+        "defaultChecked",
+        "onCheckedChange",
+        "required",
+        "asChild",
         "label",
         "invalid"
       ]

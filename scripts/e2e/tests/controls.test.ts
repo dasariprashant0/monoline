@@ -218,6 +218,21 @@ test('checkbox: indeterminate is exposed as aria-checked=mixed', async (p) => {
   const ex = await p.example('Indeterminate');
   await ex.expectAttr('[role=checkbox]', 'aria-checked', 'mixed', 'indeterminate checkbox');
 });
+test('checkbox: in a form it submits name=on while checked, and Reset restores it', async (p) => {
+  await p.open('components/checkbox');
+  const ex = await p.example('In a form');
+  const sent = () => ex.prop('form', `(f) => [...new FormData(f)].map((x) => x.join('=')).join('&')`);
+  eq(await sent(), 'updates=on', 'starts with the checked box only');
+  await ex.focus('[role=checkbox]|Offers');
+  await p.key(' ');
+  eq(await sent(), 'updates=on&offers=on', 'Space adds offers=on');
+  await ex.click('span|Updates');
+  eq(await sent(), 'offers=on', 'label click removes updates');
+  await ex.click('button|Reset');
+  eq(await ex.attr('[role=checkbox]|Updates', 'aria-checked'), 'true', 'Reset checks updates again');
+  eq(await ex.attr('[role=checkbox]|Offers', 'aria-checked'), 'false', 'Reset clears offers');
+  eq(await sent(), 'updates=on', 'Reset restores what the form sends');
+});
 test('switch: Space toggles, label click toggles, disabled is skipped', async (p) => {
   await p.open('components/switch');
   const ex = await p.example('Basic');
