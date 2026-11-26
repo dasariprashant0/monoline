@@ -61,14 +61,35 @@ export function useRovingFocus<T extends HTMLElement>(
       while (p && !groups.has(p)) p = p.parentElement;
       return p === root.current && (all || !el.matches('[disabled],[data-disabled]'));
     });
+  const written = useRef<HTMLElement[]>([]);
   const sync = () => {
-    if (!enabled) return;
+    if (!enabled) {
+      // Roving turned off: give back the Tab stops we took, so every item is reachable again.
+      for (const el of written.current) el.removeAttribute('tabindex');
+      written.current = [];
+      return;
+    }
     const live = items();
     const stop = live.find((el) => el === last.current) ?? live.find((el) => el.matches(ACTIVE)) ?? live[0];
-    for (const el of items(true)) el.tabIndex = el === stop ? 0 : -1;
+    written.current = items(true);
+    for (const el of written.current) el.tabIndex = el === stop ? 0 : -1;
   };
-  // ponytail: syncs when the container renders or focus moves; an item mounted by its own state stays a Tab stop until then.
+  const latest = useRef(sync);
+  latest.current = sync;
   useIsoLayoutEffect(sync);
+  // Items can change without the group rendering (their own state disables, adds or removes them); sync then too,
+  // or the group can be left with no Tab stop at all.
+  useIsoLayoutEffect(() => {
+    if (!root.current) return;
+    const mo = new MutationObserver(() => latest.current());
+    mo.observe(root.current, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'data-disabled'],
+    });
+    return () => mo.disconnect();
+  }, []);
 
   return {
     ref: useCallback(
@@ -133,8 +154,8 @@ export const tabStop = (active: boolean): TabStop => ({active});
 /**
  * The `tabIndex` an item renders on its first render, so the server HTML and the page before hydration already have
  * one Tab stop per group: 0 for the first enabled active item, or the first enabled item when none is active, -1 for
- * the rest. Undefined without a `stop` (roving off). Later renders return the same value, so React never writes
- * `tabIndex` again and `useRovingFocus` owns it after mount.
+ * the rest. Undefined on any render without a `stop` (roving off). While roving is on, later renders return the same
+ * value, so React never writes `tabIndex` again and `useRovingFocus` owns it after mount.
  */
 export function useFirstTabIndex(stop: TabStop | undefined, active: boolean, disabled: boolean): number | undefined {
   const id = useId();
@@ -146,5 +167,6 @@ export function useFirstTabIndex(stop: TabStop | undefined, active: boolean, dis
     stop.who ??= id;
     return stop.who === id ? 0 : -1;
   });
-  return first;
+  // With roving off (now or later) the item renders no tabIndex, so React removes the one it rendered first.
+  return stop ? first : undefined;
 }

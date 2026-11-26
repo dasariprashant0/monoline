@@ -166,4 +166,22 @@ describe('ToggleGroup (Radix parity)', () => {
     expect(g.current).toHaveClass('toggle-group');
     expect(i.current).toBe(item('A'));
   });
+  it('turning rovingFocus off at runtime makes every item a Tab stop again', async () => {
+    const user = userEvent.setup();
+    const group = (rovingFocus: boolean) => (
+      <ToggleGroup type="single" defaultValue="a" rovingFocus={rovingFocus} aria-label="G">
+        <ToggleGroupItem value="a">A</ToggleGroupItem>
+        <ToggleGroupItem value="b">B</ToggleGroupItem>
+        <ToggleGroupItem value="c">C</ToggleGroupItem>
+      </ToggleGroup>
+    );
+    const {rerender} = render(group(true));
+    rerender(group(false));
+    for (const r of screen.getAllByRole('radio')) expect(r).not.toHaveAttribute('tabindex');
+    await user.tab();
+    await user.tab();
+    expect(item('B')).toHaveFocus();
+    await user.tab();
+    expect(item('C')).toHaveFocus();
+  });
 });
