@@ -1667,13 +1667,13 @@
       "category": "data-display",
       "description": "Show or hide one region of content from a trigger.",
       "status": "stable",
-      "primitive": "radix-ui/Collapsible",
       "css": [
         "collapsible.css"
       ],
       "a11y": [
-        "The trigger is a button with aria-expanded and aria-controls.",
-        "Space and Enter toggle it."
+        "The trigger is a button with aria-expanded, and aria-controls naming the content while it is open.",
+        "Space and Enter toggle it.",
+        "Closed content is found by Find in page where hidden=until-found is supported, and opens when found."
       ],
       "keywords": [
         "disclosure",
@@ -1698,11 +1698,14 @@
         "avatar"
       ],
       "propNames": [
-        "asChild",
-        "disabled",
-        "defaultOpen",
         "open",
-        "onOpenChange"
+        "defaultOpen",
+        "onOpenChange",
+        "disabled",
+        "asChild",
+        "asChild",
+        "forceMount",
+        "asChild"
       ]
     },
     {
@@ -4164,14 +4167,15 @@
       "category": "forms",
       "description": "Pick exactly one option from a short list.",
       "status": "stable",
-      "primitive": "radix-ui/RadioGroup",
       "css": [
         "checkbox.css",
         "10-choices.css"
       ],
       "a11y": [
-        "role=radiogroup with role=radio items; one Tab stop for the group.",
-        "Arrow keys move and select; Space selects the focused item.",
+        "role=radiogroup with role=radio items; one Tab stop for the group, already in the server HTML.",
+        "Arrow keys move and select, wrapping at the ends; Home and End jump; disabled radios are skipped; Space selects the focused item; Enter does not.",
+        "In RTL ArrowLeft moves forward; a horizontal group uses Left and Right only.",
+        "Inside a form each radio has a hidden radio input, so the chosen value submits under name, required blocks submit, and form reset restores the first value.",
         "Give the group an accessible name with aria-label or aria-labelledby."
       ],
       "keywords": [
@@ -4194,7 +4198,22 @@
         "checkbox"
       ],
       "propNames": [
-        "label"
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "name",
+        "form",
+        "required",
+        "disabled",
+        "dir",
+        "orientation",
+        "loop",
+        "asChild",
+        "value",
+        "label",
+        "checked",
+        "required",
+        "asChild"
       ]
     },
     {
@@ -5725,9 +5744,7 @@
         "onPause",
         "asChild",
         "type",
-        "defaultOpen",
         "open",
-        "onOpenChange",
         "duration",
         "onEscapeKeyDown",
         "onResume",
@@ -5735,6 +5752,8 @@
         "onSwipeMove",
         "onSwipeCancel",
         "onSwipeEnd",
+        "defaultOpen",
+        "onOpenChange",
         "forceMount"
       ]
     },
