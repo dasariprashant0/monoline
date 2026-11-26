@@ -171,7 +171,7 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
-import {type CSSProperties} from 'react';
+import {useState, type CSSProperties, type ReactNode} from 'react';
 import {AppShell, Breadcrumb, Button, Command, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, Navbar, PageHeader, Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SidebarTrigger} from '@monoline/react';
 
 const Icon = ({d}: {d: string}) => (
@@ -210,7 +210,7 @@ const sidebar = (
   </Sidebar>
 );
 
-const navbar = (
+const navbar = (run: (label: string) => void) => (
   <Navbar
     leading={<SidebarTrigger />}
     actions={
@@ -218,7 +218,7 @@ const navbar = (
         <Command
           shortcut="mod+j"
           title="Command palette"
-          items={actions}
+          items={actions.map((a) => ({...a, onSelect: () => run(a.label)}))}
           trigger={<Button size="sm">Search…</Button>}
         />
         <DropdownMenu>
@@ -247,10 +247,26 @@ const header = (
   />
 );
 
-<AppShell scroll="contained" style={height} navbar={navbar} sidebar={sidebar}>
+function Shell({style, aside, children}: {style: CSSProperties; aside?: ReactNode; children: ReactNode}) {
+  const [status, setStatus] = useState('');
+  return (
+    <AppShell
+      scroll="contained"
+      style={style}
+      navbar={navbar((label) => setStatus(`Ran: ${label}.`))}
+      sidebar={sidebar}
+      aside={aside}
+    >
+      {children}
+      <p role="status">{status}</p>
+    </AppShell>
+  );
+}
+
+<Shell style={height}>
   {header}
   <p>Your page goes here.</p>
-</AppShell>
+</Shell>
 ```
 
 A11y:
@@ -401,8 +417,9 @@ Status: stable | Category: data-display | Related: avatar
 Import: import {AvatarGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the group, for example "Project members".
 - max?: number = 4 — Show at most this many avatars, then "+N".
+- aria-label?: string — Defines a string value that labels the current element. Names the group, for example "Project members". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -797,7 +814,7 @@ Props (name: type = default, ? means optional):
 - title?: ReactNode = 'Sign in' — Heading of the form. Default "Sign in".
 - description?: ReactNode — Optional muted line under the heading.
 - submitLabel?: ReactNode = 'Sign in' — Text of the submit button. Default "Sign in".
-- onSubmit?: ((values: LoginValues) => void) — Called with the values once they pass validation.
+- onSubmit: (values: LoginValues) => void — Called with the values once they pass validation. Required: without it the submit button is not rendered, since the form has nowhere to send the values (ADR 0019).
 - loading?: boolean — Shows a spinner on the submit button while you sign in.
 - footer?: ReactNode — Links under the form: forgot password, create an account.
 - messages?: Partial<{ email: string; emailInvalid: string; password: string; }> — Replace the validation messages (translate them, or change the tone).
@@ -805,17 +822,29 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockLogin, Link} from '@monoline/react';
 
-<BlockLogin
-  description="Use the email you signed up with."
-  footer={
+function SignIn() {
+  const [status, setStatus] = useState('');
+  return (
     <>
-      <Link href="#">Forgot your password?</Link>
-      <Link href="#">Create an account</Link>
+      <BlockLogin
+        description="Use the email you signed up with."
+        footer={
+          <>
+            <Link href="#">Forgot your password?</Link>
+            <Link href="#">Create an account</Link>
+          </>
+        }
+        onSubmit={({email}) => setStatus(`Signed in as ${email}.`)}
+      />
+      <p role="status">{status}</p>
     </>
-  }
-/>
+  );
+}
+
+<SignIn />
 ```
 
 A11y:
@@ -835,47 +864,59 @@ Import: import {BlockPricing} from '@monoline/react'
 Props (name: type = default, ? means optional):
 - title: ReactNode — Section heading shown above the tiers.
 - description?: ReactNode — Optional muted line under the heading.
-- tiers: PricingTier[] — The plans to compare, each with a name, monthly and yearly price, features and a call to action.
 - defaultInterval?: PricingInterval = 'monthly' — Start on yearly billing.
 - labels?: Partial<{ monthly: string; yearly: string; switcher: string; period: Record<PricingInterval, string>; highlight: string; }> — Overrides for the built-in English texts (Monthly, Yearly, Billing period, Popular, / month, / year); use it to translate.
 - renderLink?: RenderLink — Renders a tier's link (the ones with `href`), so a client router can handle the click. Default a plain `<a href>`.
-- onSelect?: ((tier: PricingTier, interval: PricingInterval) => void) — Called when a tier's button (one without `href`) is pressed.
 - headingLevel?: 1 | 2 | 3 | 4 | 5 = 2 — Outline level of the section title, 1 to 5. Default 2; each tier name is one level lower.
+- tiers: PricingTier[] | (PricingTier & { href: string; })[] — The plans to compare, each with a name, monthly and yearly price, features and a call to action.
+- onSelect?: ((tier: PricingTier, interval: PricingInterval) => void) — Called when a tier's button (one without `href`) is pressed. Required unless every tier has `href`; a tier with neither renders no button. Not needed when every tier links out with `href`.
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockPricing} from '@monoline/react';
 
-<BlockPricing
-  title="Simple pricing"
-  description="Switch to yearly for two months free."
-  tiers={[
-    {
-      name: 'Free',
-      description: 'For trying it out.',
-      price: {monthly: '$0', yearly: '$0'},
-      features: ['One project', 'Community support'],
-      ctaLabel: 'Start free',
-      href: '#',
-    },
-    {
-      name: 'Team',
-      description: 'For small teams.',
-      price: {monthly: '$12', yearly: '$120'},
-      features: ['Unlimited projects', 'Email support', 'Shared themes'],
-      ctaLabel: 'Choose Team',
-      highlighted: true,
-    },
-    {
-      name: 'Scale',
-      description: 'For larger groups.',
-      price: {monthly: '$48', yearly: '$480'},
-      features: ['Everything in Team', 'Single sign-on', 'Priority support'],
-      ctaLabel: 'Talk to us',
-      href: '#',
-    },
-  ]}
-/>
+function Plans() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <BlockPricing
+        onSelect={(tier, interval) => setStatus(`Chose ${String(tier.name)}, billed ${interval}.`)}
+        title="Simple pricing"
+        description="Switch to yearly for two months free."
+        tiers={[
+          {
+            name: 'Free',
+            description: 'For trying it out.',
+            price: {monthly: '$0', yearly: '$0'},
+            features: ['One project', 'Community support'],
+            ctaLabel: 'Start free',
+            href: '#',
+          },
+          {
+            name: 'Team',
+            description: 'For small teams.',
+            price: {monthly: '$12', yearly: '$120'},
+            features: ['Unlimited projects', 'Email support', 'Shared themes'],
+            ctaLabel: 'Choose Team',
+            highlighted: true,
+          },
+          {
+            name: 'Scale',
+            description: 'For larger groups.',
+            price: {monthly: '$48', yearly: '$480'},
+            features: ['Everything in Team', 'Single sign-on', 'Priority support'],
+            ctaLabel: 'Talk to us',
+            href: '#',
+          },
+        ]}
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<Plans />
 ```
 
 A11y:
@@ -898,60 +939,72 @@ Props (name: type = default, ? means optional):
 - sections: SettingsSection[] — The groups of settings; each has a `legend`, optional `description` and a list of switch or select `items`.
 - saveLabel?: ReactNode = 'Save changes' — Text of the submit button. Default "Save changes".
 - resetLabel?: ReactNode = 'Reset' — Text of the button that restores the initial values. Default "Reset".
-- onSubmit?: ((values: Record<string, string | boolean>) => void) — Called with every control's value: switches are `true` or `false`, selects their value.
+- onSubmit: (values: Record<string, string | boolean>) => void — Called with every control's value: switches are `true` or `false`, selects their value. Required: without it the save button is not rendered (ADR 0019).
 - loading?: boolean — Shows a spinner on the save button while you save.
 - headingLevel?: 1 | 2 | 3 = 1 — Outline level of the title, 1 to 3. Default 1.
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockSettingsForm} from '@monoline/react';
 
-<BlockSettingsForm
-  title="Settings"
-  description="Changes apply to your account."
-  sections={[
-    {
-      legend: 'Notifications',
-      description: 'Choose what we email you.',
-      items: [
-        {
-          kind: 'switch',
-          name: 'product',
-          label: 'Product updates',
-          hint: 'About once a month.',
-          defaultChecked: true,
-        },
-        {kind: 'switch', name: 'digest', label: 'Weekly digest'},
-      ],
-    },
-    {
-      legend: 'Display',
-      items: [
-        {
-          kind: 'select',
-          name: 'theme',
-          label: 'Theme',
-          options: [
-            {value: 'warm', label: 'Warm'},
-            {value: 'dark', label: 'Dark'},
-            {value: 'midnight', label: 'Midnight'},
-          ],
-          defaultValue: 'warm',
-        },
-        {
-          kind: 'select',
-          name: 'density',
-          label: 'Density',
-          hint: 'Compact fits more rows.',
-          options: [
-            {value: 'comfortable', label: 'Comfortable'},
-            {value: 'compact', label: 'Compact'},
-          ],
-        },
-      ],
-    },
-  ]}
-/>
+function Settings() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <BlockSettingsForm
+        onSubmit={(values) => setStatus(`Saved: ${Object.keys(values).length} settings.`)}
+        title="Settings"
+        description="Changes apply to your account."
+        sections={[
+          {
+            legend: 'Notifications',
+            description: 'Choose what we email you.',
+            items: [
+              {
+                kind: 'switch',
+                name: 'product',
+                label: 'Product updates',
+                hint: 'About once a month.',
+                defaultChecked: true,
+              },
+              {kind: 'switch', name: 'digest', label: 'Weekly digest'},
+            ],
+          },
+          {
+            legend: 'Display',
+            items: [
+              {
+                kind: 'select',
+                name: 'theme',
+                label: 'Theme',
+                options: [
+                  {value: 'warm', label: 'Warm'},
+                  {value: 'dark', label: 'Dark'},
+                  {value: 'midnight', label: 'Midnight'},
+                ],
+                defaultValue: 'warm',
+              },
+              {
+                kind: 'select',
+                name: 'density',
+                label: 'Density',
+                hint: 'Compact fits more rows.',
+                options: [
+                  {value: 'comfortable', label: 'Comfortable'},
+                  {value: 'compact', label: 'Compact'},
+                ],
+              },
+            ],
+          },
+        ]}
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<Settings />
 ```
 
 A11y:
@@ -972,7 +1025,7 @@ Props (name: type = default, ? means optional):
 - title?: ReactNode = 'Create your account' — Heading of the form. Default "Create your account".
 - description?: ReactNode — Optional muted line under the heading.
 - submitLabel?: ReactNode = 'Create account' — Text of the submit button. Default "Create account".
-- onSubmit?: ((values: SignupValues) => void) — Called with the values once they pass validation.
+- onSubmit: (values: SignupValues) => void — Called with the values once they pass validation. Required: without it the submit button is not rendered, since the form has nowhere to send the values (ADR 0019).
 - loading?: boolean — Shows a spinner on the submit button while you sign in.
 - footer?: ReactNode — Links under the form: forgot password, create an account.
 - messages?: Partial<{ name: string; email: string; emailInvalid: string; password: string; passwordShort: string; }> — Replace the validation messages (translate them, or change the tone).
@@ -981,16 +1034,28 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockSignup, Link} from '@monoline/react';
 
-<BlockSignup
-  description="It takes a minute."
-  footer={
-    <span>
-      Already have an account? <Link href="#">Sign in</Link>
-    </span>
-  }
-/>
+function SignUp() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <BlockSignup
+        description="It takes a minute."
+        footer={
+          <span>
+            Already have an account? <Link href="#">Sign in</Link>
+          </span>
+        }
+        onSubmit={({email}) => setStatus(`Account created for ${email}.`)}
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<SignUp />
 ```
 
 A11y:
@@ -1178,7 +1243,8 @@ Status: stable | Category: buttons | Related: button
 Import: import {ButtonGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the group for assistive tech, for example "Text alignment".
+- aria-label?: string — Defines a string value that labels the current element. Names the group for assistive tech, for example "Text alignment". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -1290,7 +1356,8 @@ Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {Carousel} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the carousel, for example "Featured projects".
+- aria-label?: string — Defines a string value that labels the current element. Names the carousel, for example "Featured projects". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -1515,9 +1582,10 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {Command, type CommandItem} from '@monoline/react';
 
-const items: CommandItem[] = [
+const actions: Omit<CommandItem, 'onSelect'>[] = [
   {id: 'new', label: 'New file', group: 'File', hint: 'N'},
   {id: 'open', label: 'Open file', group: 'File', hint: 'O', keywords: ['browse']},
   {id: 'save', label: 'Save', group: 'File', hint: 'S'},
@@ -1526,15 +1594,26 @@ const items: CommandItem[] = [
   {id: 'help', label: 'Open help'},
 ];
 
-<Command
-  shortcut="mod+j"
-  items={items}
-  trigger={
-    <button type="button" className="btn btn-outline">
-      Open palette
-    </button>
-  }
-/>
+function Palette() {
+  const [status, setStatus] = useState('');
+  const items: CommandItem[] = actions.map((a) => ({...a, onSelect: () => setStatus(`Ran: ${a.label}.`)}));
+  return (
+    <>
+      <Command
+        shortcut="mod+j"
+        items={items}
+        trigger={
+          <button type="button" className="btn btn-line">
+            Open palette
+          </button>
+        }
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<Palette />
 ```
 
 A11y:
@@ -2474,8 +2553,9 @@ Status: stable | Category: buttons | Related: button
 Import: import {IconButton} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Required: what the button does, because there is no visible text.
 - children: ReactNode — An inline SVG with `currentColor` and `aria-hidden`.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
+- aria-label?: string — What the button does, because there is no visible text. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
 
 Usage:
 ```tsx
@@ -3014,9 +3094,9 @@ Import: import {NotificationCenter} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - notifications: NotificationItem[] — The notifications, newest first. You own this list: update it in the callbacks below.
-- onMarkRead?: ((id: string) => void) — Called with the id when the user marks one notification as read. Hides that item's "Mark read" button once `read` is true.
-- onMarkAllRead?: (() => void) — Called when the user chooses "Mark all read". The button is disabled when nothing is unread.
-- onClear?: (() => void) — Called when the user chooses "Clear all". The button is disabled when the list is empty.
+- onMarkRead: (id: string) => void — Called with the id when the user marks one notification as read. Hides that item's "Mark read" button once `read` is true. Required: without it the buttons are not rendered (ADR 0019).
+- onMarkAllRead: () => void — Called when the user chooses "Mark all read". The button is disabled when nothing is unread. Required: without it the button is not rendered.
+- onClear: () => void — Called when the user chooses "Clear all". The button is disabled when the list is empty. Required: without it the button is not rendered.
 - label?: string = 'Notifications' — Name of the bell button and the panel. Default "Notifications".
 - emptyText?: string = "You're all caught up." — Shown when there are no notifications. Default "You're all caught up."
 
@@ -3169,7 +3249,6 @@ Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {OtpInput} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the group, for example "Verification code".
 - length?: number = 6 — Number of boxes, which is the length of the code. Default 6.
 - value?: string — The code typed so far when controlled. Pair with `onValueChange`.
 - defaultValue?: string = '' — The code typed at first when uncontrolled. Default empty.
@@ -3179,6 +3258,8 @@ Props (name: type = default, ? means optional):
 - disabled?: boolean — Disables every box.
 - name?: string — Form field name. A hidden input submits the whole code.
 - invalid?: boolean — Marks the boxes as having an error: sets `aria-invalid` and shows the error border.
+- aria-label?: string — Defines a string value that labels the current element. Names the group, for example "Verification code". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -3509,7 +3590,6 @@ Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {Rating} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the control, for example "Rate this article".
 - value?: number — The current score (0 to `max`) when controlled. Pair with `onValueChange`.
 - defaultValue?: number = 0 — The initial score when uncontrolled. Default 0.
 - onValueChange?: ((value: number) => void) — Called with the new score (1 to `max`, or 0 when `clearable` and the chosen star is clicked again) when the user picks a star.
@@ -3517,6 +3597,8 @@ Props (name: type = default, ? means optional):
 - readOnly?: boolean — Shows the score without letting anyone change it.
 - name?: string — Name of the underlying radio inputs, so the score submits with a native form. A unique name is generated if omitted.
 - clearable?: boolean = false — Lets a click on the chosen star clear the score back to 0. Default false.
+- aria-label?: string — Defines a string value that labels the current element. Names the control, for example "Rate this article". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -4041,11 +4123,12 @@ Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {SortableList} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Required: names the list.
 - value?: SortableItem[] — The items in their current order when controlled. Pair with `onValueChange`.
 - defaultValue?: SortableItem[] = [] — The items in their starting order when uncontrolled.
 - onValueChange?: ((items: SortableItem[]) => void) — Called with the new order when the user drops an item in a new place. Not called for a cancelled move or a drop where it started.
 - orientation?: "horizontal" | "vertical" = 'vertical' — `vertical` (default) moves with ArrowUp and ArrowDown; `horizontal` lays the items in a row and moves with ArrowLeft and ArrowRight.
+- aria-label?: string — Defines a string value that labels the current element. Names the list. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -5032,7 +5115,8 @@ Props (name: type = default, ? means optional):
 - expanded?: string[] — Open branches. Controlled with `expanded` + `onExpandedChange`, or uncontrolled with `defaultExpanded`.
 - defaultExpanded?: string[] = [] — Ids of the branches open at first when uncontrolled. Default none.
 - onExpandedChange?: ((ids: string[]) => void) — Called with the full list of open branch ids when the user opens or closes a branch.
-- aria-label: string — Required: names the tree.
+- aria-label?: string — Defines a string value that labels the current element. Names the tree. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -5170,12 +5254,13 @@ Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {VirtualList} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Required: names the list for screen readers.
 - count: number — How many rows the whole list has, rendered or not.
 - itemHeight: number — Height of every row in pixels. All rows share it.
 - height: number — Height of the scrolling window in pixels.
 - overscan?: number = 4 — Extra rows rendered above and below the visible ones, so fast scrolling shows no blanks. Default 4.
 - renderItem: (index: number) => ReactNode — Returns the content of row `index`. Only called for rows in or near the window.
+- aria-label?: string — Defines a string value that labels the current element. Names the list for screen readers. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx

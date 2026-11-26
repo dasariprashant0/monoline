@@ -441,8 +441,9 @@
         "avatar"
       ],
       "propNames": [
+        "max",
         "aria-label",
-        "max"
+        "aria-labelledby"
       ]
     },
     {
@@ -1015,12 +1016,12 @@
       "propNames": [
         "title",
         "description",
-        "tiers",
         "defaultInterval",
         "labels",
         "renderLink",
-        "onSelect",
-        "headingLevel"
+        "headingLevel",
+        "tiers",
+        "onSelect"
       ]
     },
     {
@@ -1440,7 +1441,8 @@
         "button"
       ],
       "propNames": [
-        "aria-label"
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -1566,7 +1568,8 @@
         "avatar"
       ],
       "propNames": [
-        "aria-label"
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -2976,8 +2979,9 @@
         "button"
       ],
       "propNames": [
-        "aria-label",
-        "children"
+        "children",
+        "aria-labelledby",
+        "aria-label"
       ]
     },
     {
@@ -3831,7 +3835,6 @@
         "checkbox"
       ],
       "propNames": [
-        "aria-label",
         "length",
         "value",
         "defaultValue",
@@ -3840,7 +3843,9 @@
         "alphanumeric",
         "disabled",
         "name",
-        "invalid"
+        "invalid",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -4278,14 +4283,15 @@
         "checkbox"
       ],
       "propNames": [
-        "aria-label",
         "value",
         "defaultValue",
         "onValueChange",
         "max",
         "readOnly",
         "name",
-        "clearable"
+        "clearable",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -4896,11 +4902,12 @@
         "avatar"
       ],
       "propNames": [
-        "aria-label",
         "value",
         "defaultValue",
         "onValueChange",
-        "orientation"
+        "orientation",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -6099,7 +6106,8 @@
         "expanded",
         "defaultExpanded",
         "onExpandedChange",
-        "aria-label"
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -6240,12 +6248,13 @@
         "avatar"
       ],
       "propNames": [
-        "aria-label",
         "count",
         "itemHeight",
         "height",
         "overscan",
-        "renderItem"
+        "renderItem",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
