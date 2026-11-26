@@ -3636,7 +3636,7 @@ A11y:
 - Pasted content is sanitized to a small tag allowlist; disabled and read-only set aria-disabled and aria-readonly and turn the toolbar off.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep, popover, menu-content, menu-item, menu-label, menu-indicator, menu-item-check, btn, btn-solid, btn-line, btn-danger, btn-ghost, btn-sm, btn-lg, btn-block, spinner, field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row, rte, rte-toolbar, rte-content, rte-link, rte-link-label, rte-link-error, rte-link-actions
-Data attributes: data-state: on; data-highlighted; data-disabled; data-variant: danger; data-valid: true; data-empty; data-readonly
+Data attributes: data-state: on; data-orientation: vertical; data-highlighted; data-disabled; data-variant: danger; data-valid: true; data-empty; data-readonly
 Source: https://monoline.prashantdasari.com/registry/rich-text-editor.json
 
 ## Rolling number (rolling-number)
@@ -4065,7 +4065,7 @@ A11y:
 - aria-label is required; a range labels its thumbs minimum and maximum.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group, range, progress
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/slider.json
 
 ## Sortable list (sortable-list)
@@ -4895,7 +4895,7 @@ A11y:
 - Icon-only toggles need an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/toggle.json
 
 ## Toggle group (toggle-group)
@@ -4965,7 +4965,7 @@ A11y:
 - Give the group an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/toggle-group.json
 
 ## Toolbar (toolbar)
@@ -5008,7 +5008,7 @@ A11y:
 - Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep
-Data attributes: data-state: on
+Data attributes: data-state: on; data-orientation: vertical
 Source: https://monoline.prashantdasari.com/registry/toolbar.json
 
 ## Tooltip (tooltip)
