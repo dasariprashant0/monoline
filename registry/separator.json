@@ -4,7 +4,6 @@
   "category": "layout",
   "description": "A thin rule between groups.",
   "status": "stable",
-  "primitive": "radix-ui/Separator",
   "css": [
     {
       "path": "packages/css/src/components/separator.css",
@@ -13,7 +12,8 @@
   ],
   "a11y": [
     "Decorative by default: role=none so screen readers skip it.",
-    "With decorative=false it is role=separator with aria-orientation."
+    "With decorative=false it is role=separator; vertical ones add aria-orientation=vertical.",
+    "data-orientation is set either way."
   ],
   "keywords": [
     "divider",
@@ -40,25 +40,25 @@
       "name": "SeparatorProps",
       "props": [
         {
-          "name": "asChild",
-          "type": "boolean",
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
           "optional": true,
           "default": null,
-          "description": ""
-        },
-        {
-          "name": "orientation",
-          "type": "Orientation",
-          "optional": true,
-          "default": "'horizontal'",
-          "description": "Either `vertical` or `horizontal`. Defaults to `horizontal`."
+          "description": "`horizontal` (default) or `vertical`. Sets `data-orientation`, and `aria-orientation` when vertical and not decorative."
         },
         {
           "name": "decorative",
           "type": "boolean",
           "optional": true,
           "default": "true",
-          "description": "Whether or not the component is purely decorative. When true, accessibility-related attributes\nare updated so that the rendered element is removed from the accessibility tree."
+          "description": "Hides the rule from assistive tech (`role=\"none\"`). Default true; pass false when it really divides content."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders your child element (an `<hr>`, say) with the separator's props."
         }
       ]
     }
@@ -76,9 +76,7 @@
   "classes": [
     "separator"
   ],
-  "dependencies": {
-    "radix-ui": "^1.4.2"
-  },
+  "dependencies": {},
   "source": [
     {
       "path": "packages/react/src/components/separator/index.ts",
@@ -86,12 +84,21 @@
     },
     {
       "path": "packages/react/src/components/separator/meta.json",
-      "content": "{\"name\":\"separator\",\"title\":\"Separator\",\"category\":\"layout\",\"description\":\"A thin rule between groups.\",\"status\":\"stable\",\"primitive\":\"radix-ui/Separator\",\"css\":[\"separator.css\"],\"a11y\":[\"Decorative by default: role=none so screen readers skip it.\",\"With decorative=false it is role=separator with aria-orientation.\"],\"keywords\":[\"divider\",\"rule\",\"hr\"]}\n"
+      "content": "{\"name\":\"separator\",\"title\":\"Separator\",\"category\":\"layout\",\"description\":\"A thin rule between groups.\",\"status\":\"stable\",\"css\":[\"separator.css\"],\"a11y\":[\"Decorative by default: role=none so screen readers skip it.\",\"With decorative=false it is role=separator; vertical ones add aria-orientation=vertical.\",\"data-orientation is set either way.\"],\"keywords\":[\"divider\",\"rule\",\"hr\"]}\n"
     },
     {
       "path": "packages/react/src/components/separator/separator.tsx",
-      "content": "import {forwardRef, type ComponentPropsWithoutRef, type ElementRef} from 'react';\nimport {Separator as RadixSeparator} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\n/** Props of Separator: `orientation` and `decorative`. */\nexport type SeparatorProps = ComponentPropsWithoutRef<typeof RadixSeparator.Root>;\n\n/** A thin rule. Decorative by default (hidden from assistive tech); pass `decorative={false}` when it really divides content. */\nexport const Separator = forwardRef<\n  ElementRef<typeof RadixSeparator.Root>,\n  ComponentPropsWithoutRef<typeof RadixSeparator.Root>\n>(function Separator({className, orientation = 'horizontal', decorative = true, ...rest}, ref) {\n  return (\n    <RadixSeparator.Root\n      ref={ref}\n      orientation={orientation}\n      decorative={decorative}\n      className={cx('separator', className)}\n      {...rest}\n    />\n  );\n});\n"
+      "content": "import {forwardRef, type HTMLAttributes} from 'react';\nimport {cx} from '../../utils/cx';\nimport {Slot} from '../../utils/slot';\n\n/** Props of Separator: `orientation` and `decorative`. */\nexport interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {\n  /** `horizontal` (default) or `vertical`. Sets `data-orientation`, and `aria-orientation` when vertical and not decorative. */\n  orientation?: 'horizontal' | 'vertical' | undefined;\n  /** Hides the rule from assistive tech (`role=\"none\"`). Default true; pass false when it really divides content. */\n  decorative?: boolean | undefined;\n  /** Renders your child element (an `<hr>`, say) with the separator's props. */\n  asChild?: boolean | undefined;\n}\n\n/** A thin rule. Decorative by default (hidden from assistive tech); pass `decorative={false}` when it really divides content. */\nexport const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator(\n  {className, orientation: o, decorative = true, asChild, ...rest},\n  ref,\n) {\n  const orientation = o === 'vertical' ? o : 'horizontal';\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <Comp\n      data-orientation={orientation}\n      role={decorative ? 'none' : 'separator'}\n      aria-orientation={decorative || orientation === 'horizontal' ? undefined : orientation}\n      className={cx('separator', className)}\n      {...rest}\n      ref={ref}\n    />\n  );\n});\n"
     }
   ],
-  "utils": []
+  "utils": [
+    {
+      "path": "packages/react/src/utils/overlay.ts",
+      "content": "import type {Ref} from 'react';\n\n/** Selector for elements a Tab key press can land on. */\nexport const TABBABLE =\n  'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])';\n\n/** Calls an optional handler with a cancelable event dispatched on `on` (so `currentTarget` is that element) and\n *  reports whether it called `preventDefault()`. */\nexport const vetoed = (h?: (e: Event) => void, on: EventTarget = document) => {\n  const e = new Event('x', {cancelable: true});\n  if (h) {\n    on.addEventListener('x', h, {once: true});\n    on.dispatchEvent(e);\n  }\n  return e.defaultPrevented;\n};\n\n/** Points every ref (callback or object) at the node. */\nexport const setRefs = <T>(node: T | null, ...refs: Array<Ref<T> | undefined>) => {\n  for (const r of refs)\n    if (typeof r === 'function') r(node);\n    else if (r) (r as {current: T | null}).current = node;\n};\n\n/** Roving-list keys shared by Select and the menus. Returns the item to focus next (`undefined` if there is none),\n *  or `null` when the key is not a navigation key. Arrows stop at the ends; letters type ahead, repeating a letter\n *  cycles; a lone Space is not a navigation key. `typed` is per-list scratch state, `{text: '', at: 0}`. */\nexport function nextItem(\n  key: string,\n  plain: boolean,\n  items: HTMLElement[],\n  typed: {text: string; at: number},\n): HTMLElement | undefined | null {\n  const at = items.indexOf(document.activeElement as HTMLElement);\n  if (key === 'ArrowDown') return items[Math.min(at + 1, items.length - 1)];\n  if (key === 'ArrowUp') return items[Math.max(at - 1, 0)];\n  if (key === 'Home' || key === 'PageUp') return items[0];\n  if (key === 'End' || key === 'PageDown') return items[items.length - 1];\n  if (key.length !== 1 || !plain) return null;\n  const now = Date.now(),\n    ch = key.toLowerCase();\n  if (ch === ' ' && now - typed.at > 500) return null;\n  typed.text = now - typed.at > 500 ? ch : typed.text + ch;\n  typed.at = now;\n  const from = typed.text.length === 1 ? at + 1 : at;\n  return [...items.slice(from), ...items.slice(0, from)].find((o) =>\n    o.textContent!.trim().toLowerCase().startsWith(typed.text),\n  );\n}\n\n/** The index of the next enabled item after `from` in direction `dir`, wrapping round; `from` itself if none is enabled. */\nexport function nextEnabled(list: ReadonlyArray<{disabled?: boolean | undefined}>, from: number, dir: 1 | -1): number {\n  let i = from;\n  for (let n = 0; n < list.length; n++) {\n    i = (i + dir + list.length) % list.length;\n    if (!list[i]!.disabled) break;\n  }\n  return i;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/slot.tsx",
+      "content": "import {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useCallback,\n  version,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactElement,\n  type ReactNode,\n  type Ref,\n} from 'react';\nimport {setRefs} from './overlay';\n\n/** The child's ref: `props.ref` in React 19, `element.ref` before. In React 18 development builds an element that has a ref also has a `props.ref` warning getter that returns undefined, so `'ref' in props` is no test. */\nconst refOf = (el: ReactElement<{ref?: Ref<unknown> | undefined}>): Ref<unknown> | undefined =>\n  Number(version.split('.')[0]) < 19 ? (el as unknown as {ref?: Ref<unknown> | undefined}).ref : el.props.ref;\n\n/** `asChild` without the weight: renders its only child element with the Slot's props merged in. The child's props win,\n *  except `aria-*` and `data-state`, which describe the Slot's own widget and so come from the Slot. Event handlers of\n *  both run (the child's first; the Slot's is skipped when the child called `preventDefault()`); `className` joins;\n *  `style` merges; refs compose. */\ntype AnyProps = Record<string, unknown> & {style?: CSSProperties | undefined; className?: string | undefined};\nexport const Slot = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {children?: ReactNode | undefined}>(\n  function Slot({children, ...slot}, ref) {\n    const valid = isValidElement(children);\n    const childRef = valid ? refOf(children as ReactElement<{ref?: Ref<unknown> | undefined}>) : undefined;\n    // One stable callback while the two refs stay the same, so the child's ref is not detached and re-attached on every render.\n    const merged = useCallback(\n      (n: HTMLElement | null) => setRefs(n, ref, childRef as Ref<HTMLElement> | undefined),\n      [ref, childRef],\n    );\n    if (!valid) {\n      if (children != null)\n        console.warn('Monoline: `asChild` needs exactly one React element as its child; nothing was rendered.');\n      return null;\n    }\n    const child = children as ReactElement<AnyProps>,\n      own = child.props,\n      from = slot as AnyProps;\n    const props: AnyProps = {...from, ...own};\n    for (const k in own) {\n      const a = from[k],\n        b = own[k];\n      if (/^on[A-Z]/.test(k) && typeof a === 'function' && typeof b === 'function') {\n        props[k] = (e: {defaultPrevented?: boolean | undefined}, ...x: unknown[]) => {\n          (b as (...a: unknown[]) => void)(e, ...x);\n          if (!e?.defaultPrevented) (a as (...a: unknown[]) => void)(e, ...x);\n        };\n      }\n    }\n    for (const k in from) if (k === 'data-state' || k.startsWith('aria-')) props[k] = from[k];\n    if (from.style || own.style) props.style = {...from.style, ...own.style};\n    if (from.className || own.className) props.className = [from.className, own.className].filter(Boolean).join(' ');\n    props.ref = merged;\n    return cloneElement(child, props);\n  },\n);\n"
+    }
+  ]
 }
