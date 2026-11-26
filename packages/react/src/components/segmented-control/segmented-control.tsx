@@ -1,7 +1,10 @@
 'use client';
-import {forwardRef, useState, type ComponentPropsWithoutRef, type ElementRef, type ReactNode} from 'react';
-import {ToggleGroup as Radix} from 'radix-ui';
+import {forwardRef, type HTMLAttributes, type ReactNode} from 'react';
+import {useControllableState} from '../../hooks/use-controllable-state';
 import {cx} from '../../utils/cx';
+import {useRovingFocus} from '../../utils/roving-focus';
+import {Slot} from '../../utils/slot';
+import {useDirection} from '../direction-provider';
 
 export interface SegmentedOption {
   value: string;
@@ -10,10 +13,7 @@ export interface SegmentedOption {
 }
 
 export interface SegmentedControlProps
-  extends Omit<
-    ComponentPropsWithoutRef<typeof Radix.Root>,
-    'type' | 'value' | 'defaultValue' | 'onValueChange' | 'children' | 'dir'
-  > {
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'dir'> {
   /** The segments to show, each with a `value`, a `label` and an optional `disabled`. */
   options: SegmentedOption[];
   /** The selected segment's `value` when controlled. Pair with `onValueChange`. */
@@ -24,32 +24,67 @@ export interface SegmentedControlProps
   onValueChange?: ((value: string) => void) | undefined;
   /** Names the control, for example "View". */
   'aria-label': string;
+  /** Disables every segment. Default false. */
+  disabled?: boolean | undefined;
+  /** Arrow keys move between segments and the control is one Tab stop. False makes every segment its own Tab stop. Default true. */
+  rovingFocus?: boolean | undefined;
+  /** Arrow past the last segment wraps to the first, and back. Default true. */
+  loop?: boolean | undefined;
+  /** `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both. */
+  orientation?: 'horizontal' | 'vertical' | undefined;
+  /** Renders the control's props onto its only child instead of a `div`. Kept from the Radix version; you rarely want it. */
+  asChild?: boolean | undefined;
 }
 
-/** A single choice among a few options. Unlike ToggleGroup it can never be empty. */
-export const SegmentedControl = forwardRef<ElementRef<typeof Radix.Root>, SegmentedControlProps>(
-  function SegmentedControl({options, value, defaultValue, onValueChange, className, ...rest}, ref) {
-    const [inner, setInner] = useState(defaultValue ?? options[0]?.value ?? '');
-    const current = value ?? inner;
-    return (
-      <Radix.Root
-        ref={ref}
-        type="single"
-        className={cx('segmented', className)}
-        value={current}
-        onValueChange={(v) => {
-          if (!v) return;
-          if (value === undefined) setInner(v);
-          onValueChange?.(v);
-        }}
-        {...rest}
-      >
-        {options.map((o) => (
-          <Radix.Item key={o.value} value={o.value} disabled={o.disabled} className="segment">
-            {o.label}
-          </Radix.Item>
-        ))}
-      </Radix.Root>
-    );
+/** A single choice among a few options. Unlike ToggleGroup it can never be empty. A `radiogroup` of `radio` buttons: one Tab stop; arrow keys, Home and End move focus; Space and Enter select. */
+export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(function SegmentedControl(
+  {
+    options,
+    value,
+    defaultValue,
+    onValueChange,
+    disabled = false,
+    rovingFocus = true,
+    loop,
+    orientation,
+    asChild,
+    className,
+    ...rest
   },
-);
+  ref,
+) {
+  const dir = useDirection();
+  const [current, setCurrent] = useControllableState({
+    value,
+    defaultValue: defaultValue ?? options[0]?.value ?? '',
+    onChange: onValueChange,
+  });
+  const roving = useRovingFocus({orientation, dir, loop, enabled: rovingFocus}, ref, rest);
+  const o = rovingFocus ? orientation : undefined;
+  const Comp = asChild ? Slot : 'div';
+  return (
+    <Comp role="radiogroup" dir={dir} data-orientation={o} {...rest} {...roving} className={cx('segmented', className)}>
+      {options.map((opt) => {
+        const on = opt.value === current;
+        const off = disabled || opt.disabled;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            data-state={on ? 'on' : 'off'}
+            data-disabled={off ? '' : undefined}
+            data-orientation={o}
+            data-roving-item={rovingFocus ? '' : undefined}
+            disabled={off}
+            className="segment"
+            onClick={() => setCurrent(opt.value)}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </Comp>
+  );
+});

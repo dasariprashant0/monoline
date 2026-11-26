@@ -4529,15 +4529,15 @@
       "category": "buttons",
       "description": "Pick exactly one option from a short row, shown as joined segments.",
       "status": "stable",
-      "primitive": "radix-ui/ToggleGroup",
       "uses": [
-        "toggle-group"
+        "direction-provider"
       ],
       "css": [
         "segmented-control.css"
       ],
       "a11y": [
-        "A named radio group; arrow keys move and select, Home and End jump.",
+        "A named radiogroup of radio buttons (aria-checked, data-state on or off).",
+        "One Tab stop (the selected segment); arrow keys move focus and wrap, Home and End jump, disabled segments are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter select.",
         "One option is always selected: pressing the active one does nothing."
       ],
       "keywords": [
@@ -4545,6 +4545,12 @@
         "switcher",
         "radio",
         "view toggle"
+      ],
+      "related": [
+        "toggle-group",
+        "radio-group",
+        "tabs",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {SegmentedControl} from '@monoline/react'",
@@ -4556,15 +4562,17 @@
         "packages/react/src/components/segmented-control/segmented-control.test.tsx",
         "packages/react/src/components/segmented-control/segmented-control.tsx"
       ],
-      "related": [
-        "toggle-group"
-      ],
       "propNames": [
         "options",
         "value",
         "defaultValue",
         "onValueChange",
-        "aria-label"
+        "aria-label",
+        "disabled",
+        "rovingFocus",
+        "loop",
+        "orientation",
+        "asChild"
       ]
     },
     {

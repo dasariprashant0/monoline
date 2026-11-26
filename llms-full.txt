@@ -3713,7 +3713,7 @@ Source: https://monoline.prashantdasari.com/registry/scroll-progress.json
 
 ## Segmented control (segmented-control)
 Pick exactly one option from a short row, shown as joined segments.
-Status: stable | Category: buttons | Primitive: radix-ui/ToggleGroup | Related: toggle-group
+Status: stable | Category: buttons | Related: toggle-group, radio-group, tabs, direction-provider
 Import: import {SegmentedControl} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
@@ -3722,6 +3722,11 @@ Props (name: type = default, ? means optional):
 - defaultValue?: string — The segment selected at first when uncontrolled. Defaults to the first option.
 - onValueChange?: ((value: string) => void) — Called with the new segment's `value` when the user picks a different one.
 - aria-label: string — Names the control, for example "View".
+- disabled?: boolean = false — Disables every segment. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between segments and the control is one Tab stop. False makes every segment its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last segment wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- asChild?: boolean — Renders the control's props onto its only child instead of a `div`. Kept from the Radix version; you rarely want it.
 
 Usage:
 ```tsx
@@ -3739,7 +3744,8 @@ import {SegmentedControl} from '@monoline/react';
 ```
 
 A11y:
-- A named radio group; arrow keys move and select, Home and End jump.
+- A named radiogroup of radio buttons (aria-checked, data-state on or off).
+- One Tab stop (the selected segment); arrow keys move focus and wrap, Home and End jump, disabled segments are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter select.
 - One option is always selected: pressing the active one does nothing.
 
 CSS classes: segmented, segment
