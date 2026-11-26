@@ -14,7 +14,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import {Direction} from 'radix-ui';
+import {useDirection} from '../direction-provider';
 import {useControllableState} from '../../hooks/use-controllable-state';
 import {cx} from '../../utils/cx';
 import {setRefs} from '../../utils/overlay';
@@ -80,7 +80,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
   },
   ref,
 ) {
-  const direction = Direction.useDirection(dir);
+  const direction = useDirection(dir);
   const [value, setValue] = useControllableState<string | null>({
     value: valueProp,
     defaultValue: defaultValue ?? null,
