@@ -1,4 +1,4 @@
-/* Segmented control: joined toggles, one always on. */
+/* Segmented control: joined radio buttons, one always on. */
 .segmented { border-radius: var(--radius-md); display: inline-flex; border: 1px solid var(--foreground); }
 .segment { padding: var(--s2) var(--s4); font-size: var(--text-sm); color: var(--muted); background: transparent; }
 .segment + .segment { border-inline-start: 1px solid var(--rule); }

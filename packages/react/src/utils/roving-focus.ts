@@ -1,5 +1,5 @@
 'use client';
-import {useCallback, useRef, type FocusEvent, type KeyboardEvent, type Ref} from 'react';
+import {useCallback, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref} from 'react';
 import {setRefs} from './overlay';
 import {useIsoLayoutEffect} from './use-iso-layout-effect';
 
@@ -24,6 +24,14 @@ interface Own<T> {
   onBlur?: ((e: FocusEvent<T>) => void) | undefined;
 }
 
+/** Runs `theirs`, then `ours` unless `theirs` called `preventDefault()`: how Radix composed a part's handlers with the consumer's. */
+export const chain =
+  <E extends {defaultPrevented: boolean}>(theirs: ((e: E) => void) | undefined, ours: (e: E) => void) =>
+  (e: E) => {
+    theirs?.(e);
+    if (!e.defaultPrevented) ours(e);
+  };
+
 const groups = new WeakSet<Element>();
 const KEYS: Record<string, number> = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};
 const ACTIVE = '[data-state=active],[data-state=on],[data-state=checked]';
@@ -35,8 +43,9 @@ const ACTIVE = '[data-state=active],[data-state=on],[data-state=checked]';
  * (`disabled` or `data-disabled`) are skipped. The Tab stop is the item focused last while focus is inside; when
  * focus leaves, it goes back to the first active item (`data-state` `active`, `on` or `checked`), else stays on the
  * last one; with neither, it is the first enabled item. Keys with Ctrl, Alt, Meta or Shift are left alone.
- * Returns `{ref, onKeyDown, onFocus, onBlur}`. During server rendering it does nothing: every item is a Tab stop
- * until the first layout effect.
+ * Returns `{ref, onKeyDown, onFocus, onBlur}`. The hook itself acts from the first layout effect on; for one Tab
+ * stop in the server HTML and before hydration, the items also render a first `tabIndex` from `tabStop` and
+ * `useFirstTabIndex` (or the component computes it, when it renders the items itself).
  * @example <div role="toolbar" {...rest} {...useRovingFocus({orientation: 'horizontal'}, ref, rest)}>
  */
 export function useRovingFocus<T extends HTMLElement>(
@@ -108,4 +117,34 @@ export function useRovingFocus<T extends HTMLElement>(
       sync();
     },
   };
+}
+
+/** A group's claim on its first Tab stop, shared with the items through context. Create a new one on every group render. */
+export interface TabStop {
+  /** Some item is active (selected, on or checked); then only active items may claim the stop. */
+  active: boolean;
+  /** The `useId` of the item that claimed it. */
+  who?: string | undefined;
+}
+
+/** A fresh `TabStop` for this render of a group; `active` says whether some item is selected, on or checked. */
+export const tabStop = (active: boolean): TabStop => ({active});
+
+/**
+ * The `tabIndex` an item renders on its first render, so the server HTML and the page before hydration already have
+ * one Tab stop per group: 0 for the first enabled active item, or the first enabled item when none is active, -1 for
+ * the rest. Undefined without a `stop` (roving off). Later renders return the same value, so React never writes
+ * `tabIndex` again and `useRovingFocus` owns it after mount.
+ */
+export function useFirstTabIndex(stop: TabStop | undefined, active: boolean, disabled: boolean): number | undefined {
+  const id = useId();
+  // Claiming during render is safe here: the claim is keyed by `useId`, so a repeated render (Strict Mode) of the
+  // same item gets the same answer, and server and hydration render the items in the same order.
+  const [first] = useState(() => {
+    if (!stop) return undefined;
+    if (disabled || (stop.active && !active)) return -1;
+    stop.who ??= id;
+    return stop.who === id ? 0 : -1;
+  });
+  return first;
 }

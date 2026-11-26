@@ -1,3 +1,5 @@
+import {createRef} from 'react';
+import {DirectionProvider} from '../direction-provider';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
@@ -39,5 +41,66 @@ describe('SegmentedControl', () => {
   it('has no axe violations', async () => {
     const {container} = render(<SegmentedControl aria-label="Range" options={options} />);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('SegmentedControl (Radix parity)', () => {
+  const opts = [
+    {value: 'day', label: 'Day'},
+    {value: 'week', label: 'Week', disabled: true},
+    {value: 'month', label: 'Month'},
+  ];
+  const radio = (name: string) => screen.getByRole('radio', {name});
+  it('is controlled by value', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    const {rerender} = render(<SegmentedControl aria-label="Range" options={opts} value="day" onValueChange={fn} />);
+    await user.click(radio('Month'));
+    expect(fn).toHaveBeenCalledWith('month');
+    expect(radio('Day')).toBeChecked();
+    rerender(<SegmentedControl aria-label="Range" options={opts} value="month" onValueChange={fn} />);
+    expect(radio('Month')).toBeChecked();
+    expect(radio('Month')).toHaveAttribute('data-state', 'on');
+  });
+  it('is one Tab stop on the selected segment, skips disabled ones and wraps', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <SegmentedControl aria-label="Range" options={opts} defaultValue="month" />
+        <button type="button">after</button>
+      </>,
+    );
+    await user.tab();
+    expect(radio('Month')).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(radio('Day')).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(radio('Month')).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(radio('Day')).toHaveFocus();
+    expect(radio('Month')).toBeChecked();
+    await user.tab();
+    expect(screen.getByRole('button', {name: 'after'})).toHaveFocus();
+  });
+  it('follows the DirectionProvider in rtl', async () => {
+    const user = userEvent.setup();
+    render(
+      <DirectionProvider dir="rtl">
+        <SegmentedControl aria-label="Range" options={opts} />
+      </DirectionProvider>,
+    );
+    expect(screen.getByRole('radiogroup')).toHaveAttribute('dir', 'rtl');
+    await user.tab();
+    await user.keyboard('{ArrowLeft}');
+    expect(radio('Month')).toHaveFocus();
+  });
+  it('disabled disables every segment; forwards the ref', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<SegmentedControl ref={ref} aria-label="Range" options={opts} disabled />);
+    expect(ref.current).toBe(screen.getByRole('radiogroup'));
+    for (const r of screen.getAllByRole('radio')) {
+      expect(r).toBeDisabled();
+      expect(r).toHaveAttribute('data-disabled', '');
+    }
   });
 });
