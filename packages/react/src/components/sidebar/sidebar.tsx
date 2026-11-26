@@ -15,7 +15,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import {Slot} from 'radix-ui';
+import {Slot} from '../../utils/slot';
 import {cx} from '../../utils/cx';
 import {useControllableState} from '../../hooks/use-controllable-state';
 import {useMediaQuery} from '../../hooks/use-media-query';
@@ -236,9 +236,9 @@ export const SidebarItem = forwardRef<HTMLAnchorElement, SidebarItemProps>(funct
   let link: ReactElement;
   if (child)
     link = (
-      <Slot.Root ref={ref} className={cls} aria-current={ariaCurrent} {...rest}>
+      <Slot ref={ref} className={cls} aria-current={ariaCurrent} {...rest}>
         {cloneElement(child, undefined, inner)}
-      </Slot.Root>
+      </Slot>
     );
   else if (renderLink && href !== undefined)
     link = renderLink({
