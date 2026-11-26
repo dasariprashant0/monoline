@@ -54,6 +54,10 @@ describe('Checkbox', () => {
     expect(box).toHaveAttribute('data-state', 'indeterminate');
     expect(box.querySelector('path')).toHaveAttribute('d', 'M2 5h6');
   });
+  it('shows the dash for an uncontrolled indeterminate box (the Radix version showed the tick)', () => {
+    render(<Checkbox aria-label="All" defaultChecked="indeterminate" />);
+    expect(screen.getByRole('checkbox').querySelector('path')).toHaveAttribute('d', 'M2 5h6');
+  });
   it('goes from indeterminate to checked on click', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
