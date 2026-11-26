@@ -1,6 +1,12 @@
-import {render, screen} from '@testing-library/react';
+import {act, render, screen} from '@testing-library/react';
+import {hydrateRoot} from 'react-dom/client';
+import {renderToString} from 'react-dom/server';
 import userEvent from '@testing-library/user-event';
 import {createRef, useState, type ReactNode} from 'react';
+import {SegmentedControl} from '../components/segmented-control';
+import {Tabs, TabsList, TabsTrigger} from '../components/tabs';
+import {ToggleGroup, ToggleGroupItem} from '../components/toggle-group';
+import {Toolbar, ToolbarButton, ToolbarLink} from '../components/toolbar';
 import {useRovingFocus, type RovingFocusOptions} from './roving-focus';
 
 function Group({children, ...opts}: RovingFocusOptions & {children: ReactNode}) {
@@ -222,5 +228,64 @@ describe('useRovingFocus', () => {
     expect(btn('A')).toHaveFocus();
     await user.keyboard('{End}');
     expect(btn('B2')).toHaveFocus();
+  });
+});
+
+describe('server-rendered Tab stops', () => {
+  const groups = (
+    <>
+      <Tabs defaultValue="b">
+        <TabsList aria-label="T">
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b">B</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Tabs>
+        <TabsList aria-label="T2">
+          <TabsTrigger value="a" disabled>
+            A
+          </TabsTrigger>
+          <TabsTrigger value="b">B</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <ToggleGroup type="single" aria-label="G">
+        <ToggleGroupItem value="a">A</ToggleGroupItem>
+        <ToggleGroupItem value="b">B</ToggleGroupItem>
+      </ToggleGroup>
+      <ToggleGroup type="multiple" defaultValue={['b', 'c']} aria-label="M">
+        <ToggleGroupItem value="a">A</ToggleGroupItem>
+        <ToggleGroupItem value="b">B</ToggleGroupItem>
+        <ToggleGroupItem value="c">C</ToggleGroupItem>
+      </ToggleGroup>
+      <SegmentedControl
+        aria-label="S"
+        options={[
+          {value: 'a', label: 'A', disabled: true},
+          {value: 'b', label: 'B'},
+        ]}
+      />
+      <Toolbar aria-label="Bar">
+        <ToolbarButton disabled>A</ToolbarButton>
+        <ToolbarButton>B</ToolbarButton>
+        <ToolbarLink href="#c">C</ToolbarLink>
+      </Toolbar>
+    </>
+  );
+  it('has exactly one tabindex=0 per group in the HTML, on the active or first enabled item, and hydrates cleanly', async () => {
+    const html = renderToString(groups);
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    const stops = [...host.querySelectorAll('[role=tablist],[role=radiogroup],[role=toolbar]')].map((g) =>
+      [...g.querySelectorAll('[tabindex="0"]')].map((e) => e.textContent),
+    );
+    expect(stops).toEqual([['B'], ['B'], ['A'], ['B'], ['B'], ['B']]);
+    document.body.append(host);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => {
+      hydrateRoot(host, groups);
+    });
+    expect(err).not.toHaveBeenCalled();
+    err.mockRestore();
+    host.remove();
   });
 });
