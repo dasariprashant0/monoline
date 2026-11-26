@@ -204,4 +204,24 @@ describe('Tabs keyboard, state and parts (Radix parity)', () => {
     expect(tab('Two').tagName).toBe('A');
     expect(tab('Two')).toHaveClass('tabs-trigger');
   });
+  it('stays silent with asChild on an inactive panel', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Demo">
+          <TabsTrigger value="a">One</TabsTrigger>
+          <TabsTrigger value="b">Two</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a" asChild>
+          <section>Panel one</section>
+        </TabsContent>
+        <TabsContent value="b" asChild>
+          <section>Panel two</section>
+        </TabsContent>
+      </Tabs>,
+    );
+    expect(screen.getByRole('tabpanel').tagName).toBe('SECTION');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
 });

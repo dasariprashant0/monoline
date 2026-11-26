@@ -1,4 +1,4 @@
-import {act, render, screen} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
 import {hydrateRoot} from 'react-dom/client';
 import {renderToString} from 'react-dom/server';
 import userEvent from '@testing-library/user-event';
@@ -228,6 +228,48 @@ describe('useRovingFocus', () => {
     expect(btn('A')).toHaveFocus();
     await user.keyboard('{End}');
     expect(btn('B2')).toHaveFocus();
+  });
+});
+
+describe('items that change on their own', () => {
+  // The group does not re-render here: only the item's own state changes.
+  function SelfDisabling({name}: {name: string}) {
+    const [off, setOff] = useState(false);
+    return (
+      <button type="button" data-roving-item="" disabled={off} onClick={() => setOff(true)}>
+        {name}
+      </button>
+    );
+  }
+  function SelfRemoving({name}: {name: string}) {
+    const [gone, setGone] = useState(false);
+    return gone ? null : (
+      <button type="button" data-roving-item="" onClick={() => setGone(true)}>
+        {name}
+      </button>
+    );
+  }
+  it('moves the Tab stop when the stop item disables itself', async () => {
+    const user = userEvent.setup();
+    render(
+      <Group>
+        <SelfDisabling name="A" />
+        <Item name="B" />
+      </Group>,
+    );
+    await user.click(btn('A'));
+    await waitFor(() => expect(btn('B').tabIndex).toBe(0));
+  });
+  it('moves the Tab stop when the stop item unmounts itself', async () => {
+    const user = userEvent.setup();
+    render(
+      <Group>
+        <SelfRemoving name="A" />
+        <Item name="B" />
+      </Group>,
+    );
+    await user.click(btn('A'));
+    await waitFor(() => expect(btn('B').tabIndex).toBe(0));
   });
 });
 
