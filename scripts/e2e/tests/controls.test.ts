@@ -231,6 +231,24 @@ test('switch: Space toggles, label click toggles, disabled is skipped', async (p
   await p.key('Tab');
   assert(!(await p.active()).includes('Locked'), 'Tab landed on the disabled switch');
   assert((await ex.attr('[role=switch]|Launch at login', 'role')) === 'switch', 'role=switch');
+  await ex.focus('[role=switch]|Weekly digest');
+  await p.key('Enter');
+  eq(await ex.attr('[role=switch]|Weekly digest', 'aria-checked'), 'false', 'Enter toggles a switch (it is a button)');
+});
+test('switch: in a form it submits name=on while on, and Reset restores it', async (p) => {
+  await p.open('components/switch');
+  const ex = await p.example('In a form');
+  const sent = () => ex.prop('form', `(f) => [...new FormData(f)].map((x) => x.join('=')).join('&')`);
+  eq(await sent(), 'news=on', 'starts with the on switch only');
+  await ex.focus('[role=switch]|Tips');
+  await p.key(' ');
+  eq(await sent(), 'news=on&tips=on', 'Space adds tips=on');
+  await ex.click('span|Product news');
+  eq(await sent(), 'tips=on', 'label click removes news');
+  await ex.click('button|Reset');
+  eq(await ex.attr('[role=switch]|Product news', 'aria-checked'), 'true', 'Reset turns news back on');
+  eq(await ex.attr('[role=switch]|Tips', 'aria-checked'), 'false', 'Reset turns tips back off');
+  eq(await sent(), 'news=on', 'Reset restores what the form sends');
 });
 test('radio-group: arrows move focus and selection, wrap; one tab stop; horizontal group too', async (p) => {
   await p.open('components/radio-group');
