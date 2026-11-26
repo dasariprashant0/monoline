@@ -28,10 +28,10 @@ Status: proposed (M3, 2026-11-26). Tabs, Toggle, ToggleGroup, SegmentedControl a
 
 | Dimension | Assessment |
 |---|---|
-| Size | 0.9 to 2.5 KB gzip per component (table below); the five together 3.60 KB against 11.26 KB |
+| Size | 0.9 to 2.7 KB gzip per component (table below); the five together 3.73 KB against 11.26 KB |
 | Accessibility | Same roles, states and keys; tested against Radix first, then against ours |
 | API | Same props and ref types, now written out as our own interfaces |
-| Maintenance | About 150 lines (`packages/react/src/utils/roving-focus.ts`) with 12 unit tests; RadioGroup reuses it |
+| Maintenance | About 170 lines (`packages/react/src/utils/roving-focus.ts`) with 12 unit tests; RadioGroup reuses it |
 
 The container spreads `useRovingFocus({orientation, dir, loop, select, enabled}, ref, ownHandlers)`; each item carries `data-roving-item`. On each render of the container, and on every focus move, the hook sets `tabIndex` 0 on one item and -1 on the others. The Tab stop is the item focused last while focus is inside the group; when focus leaves, it returns to the first active item (`data-state` `active`, `on` or `checked`), else stays on the last focused, else the first enabled item. An item belongs to its nearest group (a `WeakSet` of containers), so a ToggleGroup inside a Toolbar keeps its own keys. `select: true` clicks the item an arrow moves to (the radio pattern). The container's own `onKeyDown`, `onFocus` and `onBlur` run first and can `preventDefault()`.
 
@@ -59,10 +59,10 @@ Option B for all five, since both halves of the rule hold for each:
 
 | Component | Before (gzip) | After (gzip) | Props and ref | Tests | Keyboard e2e | Kept on Radix because |
 |---|---|---|---|---|---|---|
-| Tabs (4 parts) | 9.60 KB | 2.53 KB | every Radix prop of all four parts still type-checks, refs unchanged (`HTMLDivElement`, `HTMLButtonElement`) | 4 existing unchanged; 10 added (manual and automatic activation, loop, vertical, rtl, Tab to panel, controlled, disabled, attributes and ids, `forceMount`, refs, `asChild`), all passing against Radix and ours | `controls.test.ts` (3 tabs tests), `rtl.test.ts` tabs, `roving.test.ts` Tab stop; `npm run ax` report for tabs unchanged | n/a |
-| ToggleGroup (2 parts) | 8.86 KB | 2.44 KB | single/multiple union kept with its value types; `rovingFocus`, `loop`, `orientation`, `dir`, `disabled`, `asChild`; refs unchanged | 3 existing unchanged; 6 added (single deselect, multiple order, controlled, Tab stop, vertical, rtl, Home/End, group disabled, `rovingFocus={false}`, refs), both ways | `controls.test.ts` toggle-group, `rtl.test.ts` toggle-group, `roving.test.ts` | n/a |
-| SegmentedControl | 8.94 KB | 2.08 KB | same `Omit<…>` prop list, ref `HTMLDivElement` | 5 existing unchanged; 4 added (controlled, Tab stop and skip, rtl through `DirectionProvider`, disabled and ref), both ways; `block-pricing` tests unchanged | `controls.test.ts` segmented-control | n/a |
-| Toolbar (4 parts) | 9.41 KB | 2.09 KB | required `aria-label` kept; every Radix prop of the four parts still type-checks; refs unchanged | 3 existing unchanged; 5 added (skip disabled, links, Home/End, Space on a link, vertical, separator orientation and `decorative`, rtl, `loop={false}`, refs, `asChild`), both ways; `rich-text-editor` tests unchanged | `roving.test.ts` toolbar | n/a |
+| Tabs (4 parts) | 9.60 KB | 2.66 KB | every Radix prop of all four parts still type-checks, refs unchanged (`HTMLDivElement`, `HTMLButtonElement`) | 4 existing unchanged; 10 added (manual and automatic activation, loop, vertical, rtl, Tab to panel, controlled, disabled, attributes and ids, `forceMount`, refs, `asChild`), all passing against Radix and ours | `controls.test.ts` (3 tabs tests), `rtl.test.ts` tabs, `roving.test.ts` Tab stop; `npm run ax` report for tabs unchanged | n/a |
+| ToggleGroup (2 parts) | 8.86 KB | 2.57 KB | single/multiple union kept with its value types; `rovingFocus`, `loop`, `orientation`, `dir`, `disabled`, `asChild`; refs unchanged | 3 existing unchanged; 6 added (single deselect, multiple order, controlled, Tab stop, vertical, rtl, Home/End, group disabled, `rovingFocus={false}`, refs), both ways | `controls.test.ts` toggle-group, `rtl.test.ts` toggle-group, `roving.test.ts` | n/a |
+| SegmentedControl | 8.94 KB | 2.20 KB | same `Omit<…>` prop list, ref `HTMLDivElement` | 5 existing unchanged; 4 added (controlled, Tab stop and skip, rtl through `DirectionProvider`, disabled and ref), both ways; `block-pricing` tests unchanged | `controls.test.ts` segmented-control | n/a |
+| Toolbar (4 parts) | 9.41 KB | 2.22 KB | required `aria-label` kept; every Radix prop of the four parts still type-checks; refs unchanged | 3 existing unchanged; 5 added (skip disabled, links, Home/End, Space on a link, vertical, separator orientation and `decorative`, rtl, `loop={false}`, refs, `asChild`), both ways; `rich-text-editor` tests unchanged | `roving.test.ts` toolbar | n/a |
 | Toggle | 3.17 KB | 0.94 KB | identical prop list, `HTMLButtonElement` | 2 existing unchanged; 3 added (`data-state`, disabled, controlled, Space/Enter, consumer `preventDefault`, ref, `asChild`), both ways | `roving.test.ts` toggle | n/a |
 
 Sizes are `import {X, …parts} from '@monoline/react'`, measured like `scripts/size.ts` (esbuild, minified, tree-shaken, React external, built dist). Props were compared with a throwaway type file: every Radix props object is assignable to ours, no Radix prop key is missing (React's `key` aside), and the ref types are the same.
