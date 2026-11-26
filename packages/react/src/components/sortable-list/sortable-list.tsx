@@ -13,9 +13,7 @@ export interface SortableItem {
   text?: string | undefined;
 }
 
-export interface SortableListProps extends Omit<HTMLAttributes<HTMLUListElement>, 'defaultValue' | 'onChange'> {
-  /** Required: names the list. */
-  'aria-label': string;
+interface SortableListBase extends Omit<HTMLAttributes<HTMLUListElement>, 'defaultValue' | 'onChange'> {
   /** The items in their current order when controlled. Pair with `onValueChange`. */
   value?: SortableItem[] | undefined;
   /** The items in their starting order when uncontrolled. */
@@ -25,6 +23,18 @@ export interface SortableListProps extends Omit<HTMLAttributes<HTMLUListElement>
   /** `vertical` (default) moves with ArrowUp and ArrowDown; `horizontal` lays the items in a row and moves with ArrowLeft and ArrowRight. */
   orientation?: 'vertical' | 'horizontal' | undefined;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the list. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type SortableListProps = SortableListBase & Name;
 
 const nameOf = (i: SortableItem) => i.text ?? (typeof i.label === 'string' ? i.label : i.id);
 const move = (ids: string[], id: string, to: number) => {

@@ -2,9 +2,7 @@
 import {forwardRef, useId, useState, type HTMLAttributes} from 'react';
 import {cx} from '../../utils/cx';
 
-export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
-  /** Names the control, for example "Rate this article". */
-  'aria-label': string;
+interface RatingBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** The current score (0 to `max`) when controlled. Pair with `onValueChange`. */
   value?: number | undefined;
   /** The initial score when uncontrolled. Default 0. */
@@ -20,6 +18,18 @@ export interface RatingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defau
   /** Lets a click on the chosen star clear the score back to 0. Default false. */
   clearable?: boolean | undefined;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the control, for example "Rate this article". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type RatingProps = RatingBase & Name;
 
 const Star = () => (
   <svg aria-hidden="true" viewBox="0 0 20 20" width="1em" height="1em">
