@@ -5155,7 +5155,6 @@
       "category": "forms",
       "description": "An on/off setting that takes effect immediately.",
       "status": "stable",
-      "primitive": "radix-ui/Switch",
       "uses": [
         "field"
       ],
@@ -5163,8 +5162,9 @@
         "checkbox.css"
       ],
       "a11y": [
-        "role=switch with aria-checked; Space and Enter toggle.",
-        "A visible label is clickable; without one, aria-label is required."
+        "A native button with role=switch and aria-checked; Space and Enter toggle.",
+        "A visible label is clickable; without one, aria-label is required.",
+        "Inside a form a hidden checkbox submits name=value while on, makes required block submit, and form reset restores the first state."
       ],
       "keywords": [
         "toggle",
@@ -5185,6 +5185,11 @@
         "field"
       ],
       "propNames": [
+        "checked",
+        "defaultChecked",
+        "onCheckedChange",
+        "required",
+        "asChild",
         "label",
         "invalid"
       ]

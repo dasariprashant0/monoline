@@ -4241,10 +4241,15 @@ Source: https://monoline.prashantdasari.com/registry/stepper.json
 
 ## Switch (switch)
 An on/off setting that takes effect immediately.
-Status: stable | Category: forms | Primitive: radix-ui/Switch | Related: field
+Status: stable | Category: forms | Related: field
 Import: import {Switch} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- checked?: boolean — On or off, when you control it. Pair with `onCheckedChange`.
+- defaultChecked?: boolean = false — Starting state when uncontrolled. Default false.
+- onCheckedChange?: ((checked: boolean) => void) — Called with the new state when the user toggles the switch, or a form reset restores it.
+- required?: boolean — Inside a form, the switch blocks submit while off. Sets `aria-required`.
+- asChild?: boolean — Renders the switch's props onto its thumb instead of a button. Kept from the Radix version; you rarely want it.
 - label?: ReactNode — Visible label. Without it, give the switch an `aria-label`.
 - invalid?: boolean — Marks the switch as having an error: sets `aria-invalid` and `data-invalid`.
 
@@ -4260,8 +4265,9 @@ import {Switch} from '@monoline/react';
 ```
 
 A11y:
-- role=switch with aria-checked; Space and Enter toggle.
+- A native button with role=switch and aria-checked; Space and Enter toggle.
 - A visible label is clickable; without one, aria-label is required.
+- Inside a form a hidden checkbox submits name=value while on, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb
 Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
