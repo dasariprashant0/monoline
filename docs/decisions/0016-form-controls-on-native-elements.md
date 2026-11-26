@@ -1,6 +1,6 @@
 # 0016: Form controls on native elements
 
-Status: proposed (M3, 2026-11-26). Switch is migrated; Checkbox, RadioGroup and Label will be added as rows to the evidence table below, each with its own numbers, before this is accepted.
+Status: proposed (M3, 2026-11-26). Switch, Label and Checkbox are migrated; RadioGroup will be added as a row to the evidence table below, with its own numbers, before this is accepted.
 
 ## Context
 
@@ -61,14 +61,19 @@ Option B, per component, only where both halves of the rule hold. The component 
 
 | Component | Before (gzip) | After (gzip) | Props and ref | Tests | Keyboard e2e | Kept on Radix because |
 |---|---|---|---|---|---|---|
-| Switch | 5.75 KB | 3.52 KB | identical prop list, `HTMLButtonElement` | 4 existing unchanged; 9 added (Space, Radix attributes, controlled, `preventDefault`, submit while on, `form` attribute, disabled not submitted, `required`, reset, form `onChange`/`onClick` counts), all 13 also pass against the Radix version | `npm run e2e -- --grep switch`: Space, Enter, label click, disabled skipped, form submit and Reset | n/a |
+| Switch | 5.75 KB | 3.52 KB, then 1.99 KB once Label moved | identical prop list, `HTMLButtonElement` | 4 existing unchanged; 9 added (Space, Radix attributes, controlled, `preventDefault`, submit while on, `form` attribute, disabled not submitted, `required`, reset, form `onChange`/`onClick` counts), all 13 also pass against the Radix version | `npm run e2e -- --grep switch`: Space, Enter, label click, disabled skipped, form submit and Reset | n/a |
+| Label | 1.93 KB | 0.72 KB | identical prop list plus `asChild`, `HTMLLabelElement` | 9 existing unchanged (they already pinned the double-click guard); 2 added (`onMouseDown` passthrough, `asChild`), both also pass against Radix | covered through Switch and Checkbox label clicks | n/a |
+| Checkbox | 6.76 KB | 2.19 KB | identical prop list, `HTMLButtonElement`; `checked: boolean \| 'indeterminate'` kept | 5 existing unchanged; 10 added (Enter does not toggle, Radix attributes and mark presence, indeterminate to checked, controlled, submit while checked and not while indeterminate, hidden input `indeterminate`, `form` attribute, disabled, `required`, reset, form `onChange`/`onClick`), all also pass against Radix; 1 more pins a fix (see Consequences) | `npm run e2e -- --grep checkbox`: Space, not Enter, label click, disabled skipped, `mixed`, form submit and Reset | n/a |
+| RadioGroup | 10.83 KB | pending | | | | pending: needs the shared roving-focus helper (ADR 0017) |
 
-Sizes are `import {X} from '@monoline/react'`, measured like `scripts/size.ts` (esbuild, minified, tree-shaken, React external, built dist). Of Switch's 3.52 KB, about 4.1 KB of the minified (not gzipped) code is still Radix (`react-slot`, `react-primitive`, `react-compose-refs`, `react-label`), which arrives through `field` → `Label`; it goes when Label moves.
+Sizes are `import {X} from '@monoline/react'`, measured like `scripts/size.ts` (esbuild, minified, tree-shaken, React external, built dist). Before Label moved, about 4.1 KB of Switch's minified (not gzipped) code was still Radix (`react-slot`, `react-primitive`, `react-compose-refs`, `react-label`), arriving through `field` → `Label`. With Label native, Field drops from 2.22 to 1.04 KB and Form from 2.60 to 1.41 KB, and every control inside a Field gets lighter.
 
 ## Consequences
 
 - Smaller form controls, and prop types written by us instead of inherited from Radix.
-- Breaking: none. The DOM differs from Radix in one place: the thumb is a plain `<span>` that keeps `data-state` and `data-disabled`. The hidden input is not sized to the control (Radix measured it with `useSize`); it only matters for where a browser shows the `required` message.
-- `asChild` is kept because it type-checks today, and it behaves as it did: with no children allowed, it moves the switch's props onto the thumb. It has no real use; dropping it from the type belongs with the M3 prop narrowing (ADR 0019).
+- Breaking: none. The DOM differs from Radix in small ways: Switch's thumb and Checkbox's mark wrapper are plain `<span>`s that keep `data-state` and `data-disabled`. The hidden input is not sized to the control (Radix measured it with `useSize`); it only matters for where a browser shows the `required` message.
+- `asChild` is kept because it type-checks today, and it behaves as it did: with no children allowed, it moves the control's props onto the thumb (Switch) or the mark (Checkbox), as Radix's Slot did. It has no real use; dropping it from the type belongs with the M3 prop narrowing (ADR 0019).
 - We now own the hidden-input behaviour. The unit tests in each component's folder pin it, and they were written to pass against Radix first, so a later change that breaks parity fails a test.
-- Known gaps kept from before, not introduced here: Switch inside a `Field` takes the Field's id, `aria-invalid` and `aria-describedby`, but not its `required`, and a caller's `aria-describedby` replaces the Field's instead of joining it.
+- Label keeps one Radix quirk on purpose: a mouse down on a control inside the label does not call the label's own `onMouseDown`.
+- Fixed on the way, each pinned by a test that fails on the old code: an uncontrolled `defaultChecked="indeterminate"` Checkbox now shows the dash, not the tick; inside a required `Field`, Switch, Checkbox and the Select trigger now set `aria-required` (and the hidden input's `required`), and a caller's `aria-describedby` joins the Field's hint and error instead of replacing them, as Input and Textarea already did.
+- The hidden-input code is now in two components (Switch, Checkbox), about 25 lines each, and RadioGroup would be the third. Its natural home is `field`, next to `hiddenInputs`; moving it there is a follow-up for the `field` owner.
