@@ -88,7 +88,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
   },
   ref,
 ) {
-  const f = useFieldControl();
+  const f = useFieldControl(rest);
+  const req = required ?? f.required;
   const [checked, setChecked] = useControllableState<CheckedState>({
     value: checkedProp,
     defaultValue: defaultChecked,
@@ -129,7 +130,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         type="button"
         role="checkbox"
         aria-checked={mixed ? 'mixed' : checked}
-        aria-required={required}
+        aria-required={req}
         data-state={state}
         data-disabled={disabled ? '' : undefined}
         disabled={disabled}
@@ -137,8 +138,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         id={id ?? f.id}
         className={cx('checkbox', className)}
         {...invalidAttrs(invalid || Boolean(f['aria-invalid']))}
-        aria-describedby={f['aria-describedby']}
         {...rest}
+        aria-describedby={f['aria-describedby'] ?? rest['aria-describedby']}
         ref={mergedRef}
         onKeyDown={(e: Parameters<NonNullable<typeof onKeyDown>>[0]) => {
           onKeyDown?.(e);
@@ -165,7 +166,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
           aria-hidden
           tabIndex={-1}
           defaultChecked={first === true}
-          required={required}
+          required={req}
           disabled={disabled}
           name={name}
           value={value}

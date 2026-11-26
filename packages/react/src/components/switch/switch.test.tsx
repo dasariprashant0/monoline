@@ -1,6 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
+import {Field} from '../field';
 import {Switch} from './switch';
 
 describe('Switch', () => {
@@ -21,6 +22,17 @@ describe('Switch', () => {
     render(<Switch label="Off" disabled />);
     await user.click(screen.getByRole('switch'));
     expect(screen.getByRole('switch')).not.toBeChecked();
+  });
+  it('takes required from its Field and joins its own aria-describedby to the hint', () => {
+    render(
+      <Field label="Terms" hint="Read them first." required>
+        <Switch aria-describedby="own" />
+      </Field>,
+    );
+    const el = screen.getByRole('switch', {name: 'Terms'});
+    expect(el).toHaveAttribute('aria-required', 'true');
+    expect(el.getAttribute('aria-describedby')?.split(' ')).toContain('own');
+    expect(el).toHaveAccessibleDescription(/Read them first/);
   });
   it('has no axe violations', async () => {
     const {container} = render(<Switch label="Digest" />);

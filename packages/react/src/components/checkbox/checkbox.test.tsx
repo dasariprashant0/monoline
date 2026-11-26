@@ -1,6 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
+import {Field} from '../field';
 import {Checkbox} from './checkbox';
 
 describe('Checkbox', () => {
@@ -162,6 +163,17 @@ describe('Checkbox', () => {
     });
   });
 
+  it('takes required from its Field and joins its own aria-describedby to the hint', () => {
+    render(
+      <Field label="Terms" hint="Read them first." required>
+        <Checkbox aria-describedby="own" />
+      </Field>,
+    );
+    const el = screen.getByRole('checkbox', {name: 'Terms'});
+    expect(el).toHaveAttribute('aria-required', 'true');
+    expect(el.getAttribute('aria-describedby')?.split(' ')).toContain('own');
+    expect(el).toHaveAccessibleDescription(/Read them first/);
+  });
   it('has no axe violations', async () => {
     const {container} = render(<Checkbox label="Replies" />);
     expect(await axe(container)).toHaveNoViolations();
