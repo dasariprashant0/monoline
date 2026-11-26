@@ -4499,18 +4499,21 @@
       "category": "layout",
       "description": "A scrollable region with thin, themed scrollbars.",
       "status": "stable",
-      "primitive": "radix-ui/ScrollArea",
       "css": [
         "scroll-area.css"
       ],
       "a11y": [
-        "The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
-        "Native scrolling semantics are preserved."
+        "The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
+        "Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.",
+        "Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport."
       ],
       "keywords": [
         "overflow",
         "scrollbar",
         "viewport"
+      ],
+      "uses": [
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {ScrollArea} from '@monoline/react'",
@@ -4523,13 +4526,19 @@
         "packages/react/src/components/scroll-area/scroll-area.tsx"
       ],
       "related": [
-        "app-shell",
-        "aspect-ratio",
-        "box"
+        "direction-provider"
       ],
       "propNames": [
+        "nonce",
+        "asChild",
+        "disableImplicitContentElement",
+        "children",
         "orientation",
-        "viewportProps"
+        "viewportProps",
+        "type",
+        "scrollHideDelay",
+        "dir",
+        "asChild"
       ]
     },
     {

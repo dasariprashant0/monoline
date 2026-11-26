@@ -1,4 +1,5 @@
-import {render, screen} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
+import {DirectionProvider} from '../direction-provider';
 import {axe} from '../../test/axe';
 import {ScrollArea} from './scroll-area';
 import {createRef} from 'react';
@@ -83,5 +84,92 @@ describe('ScrollArea', () => {
       </ScrollArea>,
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+// M3: written against the Radix version first; they pin what an own version must keep (ADR 0021). Layout-dependent
+// behaviour (thumb size and position, hover and auto visibility, dragging, wheel) is in scripts/e2e/tests/disclosure.test.ts.
+describe('ScrollArea contract (M3)', () => {
+  const viewport = () => document.querySelector<HTMLElement>('.scroll-viewport')!;
+  it('root: relative, corner variables, dir from the prop or DirectionProvider', () => {
+    const {unmount} = render(<ScrollArea data-testid="r">x</ScrollArea>);
+    const r = screen.getByTestId('r');
+    expect(r.style.position).toBe('relative');
+    expect(r.style.getPropertyValue('--radix-scroll-area-corner-width')).toBe('0px');
+    expect(r.style.getPropertyValue('--radix-scroll-area-corner-height')).toBe('0px');
+    expect(r).toHaveAttribute('dir', 'ltr');
+    unmount();
+    render(
+      <DirectionProvider dir="rtl">
+        <ScrollArea data-testid="r">x</ScrollArea>
+      </DirectionProvider>,
+    );
+    expect(screen.getByTestId('r')).toHaveAttribute('dir', 'rtl');
+  });
+  it('viewport: hides native scrollbars, scrolls only on axes with a scrollbar, wraps content in a table box', () => {
+    for (const [orientation, x, y] of [
+      ['vertical', 'hidden', 'scroll'],
+      ['horizontal', 'scroll', 'hidden'],
+      ['both', 'scroll', 'scroll'],
+    ] as const) {
+      const {unmount} = render(
+        <ScrollArea orientation={orientation} viewportProps={{nonce: 'n1'}}>
+          <p>content</p>
+        </ScrollArea>,
+      );
+      const vp = viewport();
+      expect(vp).toHaveAttribute('data-radix-scroll-area-viewport', '');
+      expect([vp.style.overflowX, vp.style.overflowY]).toEqual([x, y]);
+      const box = screen.getByText('content').parentElement!;
+      expect(box.parentElement).toBe(vp);
+      expect([box.style.display, box.style.minWidth]).toEqual(['table', '100%']);
+      const style = vp.previousElementSibling as HTMLStyleElement;
+      expect(style.tagName).toBe('STYLE');
+      expect(style.nonce || style.getAttribute('nonce')).toBe('n1');
+      expect(style.textContent).toContain('[data-radix-scroll-area-viewport]{scrollbar-width:none');
+      unmount();
+    }
+  });
+  it('type="always": each bar is absolute, visible and carries data-orientation; no thumb while nothing overflows', () => {
+    render(
+      <ScrollArea type="always" orientation="both">
+        x
+      </ScrollArea>,
+    );
+    const bars = [...document.querySelectorAll<HTMLElement>('.scroll-bar')];
+    expect(bars.map((b) => [b.dataset.orientation, b.dataset.state, b.style.position])).toEqual([
+      ['vertical', 'visible', 'absolute'],
+      ['horizontal', 'visible', 'absolute'],
+    ]);
+    expect(document.querySelector('.scroll-thumb')).toBeNull();
+  });
+  it('type="scroll": the bar shows while scrolling and hides scrollHideDelay after it stops', async () => {
+    render(
+      <ScrollArea type="scroll" scrollHideDelay={50}>
+        x
+      </ScrollArea>,
+    );
+    expect(document.querySelector('.scroll-bar')).toBeNull();
+    const vp = viewport();
+    act(() => {
+      vp.scrollTop = 10;
+      vp.dispatchEvent(new Event('scroll'));
+    });
+    expect(document.querySelector('.scroll-bar')).toHaveAttribute('data-state', 'visible');
+    await waitFor(() => expect(document.querySelector('.scroll-bar')).toBeNull(), {timeout: 1000});
+  });
+  it('viewportProps.asChild renders the viewport as your element', () => {
+    render(
+      <ScrollArea viewportProps={{asChild: true, 'aria-label': 'Log'}}>
+        <section>
+          <p>line</p>
+        </section>
+      </ScrollArea>,
+    );
+    const vp = screen.getByLabelText('Log');
+    expect(vp.tagName).toBe('SECTION');
+    expect(vp).toHaveClass('scroll-viewport');
+    expect(vp).toHaveAttribute('data-radix-scroll-area-viewport');
+    expect(screen.getByText('line')).toBeInTheDocument();
   });
 });

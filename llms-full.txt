@@ -3714,12 +3714,22 @@ Source: https://monoline.prashantdasari.com/registry/rolling-number.json
 
 ## Scroll area (scroll-area)
 A scrollable region with thin, themed scrollbars.
-Status: stable | Category: layout | Primitive: radix-ui/ScrollArea | Related: app-shell, aspect-ratio, box
+Status: stable | Category: layout | Related: direction-provider
 Import: import {ScrollArea} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+ScrollAreaViewportProps:
+- nonce?: string — Nonce for the small `<style>` tag that hides the native scrollbars, for a Content Security Policy.
+- asChild?: boolean — Renders the viewport's props onto your only child element instead of a `<div>`; its children are measured.
+- disableImplicitContentElement?: boolean — Leaves out the `display: table` box around the content that the thumb size is measured from.
+- children?: ReactNode — Ignored: the ScrollArea's own children are the content.
+ScrollAreaProps:
 - orientation?: "horizontal" | "vertical" | "both" = 'vertical' — Which scrollbars to render.
-- viewportProps?: Omit<Radix.ScrollAreaViewportProps & RefAttributes<HTMLDivElement>, "ref"> — Passed to the focusable viewport, e.g. a name for the region.
+- viewportProps?: ScrollAreaViewportProps — Passed to the focusable viewport, e.g. a name for the region.
+- type?: Type = 'hover' — When the scrollbars show: `hover` (pointer over the area, default), `scroll` (while scrolling), `auto` (whenever the content overflows) or `always`.
+- scrollHideDelay?: number = 600 — How long, in ms, a `hover` or `scroll` scrollbar stays after the pointer leaves or scrolling stops. Default 600.
+- dir?: Dir — Text direction; in `rtl` the vertical bar sits on the left. Defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
 
 Usage:
 ```tsx
@@ -3738,8 +3748,9 @@ import {ScrollArea} from '@monoline/react';
 ```
 
 A11y:
-- The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.
-- Native scrolling semantics are preserved.
+- The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.
+- Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.
+- Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport.
 
 CSS classes: scroll-area, scroll-viewport, scroll-bar, scroll-thumb
 Data attributes: data-orientation: vertical | horizontal
