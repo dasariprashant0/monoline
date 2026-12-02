@@ -960,7 +960,7 @@ A11y:
 - Selects are native and labelled.
 
 CSS classes: form, form-errors, form-errors-title, form-actions, fieldset, fieldset-legend, checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group, field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row, btn, btn-solid, btn-line, btn-danger, btn-ghost, btn-sm, btn-lg, btn-block, spinner, skeleton, skeleton-block, skeleton-hatch, heading, heading-display, heading-xl, heading-lg, heading-md, heading-sm, text, text-full, text-xs, text-sm, text-md, text-lg, text-muted, text-danger, text-success, text-ok, text-warning, text-accent, text-truncate, block-settings, block-settings-head, block-settings-row
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal; data-valid: true
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal; data-valid: true
 Source: https://monoline.prashantdasari.com/registry/block-settings-form.json
 
 ## Sign-up block (block-signup)
@@ -1348,7 +1348,7 @@ A11y:
 - Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal
 Source: https://monoline.prashantdasari.com/registry/checkbox.json
 
 ## Code block (code-block)
@@ -1843,7 +1843,7 @@ A11y:
 - An empty result shows an empty state inside the table; pagination is a nav landmark of buttons.
 
 CSS classes: table-wrap, table, num, checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, crumbs, pager, steps, step, topbar, brand, topbar-nav, tab, tabpanel, empty, empty-icon, empty-title, empty-description, empty-actions, data-table-sort-btn, data-table-sort, data-table, data-table-check, data-table-footer
-Data attributes: data-state: checked | indeterminate | done | selected; data-orientation: horizontal; data-direction: desc
+Data attributes: data-state: checked | indeterminate | done | selected; data-orientation: vertical | horizontal; data-direction: desc
 Source: https://monoline.prashantdasari.com/registry/data-table.json
 
 ## Date picker (date-picker)
@@ -3451,11 +3451,28 @@ Source: https://monoline.prashantdasari.com/registry/progress.json
 
 ## Radio group (radio-group)
 Pick exactly one option from a short list.
-Status: stable | Category: forms | Primitive: radix-ui/RadioGroup | Related: autocomplete, calendar, checkbox
+Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {RadioGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+RadioGroupProps:
+- value?: string | null — The chosen value, when you control it. `null` or a value no item has means nothing is chosen.
+- defaultValue?: string — The value chosen at first when uncontrolled.
+- onValueChange?: ((value: string) => void) — Called with the value of the radio the user picks, or the first value again on form reset.
+- name?: string — Form field name; inside a form the chosen value is submitted under it.
+- form?: string — The id of a form elsewhere on the page to submit with, like the native `form` attribute.
+- required?: boolean = false — Inside a form, nothing chosen blocks submit. Sets `aria-required`. Default false.
+- disabled?: boolean = false — Disables every radio. Default false.
+- dir?: "ltr" | "rtl" — Text direction for the arrow keys; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- orientation?: "horizontal" | "vertical" — `horizontal` uses Left/Right only, `vertical` Up/Down only; both when unset.
+- loop?: boolean = true — Arrow past the last radio wraps to the first. Default true.
+- asChild?: boolean — Renders the group's props onto its only child element instead of a `<div>`.
+RadioGroupItemProps:
+- value: string — The value this radio stands for; the group reports it when the radio is picked.
 - label?: ReactNode — Visible label shown next to the radio. Without it, give the item an `aria-label`.
+- checked?: boolean — Accepted for compatibility with the Radix version and ignored: the group's value decides.
+- required?: boolean = false — Accepted for compatibility with the Radix version and ignored: set `required` on the group.
+- asChild?: boolean — Renders the radio's props onto its dot instead of a button. Kept from the Radix version; you rarely want it.
 
 Usage:
 ```tsx
@@ -3468,12 +3485,14 @@ import {RadioGroup, RadioGroupItem} from '@monoline/react';
 ```
 
 A11y:
-- role=radiogroup with role=radio items; one Tab stop for the group.
-- Arrow keys move and select; Space selects the focused item.
+- role=radiogroup with role=radio items; one Tab stop for the group, already in the server HTML.
+- Arrow keys move and select, wrapping at the ends; Home and End jump; disabled radios are skipped; Space selects the focused item; Enter does not.
+- In RTL ArrowLeft moves forward; a horizontal group uses Left and Right only.
+- Inside a form each radio has a hidden radio input, so the chosen value submits under name, required blocks submit, and form reset restores the first value.
 - Give the group an accessible name with aria-label or aria-labelledby.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal
 Source: https://monoline.prashantdasari.com/registry/radio-group.json
 
 ## Range calendar (range-calendar)
@@ -3617,7 +3636,7 @@ A11y:
 - Pasted content is sanitized to a small tag allowlist; disabled and read-only set aria-disabled and aria-readonly and turn the toolbar off.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep, popover, menu-content, menu-item, menu-label, menu-indicator, menu-item-check, btn, btn-solid, btn-line, btn-danger, btn-ghost, btn-sm, btn-lg, btn-block, spinner, field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row, rte, rte-toolbar, rte-content, rte-link, rte-link-label, rte-link-error, rte-link-actions
-Data attributes: data-state: on; data-highlighted; data-disabled; data-variant: danger; data-valid: true; data-empty; data-readonly
+Data attributes: data-state: on; data-orientation: vertical; data-highlighted; data-disabled; data-variant: danger; data-valid: true; data-empty; data-readonly
 Source: https://monoline.prashantdasari.com/registry/rich-text-editor.json
 
 ## Rolling number (rolling-number)
@@ -4046,7 +4065,7 @@ A11y:
 - aria-label is required; a range labels its thumbs minimum and maximum.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group, range, progress
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/slider.json
 
 ## Sortable list (sortable-list)
@@ -4284,7 +4303,7 @@ A11y:
 - Inside a form a hidden checkbox submits name=value while on, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal
 Source: https://monoline.prashantdasari.com/registry/switch.json
 
 ## Table (table)
@@ -4876,7 +4895,7 @@ A11y:
 - Icon-only toggles need an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/toggle.json
 
 ## Toggle group (toggle-group)
@@ -4946,7 +4965,7 @@ A11y:
 - Give the group an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/toggle-group.json
 
 ## Toolbar (toolbar)
@@ -4989,7 +5008,7 @@ A11y:
 - Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep
-Data attributes: data-state: on
+Data attributes: data-state: on; data-orientation: vertical
 Source: https://monoline.prashantdasari.com/registry/toolbar.json
 
 ## Tooltip (tooltip)

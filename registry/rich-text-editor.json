@@ -13,7 +13,7 @@
   "css": [
     {
       "path": "packages/css/src/components/toolbar.css",
-      "content": ".toolbar { display: inline-flex; align-items: stretch; border: 1px solid var(--foreground); }\n.toolbar-item { padding: var(--s2) var(--s4); font-size: var(--text-sm); text-decoration: none; }\n.toolbar-item:not([data-state=\"on\"]):not([aria-pressed=\"true\"]):hover:not(:disabled) { background: var(--wash-2); }\n.toolbar-item:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }\n.toolbar-item[data-state=\"on\"] { background: var(--foreground); color: var(--background); }\n.toolbar-sep { width: 1px; background: var(--rule); }\n"
+      "content": ".toolbar { display: inline-flex; align-items: stretch; border: 1px solid var(--foreground); }\n.toolbar-item { padding: var(--s2) var(--s4); font-size: var(--text-sm); text-decoration: none; }\n.toolbar-item:not([data-state=\"on\"]):not([aria-pressed=\"true\"]):hover:not(:disabled) { background: var(--wash-2); }\n.toolbar-item:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }\n.toolbar-item[data-state=\"on\"] { background: var(--foreground); color: var(--background); }\n.toolbar-sep { width: 1px; background: var(--rule); }\n.toolbar[data-orientation=\"vertical\"] { flex-direction: column; }\n.toolbar[data-orientation=\"vertical\"] .toolbar-sep { width: auto; height: 1px; }\n"
     },
     {
       "path": "packages/css/src/components/popover.css",
@@ -146,6 +146,12 @@
       "name": "data-state",
       "values": [
         "on"
+      ]
+    },
+    {
+      "name": "data-orientation",
+      "values": [
+        "vertical"
       ]
     },
     {

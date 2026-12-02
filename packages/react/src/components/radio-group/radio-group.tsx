@@ -1,9 +1,7 @@
 'use client';
 import {
-  Children,
   createContext,
   forwardRef,
-  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -14,18 +12,18 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import {Direction} from 'radix-ui';
+import {useDirection} from '../direction-provider';
 import {useControllableState} from '../../hooks/use-controllable-state';
 import {cx} from '../../utils/cx';
 import {setRefs} from '../../utils/overlay';
-import {useRovingFocus} from '../../utils/roving-focus';
+import {tabStop, useFirstTabIndex, useRovingFocus, type TabStop} from '../../utils/roving-focus';
 import {Slot} from '../../utils/slot';
 
 interface Ctx {
   value: string | null;
   select: (value: string) => void;
-  /** The value whose radio is the server-rendered Tab stop; undefined when the items are not direct children. */
-  stop: string | undefined;
+  /** This render's claim on the first Tab stop, so the server HTML has one (see `useFirstTabIndex`). */
+  stop: TabStop;
   name: string | undefined;
   form: string | undefined;
   required: boolean;
@@ -80,7 +78,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
   },
   ref,
 ) {
-  const direction = Direction.useDirection(dir);
+  const direction = useDirection(dir);
   const [value, setValue] = useControllableState<string | null>({
     value: valueProp,
     defaultValue: defaultValue ?? null,
@@ -98,21 +96,23 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
     owner.addEventListener('reset', reset);
     return () => owner.removeEventListener('reset', reset);
   }, [form, first, setValue]);
-  // The server HTML's one Tab stop: the checked radio, else the first enabled one. Only direct children are seen;
-  // ponytail: wrapped items fall back to "checked only" until the roving helper syncs on mount.
-  const items = Children.toArray(children).flatMap((c) =>
-    isValidElement<RadioGroupItemProps>(c) && c.type === RadioGroupItem ? [c.props] : [],
-  );
-  const stop = items.length
-    ? items.some((p) => p.value === value)
-      ? (value as string)
-      : items.find((p) => !p.disabled && !disabled)?.value
-    : undefined;
   const merged = useCallback((n: HTMLDivElement | null) => setRefs(n, ref, root), [ref]);
   const roving = useRovingFocus<HTMLDivElement>({orientation, dir: direction, loop, select: true}, merged, rest);
   const Comp = asChild ? Slot : 'div';
   return (
-    <Context.Provider value={{value, select: setValue, stop, name, form, required, disabled, inForm, orientation}}>
+    <Context.Provider
+      value={{
+        value,
+        select: setValue,
+        stop: tabStop(Boolean(value)),
+        name,
+        form,
+        required,
+        disabled,
+        inForm,
+        orientation,
+      }}
+    >
       <Comp
         role="radiogroup"
         aria-required={required}
@@ -153,6 +153,8 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
   if (!c) throw new Error('Monoline: RadioGroupItem must be rendered inside a RadioGroup.');
   const checked = c.value === value;
   const off = c.disabled || Boolean(disabled);
+  // The server HTML's one Tab stop: the checked radio, else the first enabled one; useRovingFocus owns it after mount.
+  const first = useFirstTabIndex(c.stop, checked, off);
   const input = useRef<HTMLInputElement>(null);
   const firstChecked = useRef(checked).current;
   const prev = useRef(checked);
@@ -180,7 +182,7 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
         data-roving-item=""
         disabled={off}
         value={value}
-        tabIndex={(c.stop === undefined ? checked : c.stop === value) ? 0 : -1}
+        tabIndex={first}
         className={cx('radio', className)}
         {...rest}
         ref={ref}

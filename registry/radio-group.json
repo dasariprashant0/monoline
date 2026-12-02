@@ -4,11 +4,10 @@
   "category": "forms",
   "description": "Pick exactly one option from a short list.",
   "status": "stable",
-  "primitive": "radix-ui/RadioGroup",
   "css": [
     {
       "path": "packages/css/src/components/checkbox.css",
-      "content": "/* Checkbox, radio and switch built on Radix (button + data-state). The legacy .choice/.switch classes still style native inputs. */\n.checkbox, .radio { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--foreground); background: transparent; color: var(--background); cursor: pointer; transition: background var(--fast); }\n.radio { border-radius: var(--round); }\n.checkbox[data-state=\"checked\"], .checkbox[data-state=\"indeterminate\"], .radio[data-state=\"checked\"] { background: var(--foreground); }\n.checkbox:disabled, .radio:disabled, .sw:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }\n.checkbox[aria-invalid=\"true\"], .radio[aria-invalid=\"true\"] { border-color: var(--danger); }\n.checkbox-mark { width: 10px; height: 10px; }\n.radio-dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--background); }\n.radio-group { display: grid; gap: var(--s3); }\n.radio-group[data-orientation=\"horizontal\"] { display: flex; flex-wrap: wrap; gap: var(--s5); }\n.sw { flex: none; width: 36px; height: 20px; padding: 0; border: 1px solid var(--foreground); background: transparent; position: relative; cursor: pointer; transition: background var(--fast); }\n.sw[data-state=\"checked\"] { background: var(--foreground); }\n.sw-thumb { display: block; width: 12px; height: 12px; background: var(--foreground); transform: translateX(calc(3px * var(--dir, 1))); transition: transform var(--base) var(--ease), background var(--fast); }\n.sw[data-state=\"checked\"] .sw-thumb { transform: translateX(calc(19px * var(--dir, 1))); background: var(--background); }\n"
+      "content": "/* Checkbox, radio and switch built on Radix (button + data-state). The legacy .choice/.switch classes still style native inputs. */\n.checkbox, .radio { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--foreground); background: transparent; color: var(--background); cursor: pointer; transition: background var(--fast); }\n.radio { border-radius: var(--round); }\n.checkbox[data-state=\"checked\"], .checkbox[data-state=\"indeterminate\"], .radio[data-state=\"checked\"] { background: var(--foreground); }\n.checkbox:disabled, .radio:disabled, .sw:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }\n.checkbox[aria-invalid=\"true\"], .radio[aria-invalid=\"true\"] { border-color: var(--danger); }\n.checkbox-mark { width: 10px; height: 10px; }\n.radio-dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--background); }\n.radio-group, .radio-group[data-orientation=\"vertical\"] { display: grid; gap: var(--s3); }\n.radio-group[data-orientation=\"horizontal\"] { display: flex; flex-wrap: wrap; gap: var(--s5); }\n.sw { flex: none; width: 36px; height: 20px; padding: 0; border: 1px solid var(--foreground); background: transparent; position: relative; cursor: pointer; transition: background var(--fast); }\n.sw[data-state=\"checked\"] { background: var(--foreground); }\n.sw-thumb { display: block; width: 12px; height: 12px; background: var(--foreground); transform: translateX(calc(3px * var(--dir, 1))); transition: transform var(--base) var(--ease), background var(--fast); }\n.sw[data-state=\"checked\"] .sw-thumb { transform: translateX(calc(19px * var(--dir, 1))); background: var(--background); }\n"
     },
     {
       "path": "packages/css/src/components/10-choices.css",
@@ -16,8 +15,10 @@
     }
   ],
   "a11y": [
-    "role=radiogroup with role=radio items; one Tab stop for the group.",
-    "Arrow keys move and select; Space selects the focused item.",
+    "role=radiogroup with role=radio items; one Tab stop for the group, already in the server HTML.",
+    "Arrow keys move and select, wrapping at the ends; Home and End jump; disabled radios are skipped; Space selects the focused item; Enter does not.",
+    "In RTL ArrowLeft moves forward; a horizontal group uses Left and Right only.",
+    "Inside a form each radio has a hidden radio input, so the chosen value submits under name, required blocks submit, and form reset restores the first value.",
     "Give the group an accessible name with aria-label or aria-labelledby."
   ],
   "keywords": [
@@ -41,14 +42,124 @@
   ],
   "props": [
     {
+      "name": "RadioGroupProps",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | null",
+          "optional": true,
+          "default": null,
+          "description": "The chosen value, when you control it. `null` or a value no item has means nothing is chosen."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The value chosen at first when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "((value: string) => void)",
+          "optional": true,
+          "default": null,
+          "description": "Called with the value of the radio the user picks, or the first value again on form reset."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Form field name; inside a form the chosen value is submitted under it."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The id of a form elsewhere on the page to submit with, like the native `form` attribute."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Inside a form, nothing chosen blocks submit. Sets `aria-required`. Default false."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Disables every radio. Default false."
+        },
+        {
+          "name": "dir",
+          "type": "\"ltr\" | \"rtl\"",
+          "optional": true,
+          "default": null,
+          "description": "Text direction for the arrow keys; defaults to the surrounding `DirectionProvider`, else `ltr`."
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "optional": true,
+          "default": null,
+          "description": "`horizontal` uses Left/Right only, `vertical` Up/Down only; both when unset."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "optional": true,
+          "default": "true",
+          "description": "Arrow past the last radio wraps to the first. Default true."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the group's props onto its only child element instead of a `<div>`."
+        }
+      ]
+    },
+    {
       "name": "RadioGroupItemProps",
       "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "default": null,
+          "description": "The value this radio stands for; the group reports it when the radio is picked."
+        },
         {
           "name": "label",
           "type": "ReactNode",
           "optional": true,
           "default": null,
           "description": "Visible label shown next to the radio. Without it, give the item an `aria-label`."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Accepted for compatibility with the Radix version and ignored: the group's value decides."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Accepted for compatibility with the Radix version and ignored: set `required` on the group."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the radio's props onto its dot instead of a button. Kept from the Radix version; you rarely want it."
         }
       ]
     }
@@ -65,6 +176,7 @@
     {
       "name": "data-orientation",
       "values": [
+        "vertical",
         "horizontal"
       ]
     }
@@ -80,9 +192,7 @@
     "choice",
     "choice-group"
   ],
-  "dependencies": {
-    "radix-ui": "^1.4.2"
-  },
+  "dependencies": {},
   "source": [
     {
       "path": "packages/react/src/components/radio-group/index.ts",
@@ -90,12 +200,29 @@
     },
     {
       "path": "packages/react/src/components/radio-group/meta.json",
-      "content": "{\"name\":\"radio-group\",\"title\":\"Radio group\",\"category\":\"forms\",\"description\":\"Pick exactly one option from a short list.\",\"status\":\"stable\",\"primitive\":\"radix-ui/RadioGroup\",\"css\":[\"checkbox.css\",\"10-choices.css\"],\"a11y\":[\"role=radiogroup with role=radio items; one Tab stop for the group.\",\"Arrow keys move and select; Space selects the focused item.\",\"Give the group an accessible name with aria-label or aria-labelledby.\"],\"keywords\":[\"option\",\"single choice\"]}\n"
+      "content": "{\"name\":\"radio-group\",\"title\":\"Radio group\",\"category\":\"forms\",\"description\":\"Pick exactly one option from a short list.\",\"status\":\"stable\",\"css\":[\"checkbox.css\",\"10-choices.css\"],\"a11y\":[\"role=radiogroup with role=radio items; one Tab stop for the group, already in the server HTML.\",\"Arrow keys move and select, wrapping at the ends; Home and End jump; disabled radios are skipped; Space selects the focused item; Enter does not.\",\"In RTL ArrowLeft moves forward; a horizontal group uses Left and Right only.\",\"Inside a form each radio has a hidden radio input, so the chosen value submits under name, required blocks submit, and form reset restores the first value.\",\"Give the group an accessible name with aria-label or aria-labelledby.\"],\"keywords\":[\"option\",\"single choice\"]}\n"
     },
     {
       "path": "packages/react/src/components/radio-group/radio-group.tsx",
-      "content": "import {forwardRef, type ComponentPropsWithoutRef, type ElementRef, type ReactNode} from 'react';\nimport {RadioGroup as RadixRadioGroup} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\n/** A set of radios where exactly one can be chosen. Use `value` and `onValueChange` (or `defaultValue`); put `RadioGroupItem`s inside and name the group with `aria-label` or a `Fieldset` legend. */\nexport const RadioGroup = forwardRef<\n  ElementRef<typeof RadixRadioGroup.Root>,\n  ComponentPropsWithoutRef<typeof RadixRadioGroup.Root>\n>(function RadioGroup({className, ...rest}, ref) {\n  return <RadixRadioGroup.Root ref={ref} className={cx('radio-group', className)} {...rest} />;\n});\n\nexport interface RadioGroupItemProps extends Omit<ComponentPropsWithoutRef<typeof RadixRadioGroup.Item>, 'children'> {\n  /** Visible label shown next to the radio. Without it, give the item an `aria-label`. */\n  label?: ReactNode | undefined;\n}\n\n/** One option in a RadioGroup. Arrow keys move between options; only the selected one is a Tab stop. */\nexport const RadioGroupItem = forwardRef<ElementRef<typeof RadixRadioGroup.Item>, RadioGroupItemProps>(\n  function RadioGroupItem({label, className, ...rest}, ref) {\n    const item = (\n      <RadixRadioGroup.Item ref={ref} className={cx('radio', className)} {...rest}>\n        <RadixRadioGroup.Indicator className=\"radio-dot\" />\n      </RadixRadioGroup.Item>\n    );\n    return label ? (\n      <label className=\"choice\">\n        {item}\n        <span>{label}</span>\n      </label>\n    ) : (\n      item\n    );\n  },\n);\n"
+      "content": "'use client';\nimport {\n  createContext,\n  forwardRef,\n  useCallback,\n  useContext,\n  useEffect,\n  useRef,\n  useState,\n  type ButtonHTMLAttributes,\n  type HTMLAttributes,\n  type MouseEvent,\n  type ReactNode,\n} from 'react';\nimport {useDirection} from '../direction-provider';\nimport {useControllableState} from '../../hooks/use-controllable-state';\nimport {cx} from '../../utils/cx';\nimport {setRefs} from '../../utils/overlay';\nimport {tabStop, useFirstTabIndex, useRovingFocus, type TabStop} from '../../utils/roving-focus';\nimport {Slot} from '../../utils/slot';\n\ninterface Ctx {\n  value: string | null;\n  select: (value: string) => void;\n  /** This render's claim on the first Tab stop, so the server HTML has one (see `useFirstTabIndex`). */\n  stop: TabStop;\n  name: string | undefined;\n  form: string | undefined;\n  required: boolean;\n  disabled: boolean;\n  inForm: boolean;\n  orientation: 'horizontal' | 'vertical' | undefined;\n}\nconst Context = createContext<Ctx | null>(null);\n\nexport interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'dir'> {\n  /** The chosen value, when you control it. `null` or a value no item has means nothing is chosen. */\n  value?: string | null | undefined;\n  /** The value chosen at first when uncontrolled. */\n  defaultValue?: string | undefined;\n  /** Called with the value of the radio the user picks, or the first value again on form reset. */\n  onValueChange?: ((value: string) => void) | undefined;\n  /** Form field name; inside a form the chosen value is submitted under it. */\n  name?: string | undefined;\n  /** The id of a form elsewhere on the page to submit with, like the native `form` attribute. */\n  form?: string | undefined;\n  /** Inside a form, nothing chosen blocks submit. Sets `aria-required`. Default false. */\n  required?: boolean | undefined;\n  /** Disables every radio. Default false. */\n  disabled?: boolean | undefined;\n  /** Text direction for the arrow keys; defaults to the surrounding `DirectionProvider`, else `ltr`. */\n  dir?: 'ltr' | 'rtl' | undefined;\n  /** `horizontal` uses Left/Right only, `vertical` Up/Down only; both when unset. */\n  orientation?: 'horizontal' | 'vertical' | undefined;\n  /** Arrow past the last radio wraps to the first. Default true. */\n  loop?: boolean | undefined;\n  /** Renders the group's props onto its only child element instead of a `<div>`. */\n  asChild?: boolean | undefined;\n}\n\n/** A set of radios where exactly one can be chosen. Use `value` and `onValueChange` (or `defaultValue`); put `RadioGroupItem`s inside and name the group with `aria-label` or a `Fieldset` legend. */\nexport const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(\n  {\n    className,\n    value: valueProp,\n    defaultValue,\n    onValueChange,\n    name,\n    form,\n    required = false,\n    disabled = false,\n    dir,\n    orientation,\n    loop = true,\n    asChild,\n    children,\n    ...rest\n  },\n  ref,\n) {\n  const direction = useDirection(dir);\n  const [value, setValue] = useControllableState<string | null>({\n    value: valueProp,\n    defaultValue: defaultValue ?? null,\n    onChange: onValueChange as ((v: string | null) => void) | undefined,\n  });\n  const root = useRef<HTMLDivElement | null>(null);\n  const first = useRef(value).current;\n  // True on the server so each radio's hidden input is in the HTML; after mount, only inside a form or with `form`.\n  const [inForm, setInForm] = useState(true);\n  useEffect(() => setInForm(Boolean(form) || Boolean(root.current?.closest('form'))), [form]);\n  useEffect(() => {\n    const owner = form ? root.current?.ownerDocument.getElementById(form) : root.current?.closest('form');\n    if (!(owner instanceof HTMLFormElement)) return;\n    const reset = () => setValue(first);\n    owner.addEventListener('reset', reset);\n    return () => owner.removeEventListener('reset', reset);\n  }, [form, first, setValue]);\n  const merged = useCallback((n: HTMLDivElement | null) => setRefs(n, ref, root), [ref]);\n  const roving = useRovingFocus<HTMLDivElement>({orientation, dir: direction, loop, select: true}, merged, rest);\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <Context.Provider\n      value={{\n        value,\n        select: setValue,\n        stop: tabStop(Boolean(value)),\n        name,\n        form,\n        required,\n        disabled,\n        inForm,\n        orientation,\n      }}\n    >\n      <Comp\n        role=\"radiogroup\"\n        aria-required={required}\n        aria-orientation={orientation}\n        data-orientation={orientation}\n        data-disabled={disabled ? '' : undefined}\n        dir={direction}\n        className={cx('radio-group', className)}\n        {...rest}\n        {...roving}\n      >\n        {children}\n      </Comp>\n    </Context.Provider>\n  );\n});\n\nexport interface RadioGroupItemProps\n  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'value' | 'checked'> {\n  /** The value this radio stands for; the group reports it when the radio is picked. */\n  value: string;\n  /** Visible label shown next to the radio. Without it, give the item an `aria-label`. */\n  label?: ReactNode | undefined;\n  /** Accepted for compatibility with the Radix version and ignored: the group's value decides. */\n  checked?: boolean | undefined;\n  /** Accepted for compatibility with the Radix version and ignored: set `required` on the group. */\n  required?: boolean | undefined;\n  /** Renders the radio's props onto its dot instead of a button. Kept from the Radix version; you rarely want it. */\n  asChild?: boolean | undefined;\n}\n\n/** One option in a RadioGroup. Arrow keys move between options and pick them; only one radio is a Tab stop. */\nexport const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>(function RadioGroupItem(\n  {label, className, value, disabled, checked: _checked, required: _required, asChild, onClick, onKeyDown, ...rest},\n  ref,\n) {\n  const c = useContext(Context);\n  if (!c) throw new Error('Monoline: RadioGroupItem must be rendered inside a RadioGroup.');\n  const checked = c.value === value;\n  const off = c.disabled || Boolean(disabled);\n  // The server HTML's one Tab stop: the checked radio, else the first enabled one; useRovingFocus owns it after mount.\n  const first = useFirstTabIndex(c.stop, checked, off);\n  const input = useRef<HTMLInputElement>(null);\n  const firstChecked = useRef(checked).current;\n  const prev = useRef(checked);\n  const clicked = useRef(false);\n  // Keep the hidden radio in step and fire a click on it, so a form's onChange sees both the old and the new choice.\n  useEffect(() => {\n    const el = input.current;\n    if (!el || prev.current === checked) return;\n    prev.current = checked;\n    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')?.set?.call(el, checked);\n    el.dispatchEvent(new Event('click', {bubbles: true}));\n    clicked.current = false;\n  }, [checked]);\n  const state = checked ? 'checked' : 'unchecked';\n  const Comp = asChild ? Slot : 'button';\n  const item = (\n    <>\n      <Comp\n        type=\"button\"\n        role=\"radio\"\n        aria-checked={checked}\n        data-state={state}\n        data-disabled={off ? '' : undefined}\n        data-orientation={c.orientation}\n        data-roving-item=\"\"\n        disabled={off}\n        value={value}\n        tabIndex={first}\n        className={cx('radio', className)}\n        {...rest}\n        ref={ref}\n        onKeyDown={(e: Parameters<NonNullable<typeof onKeyDown>>[0]) => {\n          onKeyDown?.(e);\n          // Radios are picked with Space or the arrows, not Enter.\n          if (!e.defaultPrevented && e.key === 'Enter') e.preventDefault();\n        }}\n        onClick={(e: MouseEvent<HTMLButtonElement>) => {\n          onClick?.(e);\n          if (e.defaultPrevented) return;\n          if (!checked) {\n            clicked.current = true;\n            c.select(value);\n          }\n          // The hidden input's click stands in for this one, so the form sees one click, not two.\n          if (c.inForm && !e.isPropagationStopped()) e.stopPropagation();\n        }}\n      >\n        {checked && <span className=\"radio-dot\" data-state={state} data-disabled={off ? '' : undefined} />}\n      </Comp>\n      {c.inForm && (\n        <input\n          ref={input}\n          type=\"radio\"\n          aria-hidden\n          tabIndex={-1}\n          defaultChecked={firstChecked}\n          required={c.required}\n          disabled={off}\n          name={c.name}\n          value={value}\n          form={c.form}\n          // Only the radio the user picked lets its click reach the form; the one that lost the choice stays quiet.\n          onClick={(e) => {\n            if (!clicked.current) e.stopPropagation();\n          }}\n          style={{position: 'absolute', pointerEvents: 'none', opacity: 0, margin: 0, transform: 'translateX(-100%)'}}\n        />\n      )}\n    </>\n  );\n  return label ? (\n    <label className=\"choice\">\n      {item}\n      <span>{label}</span>\n    </label>\n  ) : (\n    item\n  );\n});\n"
     }
   ],
-  "utils": []
+  "utils": [
+    {
+      "path": "packages/react/src/utils/overlay.ts",
+      "content": "import type {Ref} from 'react';\n\n/** Selector for elements a Tab key press can land on. */\nexport const TABBABLE =\n  'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])';\n\n/** Calls an optional handler with a cancelable event dispatched on `on` (so `currentTarget` is that element) and\n *  reports whether it called `preventDefault()`. */\nexport const vetoed = (h?: (e: Event) => void, on: EventTarget = document) => {\n  const e = new Event('x', {cancelable: true});\n  if (h) {\n    on.addEventListener('x', h, {once: true});\n    on.dispatchEvent(e);\n  }\n  return e.defaultPrevented;\n};\n\n/** Points every ref (callback or object) at the node. */\nexport const setRefs = <T>(node: T | null, ...refs: Array<Ref<T> | undefined>) => {\n  for (const r of refs)\n    if (typeof r === 'function') r(node);\n    else if (r) (r as {current: T | null}).current = node;\n};\n\n/** Roving-list keys shared by Select and the menus. Returns the item to focus next (`undefined` if there is none),\n *  or `null` when the key is not a navigation key. Arrows stop at the ends; letters type ahead, repeating a letter\n *  cycles; a lone Space is not a navigation key. `typed` is per-list scratch state, `{text: '', at: 0}`. */\nexport function nextItem(\n  key: string,\n  plain: boolean,\n  items: HTMLElement[],\n  typed: {text: string; at: number},\n): HTMLElement | undefined | null {\n  const at = items.indexOf(document.activeElement as HTMLElement);\n  if (key === 'ArrowDown') return items[Math.min(at + 1, items.length - 1)];\n  if (key === 'ArrowUp') return items[Math.max(at - 1, 0)];\n  if (key === 'Home' || key === 'PageUp') return items[0];\n  if (key === 'End' || key === 'PageDown') return items[items.length - 1];\n  if (key.length !== 1 || !plain) return null;\n  const now = Date.now(),\n    ch = key.toLowerCase();\n  if (ch === ' ' && now - typed.at > 500) return null;\n  typed.text = now - typed.at > 500 ? ch : typed.text + ch;\n  typed.at = now;\n  const from = typed.text.length === 1 ? at + 1 : at;\n  return [...items.slice(from), ...items.slice(0, from)].find((o) =>\n    o.textContent!.trim().toLowerCase().startsWith(typed.text),\n  );\n}\n\n/** The index of the next enabled item after `from` in direction `dir`, wrapping round; `from` itself if none is enabled. */\nexport function nextEnabled(list: ReadonlyArray<{disabled?: boolean | undefined}>, from: number, dir: 1 | -1): number {\n  let i = from;\n  for (let n = 0; n < list.length; n++) {\n    i = (i + dir + list.length) % list.length;\n    if (!list[i]!.disabled) break;\n  }\n  return i;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/roving-focus.ts",
+      "content": "'use client';\nimport {useCallback, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref} from 'react';\nimport {setRefs} from './overlay';\nimport {useIsoLayoutEffect} from './use-iso-layout-effect';\n\n/** Options of `useRovingFocus`. */\nexport interface RovingFocusOptions {\n  /** Which arrows move focus: `horizontal` (Left/Right), `vertical` (Up/Down), or both when undefined. */\n  orientation?: 'horizontal' | 'vertical' | undefined;\n  /** Text direction; in `rtl` ArrowLeft moves forward. Undefined reads the nearest `dir` attribute, then the computed CSS direction. */\n  dir?: 'ltr' | 'rtl' | undefined;\n  /** Arrow past the last item wraps to the first, and back. Default true. */\n  loop?: boolean | undefined;\n  /** Click the item that an arrow, Home or End moves to, so moving also selects (the radio pattern). Default false. */\n  select?: boolean | undefined;\n  /** False turns roving off: no keys handled and every item keeps its own tab stop. Default true. */\n  enabled?: boolean | undefined;\n}\n\n/** The container's own `ref`, `onKeyDown`, `onFocus` and `onBlur`, which run before the group's and can `preventDefault()`. */\ninterface Own<T> {\n  onKeyDown?: ((e: KeyboardEvent<T>) => void) | undefined;\n  onFocus?: ((e: FocusEvent<T>) => void) | undefined;\n  onBlur?: ((e: FocusEvent<T>) => void) | undefined;\n}\n\n/** Runs `theirs`, then `ours` unless `theirs` called `preventDefault()`: how Radix composed a part's handlers with the consumer's. */\nexport const chain =\n  <E extends {defaultPrevented: boolean}>(theirs: ((e: E) => void) | undefined, ours: (e: E) => void) =>\n  (e: E) => {\n    theirs?.(e);\n    if (!e.defaultPrevented) ours(e);\n  };\n\nconst groups = new WeakSet<Element>();\nconst KEYS: Record<string, number> = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};\nconst ACTIVE = '[data-state=active],[data-state=on],[data-state=checked]';\n\n/**\n * Roving focus for a composite widget (tablist, toolbar, radio or toggle group): the group is one Tab stop and the\n * arrow keys, Home/End and PageUp/PageDown move between its items. Mark each item with `data-roving-item` and spread\n * the returned props on the container. Items of a nested group belong to that group only. Disabled items\n * (`disabled` or `data-disabled`) are skipped. The Tab stop is the item focused last while focus is inside; when\n * focus leaves, it goes back to the first active item (`data-state` `active`, `on` or `checked`), else stays on the\n * last one; with neither, it is the first enabled item. Keys with Ctrl, Alt, Meta or Shift are left alone.\n * Returns `{ref, onKeyDown, onFocus, onBlur}`. The hook itself acts from the first layout effect on; for one Tab\n * stop in the server HTML and before hydration, the items also render a first `tabIndex` from `tabStop` and\n * `useFirstTabIndex` (or the component computes it, when it renders the items itself).\n * @example <div role=\"toolbar\" {...rest} {...useRovingFocus({orientation: 'horizontal'}, ref, rest)}>\n */\nexport function useRovingFocus<T extends HTMLElement>(\n  {orientation, dir, loop = true, select = false, enabled = true}: RovingFocusOptions,\n  ref?: Ref<T> | undefined,\n  own: Own<T> = {},\n) {\n  const root = useRef<T | null>(null);\n  const last = useRef<HTMLElement | null>(null);\n  const items = (all?: boolean) =>\n    [...(root.current?.querySelectorAll<HTMLElement>('[data-roving-item]') ?? [])].filter((el) => {\n      let p = el.parentElement;\n      while (p && !groups.has(p)) p = p.parentElement;\n      return p === root.current && (all || !el.matches('[disabled],[data-disabled]'));\n    });\n  const written = useRef<HTMLElement[]>([]);\n  const sync = () => {\n    if (!enabled) {\n      // Roving turned off: give back the Tab stops we took, so every item is reachable again.\n      for (const el of written.current) el.removeAttribute('tabindex');\n      written.current = [];\n      return;\n    }\n    const live = items();\n    const stop = live.find((el) => el === last.current) ?? live.find((el) => el.matches(ACTIVE)) ?? live[0];\n    written.current = items(true);\n    for (const el of written.current) el.tabIndex = el === stop ? 0 : -1;\n  };\n  const latest = useRef(sync);\n  latest.current = sync;\n  useIsoLayoutEffect(sync);\n  // Items can change without the group rendering (their own state disables, adds or removes them); sync then too,\n  // or the group can be left with no Tab stop at all.\n  useIsoLayoutEffect(() => {\n    if (!root.current) return;\n    const mo = new MutationObserver(() => latest.current());\n    mo.observe(root.current, {\n      childList: true,\n      subtree: true,\n      attributes: true,\n      attributeFilter: ['disabled', 'data-disabled'],\n    });\n    return () => mo.disconnect();\n  }, []);\n\n  return {\n    ref: useCallback(\n      (n: T | null) => {\n        root.current = n;\n        if (n) groups.add(n);\n        setRefs(n, ref);\n      },\n      [ref],\n    ),\n    onKeyDown(e: KeyboardEvent<T>) {\n      own.onKeyDown?.(e);\n      if (!enabled || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;\n      const live = items();\n      const at = live.indexOf(e.target as HTMLElement);\n      if (at < 0) return;\n      const el = e.currentTarget;\n      const rtl = (dir ?? el.closest('[dir]')?.getAttribute('dir') ?? getComputedStyle(el).direction) === 'rtl';\n      const key = rtl && e.key === 'ArrowLeft' ? 'ArrowRight' : rtl && e.key === 'ArrowRight' ? 'ArrowLeft' : e.key;\n      const step = KEYS[key];\n      const axis = key === 'ArrowLeft' || key === 'ArrowRight' ? 'horizontal' : 'vertical';\n      let to: number;\n      if (key === 'Home' || key === 'PageUp') to = 0;\n      else if (key === 'End' || key === 'PageDown') to = live.length - 1;\n      else if (step && (!orientation || orientation === axis)) {\n        to = at + step;\n        if (loop) to = (to + live.length) % live.length;\n        else if (to < 0 || to >= live.length) return void e.preventDefault();\n      } else return;\n      e.preventDefault();\n      const next = live[to]!;\n      next.focus();\n      if (select && next !== e.target) next.click();\n    },\n    onFocus(e: FocusEvent<T>) {\n      own.onFocus?.(e);\n      if (items().includes(e.target as HTMLElement)) {\n        last.current = e.target as HTMLElement;\n        sync();\n      }\n    },\n    onBlur(e: FocusEvent<T>) {\n      own.onBlur?.(e);\n      if (root.current?.contains(e.relatedTarget as Node | null)) return;\n      if (items().some((el) => el.matches(ACTIVE))) last.current = null;\n      sync();\n    },\n  };\n}\n\n/** A group's claim on its first Tab stop, shared with the items through context. Create a new one on every group render. */\nexport interface TabStop {\n  /** Some item is active (selected, on or checked); then only active items may claim the stop. */\n  active: boolean;\n  /** The `useId` of the item that claimed it. */\n  who?: string | undefined;\n}\n\n/** A fresh `TabStop` for this render of a group; `active` says whether some item is selected, on or checked. */\nexport const tabStop = (active: boolean): TabStop => ({active});\n\n/**\n * The `tabIndex` an item renders on its first render, so the server HTML and the page before hydration already have\n * one Tab stop per group: 0 for the first enabled active item, or the first enabled item when none is active, -1 for\n * the rest. Undefined on any render without a `stop` (roving off). While roving is on, later renders return the same\n * value, so React never writes `tabIndex` again and `useRovingFocus` owns it after mount.\n */\nexport function useFirstTabIndex(stop: TabStop | undefined, active: boolean, disabled: boolean): number | undefined {\n  const id = useId();\n  // Claiming during render is safe here: the claim is keyed by `useId`, so a repeated render (Strict Mode) of the\n  // same item gets the same answer, and server and hydration render the items in the same order.\n  const [first] = useState(() => {\n    if (!stop) return undefined;\n    if (disabled || (stop.active && !active)) return -1;\n    stop.who ??= id;\n    return stop.who === id ? 0 : -1;\n  });\n  // With roving off (now or later) the item renders no tabIndex, so React removes the one it rendered first.\n  return stop ? first : undefined;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/slot.tsx",
+      "content": "import {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useCallback,\n  version,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactElement,\n  type ReactNode,\n  type Ref,\n} from 'react';\nimport {setRefs} from './overlay';\n\n/** The child's ref: `props.ref` in React 19, `element.ref` before. In React 18 development builds an element that has a ref also has a `props.ref` warning getter that returns undefined, so `'ref' in props` is no test. */\nconst refOf = (el: ReactElement<{ref?: Ref<unknown> | undefined}>): Ref<unknown> | undefined =>\n  Number(version.split('.')[0]) < 19 ? (el as unknown as {ref?: Ref<unknown> | undefined}).ref : el.props.ref;\n\n/** `asChild` without the weight: renders its only child element with the Slot's props merged in. The child's props win,\n *  except `aria-*` and `data-state`, which describe the Slot's own widget and so come from the Slot. Event handlers of\n *  both run (the child's first; the Slot's is skipped when the child called `preventDefault()`); `className` joins;\n *  `style` merges; refs compose. */\ntype AnyProps = Record<string, unknown> & {style?: CSSProperties | undefined; className?: string | undefined};\nexport const Slot = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {children?: ReactNode | undefined}>(\n  function Slot({children, ...slot}, ref) {\n    const valid = isValidElement(children);\n    const childRef = valid ? refOf(children as ReactElement<{ref?: Ref<unknown> | undefined}>) : undefined;\n    // One stable callback while the two refs stay the same, so the child's ref is not detached and re-attached on every render.\n    const merged = useCallback(\n      (n: HTMLElement | null) => setRefs(n, ref, childRef as Ref<HTMLElement> | undefined),\n      [ref, childRef],\n    );\n    if (!valid) {\n      if (children != null)\n        console.warn('Monoline: `asChild` needs exactly one React element as its child; nothing was rendered.');\n      return null;\n    }\n    const child = children as ReactElement<AnyProps>,\n      own = child.props,\n      from = slot as AnyProps;\n    const props: AnyProps = {...from, ...own};\n    for (const k in own) {\n      const a = from[k],\n        b = own[k];\n      if (/^on[A-Z]/.test(k) && typeof a === 'function' && typeof b === 'function') {\n        props[k] = (e: {defaultPrevented?: boolean | undefined}, ...x: unknown[]) => {\n          (b as (...a: unknown[]) => void)(e, ...x);\n          if (!e?.defaultPrevented) (a as (...a: unknown[]) => void)(e, ...x);\n        };\n      }\n    }\n    for (const k in from) if (k === 'data-state' || k.startsWith('aria-')) props[k] = from[k];\n    if (from.style || own.style) props.style = {...from.style, ...own.style};\n    if (from.className || own.className) props.className = [from.className, own.className].filter(Boolean).join(' ');\n    props.ref = merged;\n    return cloneElement(child, props);\n  },\n);\n"
+    },
+    {
+      "path": "packages/react/src/utils/use-iso-layout-effect.ts",
+      "content": "import {useEffect, useLayoutEffect} from 'react';\n\n/** `useLayoutEffect` in the browser, `useEffect` on the server: React 18 warns when a layout effect is rendered on the server. */\nexport const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;\n"
+    }
+  ]
 }
