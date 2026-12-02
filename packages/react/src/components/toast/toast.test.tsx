@@ -54,6 +54,8 @@ describe('Toast', () => {
     const region = screen.getByRole('region', {name: /notifications/i});
     await waitFor(() => expect(region.querySelectorAll(':scope > [tabindex="0"]')).toHaveLength(0));
     expect(region.querySelectorAll(':scope > span[tabindex="-1"]').length).toBe(2);
+    // and out of the accessibility tree, so `npm run ax` no longer lists them as focusable generics (a11y-report T1)
+    expect(region.querySelectorAll(':scope > span[aria-hidden="true"]').length).toBe(2);
     const seen = new Set<string>();
     for (let i = 0; i < 4; i++) {
       await user.tab();

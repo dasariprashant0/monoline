@@ -59,7 +59,7 @@
         },
         {
           "name": "position",
-          "type": "\"center\" | \"start\" | \"end\"",
+          "type": "\"start\" | \"center\" | \"end\"",
           "optional": true,
           "default": "'end'",
           "description": "Where the stack sits. `end` is the bottom corner at the end of the reading direction. Default \"end\"."

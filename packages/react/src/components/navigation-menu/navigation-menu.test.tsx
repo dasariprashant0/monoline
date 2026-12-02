@@ -53,7 +53,10 @@ describe('NavigationMenu', () => {
   it('closes the panel with Escape', async () => {
     const user = userEvent.setup();
     render(ui());
-    await user.click(screen.getByRole('button', {name: /Products/}));
+    // Opened by keyboard: a mouse click's pointermove also starts Radix's 200 ms hover-open timer, which Escape does not
+    // clear, so a slow run that presses Escape just before 200 ms saw the panel reopen (the M2 flake; ADR 0021).
+    screen.getByRole('button', {name: /Products/}).focus();
+    await user.keyboard('{Enter}');
     await screen.findByRole('link', {name: 'UI kit'});
     await user.keyboard('{Escape}');
     expect(screen.getByRole('button', {name: /Products/})).toHaveAttribute('aria-expanded', 'false');

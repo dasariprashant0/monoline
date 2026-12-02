@@ -378,6 +378,32 @@ test('toast: a toast appears in the notifications region, is announced, Undo and
     3000,
   );
 });
+test('toast: Tab from the last toast button leaves the region for the page; the focus proxies are hidden from assistive tech', async (p) => {
+  await p.open('components/toast');
+  const ex = await p.example('Trigger a toast');
+  await ex.focus('button|Save draft');
+  await p.key('Enter');
+  await p.waitFor(`document.querySelector('[role=region][aria-label^=Notifications] li')`, 'no toast appeared');
+  eq(
+    await p.eval(
+      `[...document.querySelector('[role=region][aria-label^=Notifications]').children].filter((e) => e.tagName === 'SPAN').map((e) => [e.tabIndex, e.getAttribute('aria-hidden')])`,
+    ),
+    [
+      [-1, 'true'],
+      [-1, 'true'],
+    ],
+    'both proxies out of the Tab order and the accessibility tree',
+  );
+  await p.key('F8');
+  const inRegion = `!!document.activeElement.closest('[role=region][aria-label^=Notifications]')`;
+  await p.waitFor(inRegion, 'F8 did not move focus to the notifications region');
+  for (let i = 0; i < 6 && (await p.eval(inRegion)); i++) await p.key('Tab');
+  assert(!(await p.eval(inRegion)), 'Tab never left the notifications region');
+  assert(
+    await p.eval(`document.activeElement !== document.body && !document.activeElement.closest('[aria-hidden=true]')`),
+    `Tab out of the region landed on ${await p.active()}`,
+  );
+});
 test(
   'toast: it dismisses itself after its duration (5s)',
   async (p) => {

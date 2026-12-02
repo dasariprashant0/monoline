@@ -4,7 +4,6 @@
   "category": "layout",
   "description": "A scrollable region with thin, themed scrollbars.",
   "status": "stable",
-  "primitive": "radix-ui/ScrollArea",
   "css": [
     {
       "path": "packages/css/src/components/scroll-area.css",
@@ -12,13 +11,17 @@
     }
   ],
   "a11y": [
-    "The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
-    "Native scrolling semantics are preserved."
+    "The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
+    "Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.",
+    "Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport."
   ],
   "keywords": [
     "overflow",
     "scrollbar",
     "viewport"
+  ],
+  "uses": [
+    "direction-provider"
   ],
   "kind": "components",
   "import": "import {ScrollArea} from '@monoline/react'",
@@ -31,27 +34,86 @@
     "packages/react/src/components/scroll-area/scroll-area.tsx"
   ],
   "related": [
-    "app-shell",
-    "aspect-ratio",
-    "box"
+    "direction-provider"
   ],
   "props": [
+    {
+      "name": "ScrollAreaViewportProps",
+      "props": [
+        {
+          "name": "nonce",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Nonce for the small `<style>` tag that hides the native scrollbars, for a Content Security Policy."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the viewport's props onto your only child element instead of a `<div>`; its children are measured."
+        },
+        {
+          "name": "disableImplicitContentElement",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Leaves out the `display: table` box around the content that the thumb size is measured from."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "Ignored: the ScrollArea's own children are the content."
+        }
+      ]
+    },
     {
       "name": "ScrollAreaProps",
       "props": [
         {
           "name": "orientation",
-          "type": "\"both\" | \"horizontal\" | \"vertical\"",
+          "type": "\"horizontal\" | \"vertical\" | \"both\"",
           "optional": true,
           "default": "'vertical'",
           "description": "Which scrollbars to render."
         },
         {
           "name": "viewportProps",
-          "type": "Omit<Radix.ScrollAreaViewportProps & RefAttributes<HTMLDivElement>, \"ref\">",
+          "type": "ScrollAreaViewportProps",
           "optional": true,
           "default": null,
           "description": "Passed to the focusable viewport, e.g. a name for the region."
+        },
+        {
+          "name": "type",
+          "type": "Type",
+          "optional": true,
+          "default": "'hover'",
+          "description": "When the scrollbars show: `hover` (pointer over the area, default), `scroll` (while scrolling), `auto` (whenever the content overflows) or `always`."
+        },
+        {
+          "name": "scrollHideDelay",
+          "type": "number",
+          "optional": true,
+          "default": "600",
+          "description": "How long, in ms, a `hover` or `scroll` scrollbar stays after the pointer leaves or scrolling stops. Default 600."
+        },
+        {
+          "name": "dir",
+          "type": "Dir",
+          "optional": true,
+          "default": null,
+          "description": "Text direction; in `rtl` the vertical bar sits on the left. Defaults to the surrounding `DirectionProvider`, else `ltr`."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the root's props onto its only child element instead of a `<div>`."
         }
       ]
     }
@@ -72,22 +134,29 @@
     "scroll-bar",
     "scroll-thumb"
   ],
-  "dependencies": {
-    "radix-ui": "^1.4.2"
-  },
+  "dependencies": {},
   "source": [
     {
       "path": "packages/react/src/components/scroll-area/index.ts",
-      "content": "export {ScrollArea} from './scroll-area';\nexport type {ScrollAreaProps} from './scroll-area';\n"
+      "content": "export {ScrollArea} from './scroll-area';\nexport type {ScrollAreaProps, ScrollAreaViewportProps} from './scroll-area';\n"
     },
     {
       "path": "packages/react/src/components/scroll-area/meta.json",
-      "content": "{\"name\":\"scroll-area\",\"title\":\"Scroll area\",\"category\":\"layout\",\"description\":\"A scrollable region with thin, themed scrollbars.\",\"status\":\"stable\",\"primitive\":\"radix-ui/ScrollArea\",\"css\":[\"scroll-area.css\"],\"a11y\":[\"The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.\",\"Native scrolling semantics are preserved.\"],\"keywords\":[\"overflow\",\"scrollbar\",\"viewport\"]}\n"
+      "content": "{\"name\":\"scroll-area\",\"title\":\"Scroll area\",\"category\":\"layout\",\"description\":\"A scrollable region with thin, themed scrollbars.\",\"status\":\"stable\",\"css\":[\"scroll-area.css\"],\"a11y\":[\"The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.\",\"Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.\",\"Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport.\"],\"keywords\":[\"overflow\",\"scrollbar\",\"viewport\"],\"uses\":[\"direction-provider\"]}\n"
     },
     {
       "path": "packages/react/src/components/scroll-area/scroll-area.tsx",
-      "content": "import {forwardRef, type ComponentPropsWithoutRef, type ElementRef} from 'react';\nimport {ScrollArea as Radix} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\nexport interface ScrollAreaProps extends ComponentPropsWithoutRef<typeof Radix.Root> {\n  /** Which scrollbars to render. */\n  orientation?: 'vertical' | 'horizontal' | 'both' | undefined;\n  /** Passed to the focusable viewport, e.g. a name for the region. */\n  viewportProps?: ComponentPropsWithoutRef<typeof Radix.Viewport> | undefined;\n}\n\n/** Give it a height or width; content that overflows scrolls. */\nexport const ScrollArea = forwardRef<ElementRef<typeof Radix.Root>, ScrollAreaProps>(function ScrollArea(\n  {orientation = 'vertical', viewportProps, className, children, ...rest},\n  ref,\n) {\n  return (\n    <Radix.Root ref={ref} className={cx('scroll-area', className)} {...rest}>\n      <Radix.Viewport tabIndex={0} className=\"scroll-viewport\" {...viewportProps}>\n        {children}\n      </Radix.Viewport>\n      {orientation !== 'horizontal' && (\n        <Radix.Scrollbar orientation=\"vertical\" className=\"scroll-bar\">\n          <Radix.Thumb className=\"scroll-thumb\" />\n        </Radix.Scrollbar>\n      )}\n      {orientation !== 'vertical' && (\n        <Radix.Scrollbar orientation=\"horizontal\" className=\"scroll-bar\">\n          <Radix.Thumb className=\"scroll-thumb\" />\n        </Radix.Scrollbar>\n      )}\n    </Radix.Root>\n  );\n});\n"
+      "content": "'use client';\nimport {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useEffect,\n  useRef,\n  useState,\n  type CSSProperties,\n  type HTMLAttributes,\n  type PointerEvent,\n  type ReactElement,\n  type ReactNode,\n  type RefObject,\n} from 'react';\nimport {cx} from '../../utils/cx';\nimport {setRefs} from '../../utils/overlay';\nimport {Slot} from '../../utils/slot';\nimport {useDirection} from '../direction-provider';\n\ntype Type = 'auto' | 'always' | 'scroll' | 'hover';\ntype Dir = 'ltr' | 'rtl';\n\nexport interface ScrollAreaViewportProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {\n  /** Nonce for the small `<style>` tag that hides the native scrollbars, for a Content Security Policy. */\n  nonce?: string | undefined;\n  /** Renders the viewport's props onto your only child element instead of a `<div>`; its children are measured. */\n  asChild?: boolean | undefined;\n  /** Leaves out the `display: table` box around the content that the thumb size is measured from. */\n  disableImplicitContentElement?: boolean | undefined;\n  /** Ignored: the ScrollArea's own children are the content. */\n  children?: ReactNode | undefined;\n}\n\nexport interface ScrollAreaProps extends Omit<HTMLAttributes<HTMLDivElement>, 'dir'> {\n  /** Which scrollbars to render. */\n  orientation?: 'vertical' | 'horizontal' | 'both' | undefined;\n  /** Passed to the focusable viewport, e.g. a name for the region. */\n  viewportProps?: ScrollAreaViewportProps | undefined;\n  /** When the scrollbars show: `hover` (pointer over the area, default), `scroll` (while scrolling), `auto` (whenever the content overflows) or `always`. */\n  type?: Type | undefined;\n  /** How long, in ms, a `hover` or `scroll` scrollbar stays after the pointer leaves or scrolling stops. Default 600. */\n  scrollHideDelay?: number | undefined;\n  /** Text direction; in `rtl` the vertical bar sits on the left. Defaults to the surrounding `DirectionProvider`, else `ltr`. */\n  dir?: Dir | undefined;\n  /** Renders the root's props onto its only child element instead of a `<div>`. */\n  asChild?: boolean | undefined;\n}\n\n// Same rule Radix injects: the viewport scrolls natively, with its own scrollbars hidden in favour of the drawn ones.\nconst HIDE_NATIVE =\n  '[data-radix-scroll-area-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-scroll-area-viewport]::-webkit-scrollbar{display:none}';\n\n/** Give it a height or width; content that overflows scrolls. The viewport is native scrolling (focusable, keyboard\n *  and screen reader as usual); the scrollbars are drawn on top and hidden from assistive tech. */\nexport const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(\n  {\n    orientation = 'vertical',\n    viewportProps,\n    type = 'hover',\n    scrollHideDelay = 600,\n    dir,\n    asChild,\n    className,\n    style,\n    children,\n    ...rest\n  },\n  ref,\n) {\n  const direction = useDirection(dir);\n  const root = useRef<HTMLDivElement | null>(null);\n  const viewport = useRef<HTMLDivElement | null>(null);\n  const content = useRef<HTMLDivElement | null>(null);\n  const {\n    nonce,\n    asChild: viewportAsChild,\n    disableImplicitContentElement,\n    style: viewportStyle,\n    children: _ignored,\n    ...viewportRest\n  } = viewportProps ?? {};\n  const x = orientation !== 'vertical',\n    y = orientation !== 'horizontal';\n  const box = (kids: ReactNode) =>\n    disableImplicitContentElement ? (\n      kids\n    ) : (\n      <div ref={content} style={{minWidth: '100%', display: 'table'}}>\n        {kids}\n      </div>\n    );\n  const vpProps = {\n    'data-radix-scroll-area-viewport': '',\n    tabIndex: 0,\n    className: 'scroll-viewport',\n    ...viewportRest,\n    ref: viewport,\n    style: {overflowX: x ? 'scroll' : 'hidden', overflowY: y ? 'scroll' : 'hidden', ...viewportStyle} as CSSProperties,\n  };\n  const child = children as ReactElement<{children?: ReactNode}>;\n  const bar = {type, delay: scrollHideDelay, dir: direction, root, viewport, content};\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <Comp\n      dir={direction}\n      {...rest}\n      ref={(n: HTMLDivElement | null) => setRefs(n, root, ref)}\n      className={cx('scroll-area', className)}\n      style={\n        {\n          position: 'relative',\n          '--radix-scroll-area-corner-width': '0px',\n          '--radix-scroll-area-corner-height': '0px',\n          ...style,\n        } as CSSProperties\n      }\n    >\n      <style nonce={nonce}>{HIDE_NATIVE}</style>\n      {viewportAsChild && isValidElement(child) ? (\n        <Slot {...vpProps}>{cloneElement(child, undefined, box(child.props.children))}</Slot>\n      ) : (\n        <div {...vpProps}>{box(children)}</div>\n      )}\n      {y && <Scrollbar vertical {...bar} />}\n      {x && <Scrollbar vertical={false} {...bar} />}\n    </Comp>\n  );\n});\n\ninterface BarProps {\n  vertical: boolean;\n  type: Type;\n  delay: number;\n  dir: Dir;\n  root: RefObject<HTMLDivElement | null>;\n  viewport: RefObject<HTMLDivElement | null>;\n  content: RefObject<HTMLDivElement | null>;\n}\n\nconst observe = (els: (Element | null)[], fn: () => void) => {\n  const ro = new ResizeObserver(fn);\n  for (const el of els) if (el) ro.observe(el);\n  return () => ro.disconnect();\n};\n\n/** When one bar shows, per `type` (Radix's rules): `always`; `auto` while the content overflows on this axis; `hover`\n *  while the pointer is over the area and it overflows; `scroll` from a scroll until `delay` after it stops, kept while\n *  the pointer is on the bar. */\nfunction Scrollbar(p: BarProps) {\n  const {vertical, type, delay, root, viewport, content} = p;\n  const [overflow, setOverflow] = useState(false);\n  const [hovered, setHovered] = useState(false);\n  const [scroll, setScroll] = useState<'hidden' | 'scrolling' | 'interacting' | 'idle'>('hidden');\n\n  useEffect(() => {\n    const v = viewport.current;\n    if (!v || (type !== 'auto' && type !== 'hover')) return;\n    return observe([v, content.current], () =>\n      setOverflow(vertical ? v.offsetHeight < v.scrollHeight : v.offsetWidth < v.scrollWidth),\n    );\n  }, [type, vertical, viewport, content]);\n\n  useEffect(() => {\n    const r = root.current;\n    if (!r || type !== 'hover') return;\n    let timer = 0;\n    const enter = () => {\n      clearTimeout(timer);\n      setHovered(true);\n    };\n    const leave = () => {\n      timer = window.setTimeout(() => setHovered(false), delay);\n    };\n    r.addEventListener('pointerenter', enter);\n    r.addEventListener('pointerleave', leave);\n    return () => {\n      clearTimeout(timer);\n      r.removeEventListener('pointerenter', enter);\n      r.removeEventListener('pointerleave', leave);\n    };\n  }, [type, delay, root]);\n\n  useEffect(() => {\n    const v = viewport.current;\n    if (!v || type !== 'scroll') return;\n    const key = vertical ? 'scrollTop' : 'scrollLeft';\n    let prev = v[key],\n      end = 0;\n    const onScroll = () => {\n      if (v[key] === prev) return;\n      prev = v[key];\n      setScroll((s) => (s === 'interacting' ? s : 'scrolling'));\n      clearTimeout(end);\n      end = window.setTimeout(() => setScroll((s) => (s === 'scrolling' ? 'idle' : s)), 100);\n    };\n    v.addEventListener('scroll', onScroll);\n    return () => {\n      clearTimeout(end);\n      v.removeEventListener('scroll', onScroll);\n    };\n  }, [type, vertical, viewport]);\n\n  useEffect(() => {\n    if (scroll !== 'idle') return;\n    const t = window.setTimeout(() => setScroll('hidden'), delay);\n    return () => clearTimeout(t);\n  }, [scroll, delay]);\n\n  const shown =\n    type === 'always' ||\n    (type === 'auto' && overflow) ||\n    (type === 'hover' && hovered && overflow) ||\n    (type === 'scroll' && scroll !== 'hidden');\n  return shown ? (\n    <Bar\n      {...p}\n      onPointerEnter={() => type === 'scroll' && setScroll((s) => (s === 'hidden' ? s : 'interacting'))}\n      onPointerLeave={() => type === 'scroll' && setScroll((s) => (s === 'interacting' ? 'idle' : s))}\n    />\n  ) : null;\n}\n\ninterface Sizes {\n  content: number;\n  viewport: number;\n  size: number;\n  start: number;\n  end: number;\n}\nconst thumbSize = (s: Sizes) => Math.max((s.viewport / s.content) * (s.size - s.start - s.end), 18);\nconst clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));\n/** Maps `v` from [a0, a1] onto [b0, b1] (Radix's linearScale). */\nconst scale = (v: number, [a0, a1]: number[], [b0, b1]: number[]) =>\n  a0 === a1 || b0 === b1 ? b0! : b0! + ((v - a0!) / (a1! - a0!)) * (b1! - b0!);\n\n/** The drawn bar: thumb sized to the visible part and moved with the scroll position; dragging the thumb or pressing\n *  the track scrolls (the thumb centre goes to the pointer), and the wheel over the bar scrolls the viewport. */\nfunction Bar({\n  vertical,\n  dir,\n  viewport,\n  content,\n  onPointerEnter,\n  onPointerLeave,\n}: BarProps & {onPointerEnter: () => void; onPointerLeave: () => void}) {\n  const bar = useRef<HTMLDivElement | null>(null);\n  const thumb = useRef<HTMLDivElement | null>(null);\n  const grab = useRef(0); // where on the thumb the pointer went down; 0 means \"centre it\"\n  const rect = useRef<DOMRect | null>(null);\n  const select = useRef('');\n  const [sizes, setSizes] = useState<Sizes | null>(null);\n  const rtl = !vertical && dir === 'rtl';\n  const ratio = sizes ? sizes.viewport / sizes.content : 0;\n  const hasThumb = ratio > 0 && ratio < 1;\n  const max = sizes ? sizes.content - sizes.viewport : 0;\n  const range = rtl ? [-max, 0] : [0, max];\n\n  useEffect(() => {\n    const b = bar.current,\n      v = viewport.current;\n    if (!b || !v) return;\n    return observe([b, content.current], () => {\n      const cs = getComputedStyle(b);\n      setSizes(\n        vertical\n          ? {\n              content: v.scrollHeight,\n              viewport: v.offsetHeight,\n              size: b.clientHeight,\n              start: Number.parseInt(cs.paddingTop, 10) || 0,\n              end: Number.parseInt(cs.paddingBottom, 10) || 0,\n            }\n          : {\n              content: v.scrollWidth,\n              viewport: v.offsetWidth,\n              size: b.clientWidth,\n              start: Number.parseInt(cs.paddingLeft, 10) || 0,\n              end: Number.parseInt(cs.paddingRight, 10) || 0,\n            },\n      );\n    });\n  }, [vertical, viewport, content]);\n\n  // Thumb position follows the scroll position, and the wheel over the bar scrolls the viewport, not the page.\n  useEffect(() => {\n    const v = viewport.current;\n    if (!v || !sizes) return;\n    const place = () => {\n      const t = thumb.current;\n      if (!t) return;\n      const free = sizes.size - sizes.start - sizes.end - thumbSize(sizes);\n      const at = scale(clamp(vertical ? v.scrollTop : v.scrollLeft, range[0]!, range[1]!), [0, max], [0, free]);\n      t.style.transform = vertical ? `translate3d(0, ${at}px, 0)` : `translate3d(${at}px, 0, 0)`;\n    };\n    const wheel = (e: WheelEvent) => {\n      if (!bar.current?.contains(e.target as Node)) return;\n      const to = (vertical ? v.scrollTop : v.scrollLeft) + (vertical ? e.deltaY : e.deltaX);\n      if (vertical) v.scrollTop = to;\n      else v.scrollLeft = to;\n      if (to > 0 && to < max) e.preventDefault();\n    };\n    place();\n    v.addEventListener('scroll', place);\n    document.addEventListener('wheel', wheel, {passive: false});\n    return () => {\n      v.removeEventListener('scroll', place);\n      document.removeEventListener('wheel', wheel);\n    };\n  });\n\n  const drag = (e: PointerEvent) => {\n    const v = viewport.current,\n      r = rect.current;\n    if (!v || !r || !sizes) return;\n    const size = thumbSize(sizes),\n      off = grab.current || size / 2;\n    const at = scale(\n      vertical ? e.clientY - r.top : e.clientX - r.left,\n      [sizes.start + off, sizes.size - sizes.end - (size - off)],\n      range,\n    );\n    if (vertical) v.scrollTop = at;\n    else v.scrollLeft = at;\n  };\n  const thumbVar = vertical ? '--radix-scroll-area-thumb-height' : '--radix-scroll-area-thumb-width';\n  return (\n    <div\n      ref={bar}\n      className=\"scroll-bar\"\n      data-state=\"visible\"\n      data-orientation={vertical ? 'vertical' : 'horizontal'}\n      style={\n        {\n          position: 'absolute',\n          ...(vertical\n            ? {\n                top: 0,\n                right: dir === 'ltr' ? 0 : undefined,\n                left: dir === 'rtl' ? 0 : undefined,\n                bottom: 'var(--radix-scroll-area-corner-height)',\n              }\n            : {\n                bottom: 0,\n                left: dir === 'rtl' ? 'var(--radix-scroll-area-corner-width)' : 0,\n                right: dir === 'ltr' ? 'var(--radix-scroll-area-corner-width)' : 0,\n              }),\n          [thumbVar]: sizes ? `${thumbSize(sizes)}px` : undefined,\n        } as CSSProperties\n      }\n      onPointerEnter={onPointerEnter}\n      onPointerLeave={onPointerLeave}\n      onPointerDown={(e) => {\n        if (e.button !== 0) return;\n        (e.target as Element).setPointerCapture(e.pointerId);\n        rect.current = bar.current!.getBoundingClientRect();\n        select.current = document.body.style.webkitUserSelect;\n        document.body.style.webkitUserSelect = 'none';\n        if (viewport.current) viewport.current.style.scrollBehavior = 'auto';\n        drag(e);\n      }}\n      onPointerMove={drag}\n      onPointerUp={(e) => {\n        const t = e.target as Element;\n        if (t.hasPointerCapture(e.pointerId)) t.releasePointerCapture(e.pointerId);\n        document.body.style.webkitUserSelect = select.current;\n        if (viewport.current) viewport.current.style.scrollBehavior = '';\n        rect.current = null;\n      }}\n    >\n      {hasThumb && (\n        <div\n          ref={thumb}\n          className=\"scroll-thumb\"\n          data-state=\"visible\"\n          style={{width: 'var(--radix-scroll-area-thumb-width)', height: 'var(--radix-scroll-area-thumb-height)'}}\n          onPointerDownCapture={(e) => {\n            const r = e.currentTarget.getBoundingClientRect();\n            grab.current = vertical ? e.clientY - r.top : e.clientX - r.left;\n          }}\n          onPointerUp={() => {\n            grab.current = 0;\n          }}\n        />\n      )}\n    </div>\n  );\n}\n"
     }
   ],
-  "utils": []
+  "utils": [
+    {
+      "path": "packages/react/src/utils/overlay.ts",
+      "content": "import type {Ref} from 'react';\n\n/** Selector for elements a Tab key press can land on. */\nexport const TABBABLE =\n  'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])';\n\n/** Calls an optional handler with a cancelable event dispatched on `on` (so `currentTarget` is that element) and\n *  reports whether it called `preventDefault()`. */\nexport const vetoed = (h?: (e: Event) => void, on: EventTarget = document) => {\n  const e = new Event('x', {cancelable: true});\n  if (h) {\n    on.addEventListener('x', h, {once: true});\n    on.dispatchEvent(e);\n  }\n  return e.defaultPrevented;\n};\n\n/** Points every ref (callback or object) at the node. */\nexport const setRefs = <T>(node: T | null, ...refs: Array<Ref<T> | undefined>) => {\n  for (const r of refs)\n    if (typeof r === 'function') r(node);\n    else if (r) (r as {current: T | null}).current = node;\n};\n\n/** Roving-list keys shared by Select and the menus. Returns the item to focus next (`undefined` if there is none),\n *  or `null` when the key is not a navigation key. Arrows stop at the ends; letters type ahead, repeating a letter\n *  cycles; a lone Space is not a navigation key. `typed` is per-list scratch state, `{text: '', at: 0}`. */\nexport function nextItem(\n  key: string,\n  plain: boolean,\n  items: HTMLElement[],\n  typed: {text: string; at: number},\n): HTMLElement | undefined | null {\n  const at = items.indexOf(document.activeElement as HTMLElement);\n  if (key === 'ArrowDown') return items[Math.min(at + 1, items.length - 1)];\n  if (key === 'ArrowUp') return items[Math.max(at - 1, 0)];\n  if (key === 'Home' || key === 'PageUp') return items[0];\n  if (key === 'End' || key === 'PageDown') return items[items.length - 1];\n  if (key.length !== 1 || !plain) return null;\n  const now = Date.now(),\n    ch = key.toLowerCase();\n  if (ch === ' ' && now - typed.at > 500) return null;\n  typed.text = now - typed.at > 500 ? ch : typed.text + ch;\n  typed.at = now;\n  const from = typed.text.length === 1 ? at + 1 : at;\n  return [...items.slice(from), ...items.slice(0, from)].find((o) =>\n    o.textContent!.trim().toLowerCase().startsWith(typed.text),\n  );\n}\n\n/** The index of the next enabled item after `from` in direction `dir`, wrapping round; `from` itself if none is enabled. */\nexport function nextEnabled(list: ReadonlyArray<{disabled?: boolean | undefined}>, from: number, dir: 1 | -1): number {\n  let i = from;\n  for (let n = 0; n < list.length; n++) {\n    i = (i + dir + list.length) % list.length;\n    if (!list[i]!.disabled) break;\n  }\n  return i;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/slot.tsx",
+      "content": "import {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useCallback,\n  version,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactElement,\n  type ReactNode,\n  type Ref,\n} from 'react';\nimport {setRefs} from './overlay';\n\n/** The child's ref: `props.ref` in React 19, `element.ref` before. In React 18 development builds an element that has a ref also has a `props.ref` warning getter that returns undefined, so `'ref' in props` is no test. */\nconst refOf = (el: ReactElement<{ref?: Ref<unknown> | undefined}>): Ref<unknown> | undefined =>\n  Number(version.split('.')[0]) < 19 ? (el as unknown as {ref?: Ref<unknown> | undefined}).ref : el.props.ref;\n\n/** `asChild` without the weight: renders its only child element with the Slot's props merged in. The child's props win,\n *  except `aria-*` and `data-state`, which describe the Slot's own widget and so come from the Slot. Event handlers of\n *  both run (the child's first; the Slot's is skipped when the child called `preventDefault()`); `className` joins;\n *  `style` merges; refs compose. */\ntype AnyProps = Record<string, unknown> & {style?: CSSProperties | undefined; className?: string | undefined};\nexport const Slot = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {children?: ReactNode | undefined}>(\n  function Slot({children, ...slot}, ref) {\n    const valid = isValidElement(children);\n    const childRef = valid ? refOf(children as ReactElement<{ref?: Ref<unknown> | undefined}>) : undefined;\n    // One stable callback while the two refs stay the same, so the child's ref is not detached and re-attached on every render.\n    const merged = useCallback(\n      (n: HTMLElement | null) => setRefs(n, ref, childRef as Ref<HTMLElement> | undefined),\n      [ref, childRef],\n    );\n    if (!valid) {\n      if (children != null)\n        console.warn('Monoline: `asChild` needs exactly one React element as its child; nothing was rendered.');\n      return null;\n    }\n    const child = children as ReactElement<AnyProps>,\n      own = child.props,\n      from = slot as AnyProps;\n    const props: AnyProps = {...from, ...own};\n    for (const k in own) {\n      const a = from[k],\n        b = own[k];\n      if (/^on[A-Z]/.test(k) && typeof a === 'function' && typeof b === 'function') {\n        props[k] = (e: {defaultPrevented?: boolean | undefined}, ...x: unknown[]) => {\n          (b as (...a: unknown[]) => void)(e, ...x);\n          if (!e?.defaultPrevented) (a as (...a: unknown[]) => void)(e, ...x);\n        };\n      }\n    }\n    for (const k in from) if (k === 'data-state' || k.startsWith('aria-')) props[k] = from[k];\n    if (from.style || own.style) props.style = {...from.style, ...own.style};\n    if (from.className || own.className) props.className = [from.className, own.className].filter(Boolean).join(' ');\n    props.ref = merged;\n    return cloneElement(child, props);\n  },\n);\n"
+    }
+  ]
 }

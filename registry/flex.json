@@ -56,14 +56,14 @@
         },
         {
           "name": "align",
-          "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | \"baseline\"",
+          "type": "\"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\"",
           "optional": true,
           "default": null,
           "description": "Cross-axis alignment (`align-items`): `start`, `center`, `end`, `stretch` or `baseline`."
         },
         {
           "name": "justify",
-          "type": "\"center\" | \"start\" | \"end\" | \"between\" | \"around\"",
+          "type": "\"start\" | \"center\" | \"end\" | \"between\" | \"around\"",
           "optional": true,
           "default": null,
           "description": "Main-axis distribution (`justify-content`): `start`, `center`, `end`, `between` or `around`."

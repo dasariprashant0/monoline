@@ -94,7 +94,7 @@
         },
         {
           "name": "align",
-          "type": "\"center\" | \"start\"",
+          "type": "\"start\" | \"center\"",
           "optional": true,
           "default": "'start'",
           "description": "`start` (default) left-aligns the copy; `center` centres it."

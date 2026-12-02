@@ -14,12 +14,16 @@ export const ToastViewport = forwardRef<
 >(function ToastViewport({className, ...rest}, ref) {
   const ol = useRef<HTMLOListElement | null>(null);
   // Radix puts two unnamed, silent focus proxies around the list (a Tab stop that says nothing to a screen reader). Take them
-  // out of the Tab order: Tab still reaches each toast's own buttons in order, F8 still jumps in, and Radix can still focus them from code.
+  // out of the Tab order and out of the accessibility tree: Tab still reaches each toast's own buttons in order, F8 still
+  // jumps in, and Radix can still focus them from code for the moment it hands Tab on to the page.
   useEffect(() => {
     const region = ol.current?.parentElement;
     if (!region) return;
     const fix = () =>
-      region.querySelectorAll<HTMLElement>(':scope > [tabindex="0"]').forEach((n) => n.setAttribute('tabindex', '-1'));
+      region.querySelectorAll<HTMLElement>(':scope > [tabindex="0"]').forEach((n) => {
+        n.setAttribute('tabindex', '-1');
+        n.setAttribute('aria-hidden', 'true');
+      });
     fix();
     const mo = new MutationObserver(fix);
     mo.observe(region, {childList: true});

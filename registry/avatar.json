@@ -68,7 +68,7 @@
         },
         {
           "name": "variant",
-          "type": "\"line\" | \"solid\"",
+          "type": "\"solid\" | \"line\"",
           "optional": true,
           "default": "'solid'",
           "description": "`solid` (default) fills the circle; `line` draws only an outline."

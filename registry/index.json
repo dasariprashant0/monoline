@@ -8,15 +8,15 @@
       "category": "data-display",
       "description": "Stacked headings that each show or hide a section.",
       "status": "stable",
-      "primitive": "radix-ui/Accordion",
       "css": [
         "accordion-item.css",
         "15-accordion.css"
       ],
       "a11y": [
-        "Each trigger is a button inside a heading with aria-expanded and aria-controls.",
-        "Enter and Space toggle; Arrow keys, Home and End move between triggers.",
-        "single or multiple open items; collapsible lets the last one close."
+        "Each trigger is a button inside an h3 with aria-expanded, and aria-controls while open; each content is a region named by its trigger.",
+        "Enter and Space toggle; Arrow keys, Home and End move between triggers and wrap; each trigger stays a Tab stop.",
+        "single or multiple open items; collapsible lets the last one close, otherwise the open trigger is aria-disabled.",
+        "Closed content is found by Find in page where hidden=until-found is supported, and opens when found."
       ],
       "keywords": [
         "faq",
@@ -25,7 +25,12 @@
       ],
       "related": [
         "collapsible",
-        "tabs"
+        "tabs",
+        "direction-provider"
+      ],
+      "uses": [
+        "collapsible",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {Accordion} from '@monoline/react'",
@@ -38,14 +43,32 @@
         "packages/react/src/components/accordion/meta.json"
       ],
       "propNames": [
+        "type",
+        "value",
         "defaultValue",
+        "onValueChange",
+        "collapsible",
+        "disabled",
+        "orientation",
         "dir",
         "asChild",
         "type",
         "value",
+        "defaultValue",
         "onValueChange",
         "disabled",
-        "orientation"
+        "orientation",
+        "dir",
+        "asChild",
+        "type",
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "disabled",
+        "orientation",
+        "dir",
+        "asChild",
+        "value"
       ]
     },
     {
@@ -1669,13 +1692,13 @@
       "category": "data-display",
       "description": "Show or hide one region of content from a trigger.",
       "status": "stable",
-      "primitive": "radix-ui/Collapsible",
       "css": [
         "collapsible.css"
       ],
       "a11y": [
-        "The trigger is a button with aria-expanded and aria-controls.",
-        "Space and Enter toggle it."
+        "The trigger is a button with aria-expanded, and aria-controls naming the content while it is open.",
+        "Space and Enter toggle it.",
+        "Closed content is found by Find in page where hidden=until-found is supported, and opens when found."
       ],
       "keywords": [
         "disclosure",
@@ -1700,11 +1723,14 @@
         "avatar"
       ],
       "propNames": [
-        "asChild",
-        "disabled",
-        "defaultOpen",
         "open",
-        "onOpenChange"
+        "defaultOpen",
+        "onOpenChange",
+        "disabled",
+        "asChild",
+        "asChild",
+        "forceMount",
+        "asChild"
       ]
     },
     {
@@ -4481,18 +4507,21 @@
       "category": "layout",
       "description": "A scrollable region with thin, themed scrollbars.",
       "status": "stable",
-      "primitive": "radix-ui/ScrollArea",
       "css": [
         "scroll-area.css"
       ],
       "a11y": [
-        "The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
-        "Native scrolling semantics are preserved."
+        "The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
+        "Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.",
+        "Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport."
       ],
       "keywords": [
         "overflow",
         "scrollbar",
         "viewport"
+      ],
+      "uses": [
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {ScrollArea} from '@monoline/react'",
@@ -4505,13 +4534,19 @@
         "packages/react/src/components/scroll-area/scroll-area.tsx"
       ],
       "related": [
-        "app-shell",
-        "aspect-ratio",
-        "box"
+        "direction-provider"
       ],
       "propNames": [
+        "nonce",
+        "asChild",
+        "disableImplicitContentElement",
+        "children",
         "orientation",
-        "viewportProps"
+        "viewportProps",
+        "type",
+        "scrollHideDelay",
+        "dir",
+        "asChild"
       ]
     },
     {
@@ -5767,11 +5802,11 @@
       ],
       "propNames": [
         "onPause",
+        "open",
+        "defaultOpen",
+        "onOpenChange",
         "asChild",
         "type",
-        "defaultOpen",
-        "open",
-        "onOpenChange",
         "duration",
         "onEscapeKeyDown",
         "onResume",
