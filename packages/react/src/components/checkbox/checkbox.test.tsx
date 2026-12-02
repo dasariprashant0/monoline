@@ -161,6 +161,19 @@ describe('Checkbox', () => {
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onClick).toHaveBeenCalledTimes(1);
     });
+    it("fires nothing on the form when the consumer's onClick stops propagation, as Radix does", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn(),
+        onClick = vi.fn();
+      render(
+        <form aria-label="f" onChange={onChange} onClick={onClick}>
+          <Checkbox label="Terms" name="terms" onClick={(e) => e.stopPropagation()} />
+        </form>,
+      );
+      await user.click(screen.getByRole('checkbox'));
+      expect(screen.getByRole('checkbox')).toBeChecked();
+      expect([onChange.mock.calls.length, onClick.mock.calls.length]).toEqual([0, 0]);
+    });
   });
 
   it('takes required from its Field and joins its own aria-describedby to the hint', () => {

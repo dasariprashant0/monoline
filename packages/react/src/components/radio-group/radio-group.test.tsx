@@ -228,6 +228,23 @@ describe('RadioGroup', () => {
       await user.click(radio('Yearly'));
       expect([onChange.mock.calls.length, onClick.mock.calls.length]).toEqual([2, 1]);
     });
+    it("keeps the chosen radio's events off the form when its onClick stops propagation, as Radix does", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn(),
+        onClick = vi.fn();
+      render(
+        <form aria-label="f" onChange={onChange} onClick={onClick}>
+          <RadioGroup aria-label="Plan" name="plan" defaultValue="monthly">
+            <RadioGroupItem value="monthly" label="Monthly" />
+            <RadioGroupItem value="yearly" label="Yearly" onClick={(e) => e.stopPropagation()} />
+          </RadioGroup>
+        </form>,
+      );
+      await user.click(radio('Yearly'));
+      expect(radio('Yearly')).toBeChecked();
+      // Only the radio that turned off still reports, since its own click was not stopped.
+      expect([onChange.mock.calls.length, onClick.mock.calls.length]).toEqual([1, 0]);
+    });
   });
 
   it('server HTML has one Tab stop: the checked item, else the first enabled one', () => {

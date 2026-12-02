@@ -19,7 +19,7 @@ export interface CommandItem {
 }
 
 export interface CommandProps {
-  /** The actions to list, each with an `id`, `label` and optional `group`, `keywords`, `hint`, `disabled` and `onSelect`. */
+  /** The actions to list, each with an `id`, `label` and `onSelect`, and optional `group`, `keywords`, `hint` and `disabled`. An item without `onSelect` at runtime is not listed. */
   items: CommandItem[];
   /** Whether the palette is open when controlled. Pair with `onOpenChange`. */
   open?: boolean | undefined;

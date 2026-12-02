@@ -104,6 +104,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
   useEffect(() => setInForm(Boolean(form) || Boolean(btn.current?.closest('form'))), [form]);
   // `indeterminate` is a DOM property only. A change of state (indeterminate to off included) fires one bubbling click.
   const prev = useRef(checked);
+  const stopped = useRef(false);
   useEffect(() => {
     const el = input.current;
     if (!el) return;
@@ -111,7 +112,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
     if (prev.current === checked) return;
     prev.current = checked;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')?.set?.call(el, checked === true);
-    el.dispatchEvent(new Event('click', {bubbles: true}));
+    el.dispatchEvent(new Event('click', {bubbles: !stopped.current}));
+    stopped.current = false;
   }, [checked, mixed]);
   useEffect(() => {
     const owner = input.current?.form;
@@ -149,6 +151,8 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
           if (e.defaultPrevented) return;
+          // A consumer's stopPropagation() keeps the stand-in click from bubbling too, as with Radix.
+          stopped.current = e.isPropagationStopped();
           setChecked(mixed ? true : !checked);
           if (inForm && !e.isPropagationStopped()) e.stopPropagation();
         }}

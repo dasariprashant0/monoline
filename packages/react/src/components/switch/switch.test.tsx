@@ -142,6 +142,19 @@ describe('Switch', () => {
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onClick).toHaveBeenCalledTimes(1);
     });
+    it("fires nothing on the form when the consumer's onClick stops propagation, as Radix does", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn(),
+        onClick = vi.fn();
+      render(
+        <form aria-label="f" onChange={onChange} onClick={onClick}>
+          <Switch label="Digest" name="digest" onClick={(e) => e.stopPropagation()} />
+        </form>,
+      );
+      await user.click(screen.getByRole('switch'));
+      expect(screen.getByRole('switch')).toBeChecked();
+      expect([onChange.mock.calls.length, onClick.mock.calls.length]).toEqual([0, 0]);
+    });
   });
 
   it('can be marked invalid', () => {

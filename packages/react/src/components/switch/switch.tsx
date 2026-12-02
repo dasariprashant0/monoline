@@ -25,7 +25,10 @@ export interface SwitchProps
   onCheckedChange?: ((checked: boolean) => void) | undefined;
   /** Inside a form, the switch blocks submit while off. Sets `aria-required`. */
   required?: boolean | undefined;
-  /** @deprecated Renders the switch's props onto its thumb instead of a button; kept from the Radix version. Removed in 1.0 (ADR 0019). */
+  /**
+   * Renders the switch's props onto its thumb instead of a button; kept from the Radix version.
+   * @deprecated Removed in 1.0 (ADR 0019).
+   */
   asChild?: boolean | undefined;
   /** Visible label. Without it, give the switch an `aria-label`. */
   label?: ReactNode | undefined;
@@ -68,6 +71,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
   const btn = useRef<HTMLButtonElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const first = useRef(checked).current;
+  const stopped = useRef(false);
   // True on the server so the input is in the HTML; after mount, only inside a form (or with `form`), like Radix.
   const [inForm, setInForm] = useState(true);
   useEffect(() => setInForm(Boolean(form) || Boolean(btn.current?.closest('form'))), [form]);
@@ -77,7 +81,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     if (!el || el.checked === checked) return;
     // The native setter, so React's change tracking notices.
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')?.set?.call(el, checked);
-    el.dispatchEvent(new Event('click', {bubbles: true}));
+    el.dispatchEvent(new Event('click', {bubbles: !stopped.current}));
+    stopped.current = false;
   }, [checked]);
   useEffect(() => {
     const owner = input.current?.form;
@@ -110,6 +115,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
           if (e.defaultPrevented) return;
+          // A consumer's stopPropagation() keeps the stand-in click from bubbling too, as with Radix.
+          stopped.current = e.isPropagationStopped();
           setChecked(!checked);
           // The hidden input's click stands in for this one, so the form sees one click, not two.
           if (inForm && !e.isPropagationStopped()) e.stopPropagation();

@@ -1,6 +1,6 @@
 # 0016: Form controls on native elements
 
-Status: proposed (M3, 2026-11-26). Switch, Label, Checkbox and RadioGroup are migrated; the evidence table below has one row each.
+Status: accepted (M3, 2026-12-02, after an independent review; changes applied). Switch, Label, Checkbox and RadioGroup are migrated; the evidence table below has one row each.
 
 ## Context
 
@@ -52,7 +52,7 @@ Status: proposed (M3, 2026-11-26). Switch, Label, Checkbox and RadioGroup are mi
 Option B, per component, only where both halves of the rule hold. The component renders the same element Radix rendered (`<button type="button">` with the same role and attributes) and, while it is inside a form or has a `form` prop, a hidden `<input type="checkbox" aria-hidden tabIndex={-1}>` after the control (after it, so a wrapping `<label>` still names the control) that:
 
 - holds `name`, `value` (default `on`), `required`, `disabled` and `form`;
-- is updated through the native `checked` setter and fires a bubbling `click`, so a form's `onChange` fires once per toggle; the control's own click stops propagating so the form sees one click, not two, unless the consumer already stopped it;
+- is updated through the native `checked` setter and fires a bubbling `click`, so a form's `onChange` fires once per toggle; the control's own click stops propagating so the form sees one click, not two, unless the consumer already stopped it, in which case the hidden input's click does not bubble either (as Radix's `hasConsumerStoppedPropagation`), so the form sees nothing;
 - makes a `reset` of its form restore the first state, which also calls `onCheckedChange`.
 
 `field`'s `hiddenInputs` (`type="hidden"`) is not used: a hidden input cannot be `required`, has no checked state for code that reads `form.elements[name].checked` (Settings form block does), and is always submitted.
@@ -72,10 +72,12 @@ Sizes are `import {X} from '@monoline/react'`, measured like `scripts/size.ts` (
 
 - Smaller form controls, and prop types written by us instead of inherited from Radix.
 - Breaking: none. The DOM differs from Radix in small ways: Switch's thumb and Checkbox's mark wrapper are plain `<span>`s that keep `data-state` and `data-disabled`. The hidden input is not sized to the control (Radix measured it with `useSize`); it only matters for where a browser shows the `required` message.
-- `asChild` is kept because it type-checks today, and it behaves as it did: with no children allowed, it moves the control's props onto the thumb (Switch) or the mark (Checkbox), as Radix's Slot did. It has no real use; dropping it from the type belongs with the M3 prop narrowing (ADR 0019).
+- `asChild` is kept because it type-checks today. It has no real use: on Switch it moves the control's props onto the thumb; on an unchecked Checkbox there is no mark to receive them, so only the hidden input renders and Monoline's `asChild` warning is logged. ADR 0019 deprecates Switch `asChild`; Checkbox `asChild` goes with the same narrowing.
+- Identical props were checked as in ADR 0018: a throwaway type test asserts that every key of the Radix props type is assignable to ours, and fails on a deliberately wrong pair.
+- A hidden input that mounts late (the `form` prop set after the user toggled) starts from the first state, not the current one, until the next toggle; Radix used the state at the moment the input mounted. Accepted: no consumer sets `form` late, and the next toggle corrects it.
 - We now own the hidden-input behaviour. The unit tests in each component's folder pin it, and they were written to pass against Radix first, so a later change that breaks parity fails a test.
 - Label keeps one Radix quirk on purpose: a mouse down on a control inside the label does not call the label's own `onMouseDown`.
 - Fixed on the way, each pinned by a test that fails on the old code: an uncontrolled `defaultChecked="indeterminate"` Checkbox now shows the dash, not the tick; inside a required `Field`, Switch, Checkbox and the Select trigger now set `aria-required` (and the hidden input's `required`), and a caller's `aria-describedby` joins the Field's hint and error instead of replacing them, as Input and Textarea already did.
-- RadioGroup moves between radios with the shared roving-focus helper (ADR 0017) with `select: true`, and reads the direction from Radix's `DirectionProvider`, which stays on Radix in M3. Differences from Radix, all deliberate: the group `<div>` is no longer focusable itself (Radix gave it `tabindex` and `outline: none` and forwarded focus to an item; the items carry the Tab stop instead), and the server HTML now has one Tab stop, the checked radio or else the first enabled one (through the shared `tabStop` and `useFirstTabIndex`, so wrapped items count too), where Radix's had none until hydration. The item's `checked` and `required` props are kept in the type but ignored, as they in effect were in Radix (the group's value and `required` decide).
+- RadioGroup moves between radios with the shared roving-focus helper (ADR 0017) with `select: true`, and reads the direction from Radix's `DirectionProvider`, which stays on Radix in M3. Differences from Radix, all deliberate: the group `<div>` is no longer focusable itself (Radix gave it `tabindex` and `outline: none` and forwarded focus to an item; the items carry the Tab stop instead), and the server HTML now has one Tab stop, the checked radio or else the first enabled one (none when `value` matches no item, as with Radix) (through the shared `tabStop` and `useFirstTabIndex`, so wrapped items count too), where Radix's had none until hydration. The item's `checked` and `required` props are kept in the type but ignored, as they in effect were in Radix (the group's value and `required` decide).
 - Radix's bubble inputs keep a programmatic change (form reset, a new controlled value) from reaching a form's `onClick`. RadioGroup mirrors that for the radio that lost the choice; Switch and Checkbox still let that click through. No test or consumer depends on it.
 - The hidden-input code is now in three components (Switch, Checkbox, RadioGroup), about 25 lines each. Its natural home is `field`, next to `hiddenInputs`; moving it there is a follow-up for the `field` owner.

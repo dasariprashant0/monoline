@@ -1,6 +1,6 @@
 # 0018: Small primitives on native elements
 
-Status: proposed (M3, 2026-11-26). AspectRatio, Separator, Progress and Avatar are migrated, and Sidebar's `Slot` import moved to Monoline's own. DirectionProvider and `utils/direction.ts` stay on Radix in M3 (see Consequences).
+Status: accepted (M3, 2026-12-02, after an independent review; changes applied). AspectRatio, Separator, Progress and Avatar are migrated, and Sidebar's `Slot` import moved to Monoline's own. DirectionProvider and `utils/direction.ts` stay on Radix in M3 (see Consequences).
 
 ## Context
 
@@ -9,7 +9,7 @@ Status: proposed (M3, 2026-11-26). AspectRatio, Separator, Progress and Avatar a
 - "Equally accessible" here means: the same role, `aria-*` and `data-*` output, the same behaviour that a screen reader user meets (Avatar: no broken image, the initials named by `name` until the image has loaded), and every existing test passing unchanged. What Radix 1.8.1 does, read from its source in `node_modules/@radix-ui/react-*/dist/index.mjs`:
   - **AspectRatio** (1.2.0): an outer `div` (`position: relative; width: 100%; padding-bottom: 100/ratio %`, `data-radix-aspect-ratio-wrapper`) and an inner `div` that gets the ref and props, with the caller's `style` merged under `position: absolute; inset: 0`. `ratio` defaults to 1.
   - **Separator** (1.2.0): `data-orientation` always; `decorative` gives `role="none"`, otherwise `role="separator"` plus `aria-orientation` only when vertical; an unknown orientation falls back to horizontal; the caller's props are spread last.
-  - **Progress** (1.2.1): `role="progressbar"`, `aria-valuemin=0`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (from `getValueLabel`, default the rounded percentage) only for a valid value; `data-state` `indeterminate | loading | complete`, `data-value`, `data-max` on the bar and on the indicator. An invalid `max` (zero, negative, NaN) becomes 100 and an invalid `value` (outside 0 to max) becomes null, each with a `console.error`.
+  - **Progress** (1.2.1): `role="progressbar"`, `aria-valuemin=0`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (from `getValueLabel`, default the rounded percentage) only for a valid value; `data-state` `indeterminate | loading | complete`, `data-value`, `data-max` on the bar and on the indicator. An invalid `max` (zero, negative, NaN) becomes 100 and an invalid `value` (outside 0 to max) becomes null, as in Radix 1.2.1, neither logs.
   - **Avatar** (1.3.1): the image is preloaded with `new window.Image()` in a layout effect and rendered only once it has loaded (a cached image counts at once); the fallback renders whenever it has not; a new `src` shows the fallback until it loads. On the server no layout effect runs, so only the fallback is in the HTML. `onLoadingStatusChange` and the fallback's `delayMs` exist on Radix's parts, but Monoline's `Avatar` never exposed its parts, so neither is in its API.
 
 ## Options considered
@@ -71,7 +71,7 @@ Sizes are `import {X} from '@monoline/react'` (Sidebar: `{Sidebar, SidebarItem}`
 - Four fewer components on Radix; `radix-ui` is now imported by 15 component files and `utils/direction.ts`.
 - Breaking: none. Differences from Radix, none of which a working consumer could rely on:
   - Avatar no longer renders Radix's separate image and fallback components; the markup is the same (`<img alt>` once loaded, else `<span role="img" aria-label>`). Radix's development-only warning about two images in one avatar is gone; Monoline's `Avatar` renders one.
-  - `asChild` on Avatar threw under Radix (its `Slot` received two children); it now logs Monoline's `asChild` warning and renders nothing. It has no use, since `children` is not in the type; dropping it belongs with the M3 prop narrowing (ADR 0019, worker D), as does `asChild` on Progress, whose child would replace the bar's fill.
+  - `asChild` on Avatar threw under Radix (its `Slot` received two children); it now merges the root's props and ref onto its single child, the `<img>` or the initials `<span>`. It has no use, since `children` is not in the type; dropping it belongs with the M3 prop narrowing (ADR 0019, worker D), as does `asChild` on Progress, whose child would replace the bar's fill.
   - Sidebar's `Slot` now merges like Monoline's (see `utils/slot.tsx`): the slot's `aria-*` and `data-state` win over the child's, `aria-describedby` is not joined, and the slot's handler is skipped when the child's handler calls `preventDefault()`. In Sidebar the slot's own `aria-*` is only `aria-current`, so the one visible case is a router link child that sets its own `aria-current` while `current` is not set: Radix kept the child's value, Monoline drops it. `current` is the documented way to mark the page.
 - DirectionProvider and `utils/direction.ts` stay on Radix in M3: Radix's direction context feeds the RTL arrow-key handling of the components still on Radix (tabs, toolbar, slider and others). They move when the last of those does; worker E's ADR 0021 records that.
 - We own Avatar's preload and Progress's validation. The tests above were written against Radix first, so a change that breaks parity fails one.

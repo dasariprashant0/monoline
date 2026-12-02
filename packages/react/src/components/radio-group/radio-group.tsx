@@ -159,14 +159,16 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
   const firstChecked = useRef(checked).current;
   const prev = useRef(checked);
   const clicked = useRef(false);
+  const stopped = useRef(false);
   // Keep the hidden radio in step and fire a click on it, so a form's onChange sees both the old and the new choice.
   useEffect(() => {
     const el = input.current;
     if (!el || prev.current === checked) return;
     prev.current = checked;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')?.set?.call(el, checked);
-    el.dispatchEvent(new Event('click', {bubbles: true}));
+    el.dispatchEvent(new Event('click', {bubbles: !stopped.current}));
     clicked.current = false;
+    stopped.current = false;
   }, [checked]);
   const state = checked ? 'checked' : 'unchecked';
   const Comp = asChild ? Slot : 'button';
@@ -196,6 +198,8 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>
           if (e.defaultPrevented) return;
           if (!checked) {
             clicked.current = true;
+            // A consumer's stopPropagation() keeps the stand-in click from bubbling too, as with Radix.
+            stopped.current = e.isPropagationStopped();
             c.select(value);
           }
           // The hidden input's click stands in for this one, so the form sees one click, not two.

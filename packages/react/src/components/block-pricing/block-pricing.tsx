@@ -142,7 +142,7 @@ export const BlockPricing = forwardRef<HTMLElement, BlockPricingProps>(function 
                 </Button>
               ) : (
                 // A JavaScript caller can still omit onSelect: render no button rather than an inert one.
-                onSelect && (
+                typeof onSelect === 'function' && (
                   <Button variant={tier.highlighted ? 'solid' : 'line'} onClick={() => onSelect(tier, interval)}>
                     {tier.ctaLabel}
                   </Button>

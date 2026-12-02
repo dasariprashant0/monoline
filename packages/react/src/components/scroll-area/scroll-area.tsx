@@ -290,7 +290,11 @@ function Bar({
       const t = thumb.current;
       if (!t) return;
       const free = sizes.size - sizes.start - sizes.end - thumbSize(sizes);
-      const at = scale(clamp(vertical ? v.scrollTop : v.scrollLeft, range[0]!, range[1]!), [0, max], [0, free]);
+      const at = scale(
+        clamp(vertical ? v.scrollTop : v.scrollLeft, rtl ? -max : 0, rtl ? 0 : max),
+        [0, max],
+        [0, free],
+      );
       t.style.transform = vertical ? `translate3d(0, ${at}px, 0)` : `translate3d(${at}px, 0, 0)`;
     };
     const wheel = (e: WheelEvent) => {
@@ -307,7 +311,7 @@ function Bar({
       v.removeEventListener('scroll', place);
       document.removeEventListener('wheel', wheel);
     };
-  });
+  }, [sizes, vertical, max, rtl, viewport]);
 
   const drag = (e: PointerEvent) => {
     const v = viewport.current,

@@ -183,7 +183,10 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
 });
 
 export interface SelectContentProps extends HTMLAttributes<HTMLDivElement>, Placement {
-  /** @deprecated Ignored: the list is always positioned against the trigger. Removed in 1.0. */
+  /**
+   * Ignored: the list is always positioned against the trigger.
+   * @deprecated Removed in 1.0 (ADR 0019).
+   */
   position?: 'item-aligned' | 'popper' | undefined;
 }
 

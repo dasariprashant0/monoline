@@ -1606,7 +1606,7 @@ Status: stable | Category: overlays | Primitive: native <dialog> | Related: dial
 Import: import {Command} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- items: CommandItem[] — The actions to list, each with an `id`, `label` and optional `group`, `keywords`, `hint`, `disabled` and `onSelect`.
+- items: CommandItem[] — The actions to list, each with an `id`, `label` and `onSelect`, and optional `group`, `keywords`, `hint` and `disabled`. An item without `onSelect` at runtime is not listed.
 - open?: boolean — Whether the palette is open when controlled. Pair with `onOpenChange`.
 - defaultOpen?: boolean = false — Whether the palette starts open when uncontrolled. Default false.
 - onOpenChange?: ((open: boolean) => void) — Called with the new open state when the palette opens or closes.
@@ -3927,7 +3927,7 @@ SelectTriggerProps:
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense layouts or `lg` for prominent forms. Heights match Button, Input and Select at each size.
 - invalid?: boolean — Marks the control invalid (`aria-invalid`). A surrounding Field sets this from its `error`.
 SelectContentProps:
-- position?: "item-aligned" | "popper"
+- position?: "item-aligned" | "popper" — Ignored: the list is always positioned against the trigger.
 SelectItemProps:
 - value: string — The value reported by `onValueChange` when this item is chosen. Must be non-empty.
 - disabled?: boolean — Makes the item unselectable and skipped by the keyboard.
@@ -4412,7 +4412,7 @@ Props (name: type = default, ? means optional):
 - defaultChecked?: boolean = false — Starting state when uncontrolled. Default false.
 - onCheckedChange?: ((checked: boolean) => void) — Called with the new state when the user toggles the switch, or a form reset restores it.
 - required?: boolean — Inside a form, the switch blocks submit while off. Sets `aria-required`.
-- asChild?: boolean
+- asChild?: boolean — Renders the switch's props onto its thumb instead of a button; kept from the Radix version.
 - label?: ReactNode — Visible label. Without it, give the switch an `aria-label`.
 - invalid?: boolean — Marks the switch as having an error: sets `aria-invalid` and `data-invalid`.
 

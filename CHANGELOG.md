@@ -38,7 +38,7 @@ Versions follow [semver](https://semver.org). Before 1.0, a minor version may ch
 - Switch, Checkbox and RadioGroup render a hidden native input inside a form (name, value, required, disabled, `form`, reset), as Radix did.
 - Tabs, ToggleGroup, SegmentedControl, Toolbar and RadioGroup: the list, group or toolbar element is no longer focusable (its tabindex and inline `outline: none` are gone); the active item, else the first enabled one, is the Tab stop, already in server-rendered HTML (Radix rendered none until hydration). Items carry `data-roving-item` instead of `data-radix-collection-item`.
 - A closing Collapsible or Accordion panel, or a ScrollArea scrollbar, no longer waits for a CSS exit animation. Accordion triggers no longer carry `data-radix-collection-item`. ScrollArea is a `'use client'` module.
-- Avatar `asChild` logs a warning and renders nothing (it threw under Radix).
+- Avatar `asChild` merges onto its image or initials (it threw under Radix). Switch, Checkbox and RadioGroup keep a consumer's `stopPropagation()` from reaching the form through the hidden input, as Radix did.
 - Popover, menu panels and Tooltip follow the `data-radius` corners option.
 - The all-CSS size budget is 22 KB (was 21; owner approved). The DropdownMenu budget is 4.7 KB (was 4.5); `scripts/size.ts` has budget rows for every component that left Radix.
 - Context-based parts (for example `DialogTitle` outside `Dialog`) throw a clear Monoline error when used outside their root. A Modal sets `aria-labelledby` only while a title is rendered.

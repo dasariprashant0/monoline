@@ -76,12 +76,12 @@ export const NotificationCenter = forwardRef<HTMLSpanElement, NotificationCenter
             <strong>{label}</strong>
             <span className="notification-center-actions">
               {/* A JavaScript caller can still omit a handler: render no button rather than an inert one. */}
-              {onMarkAllRead && (
+              {typeof onMarkAllRead === 'function' && (
                 <Button variant="ghost" size="sm" disabled={!unread} onClick={onMarkAllRead}>
                   Mark all read
                 </Button>
               )}
-              {onClear && (
+              {typeof onClear === 'function' && (
                 <Button variant="ghost" size="sm" disabled={!notifications.length} onClick={onClear}>
                   Clear all
                 </Button>
@@ -102,7 +102,7 @@ export const NotificationCenter = forwardRef<HTMLSpanElement, NotificationCenter
                     {n.description && <span className="notification-center-desc">{n.description}</span>}
                     {n.time && <span className="notification-center-time">{n.time}</span>}
                   </div>
-                  {!n.read && onMarkRead && (
+                  {!n.read && typeof onMarkRead === 'function' && (
                     <Button
                       variant="ghost"
                       size="sm"
