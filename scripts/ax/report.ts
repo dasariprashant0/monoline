@@ -173,8 +173,8 @@ const TRIAGE = [
     'toast, toaster',
     '2.1.1, 4.1.2',
     'M',
-    'MITIGATED (5e0ed00). Toast still uses Radix; `toast.tsx` now sets `tabindex=-1` on the two focus proxies, so Tab skips them and F8 still works. The AX check still reports them as programmatically focusable `generic` elements, so the known finding below stays until the proxies get a role or are replaced. Was: two focusable `generic` proxy elements in the Toast viewport, reachable by Tab while a toast is open',
-    'Give the proxies `aria-hidden` or replace the viewport; keep the finding until `npm run ax` stops listing it',
+    'CLOSED (ac4b928). Toast still uses Radix; `toast.tsx` sets `tabindex=-1` and `aria-hidden=true` on the two viewport focus proxies, so Tab skips them, F8 still works, Tab from the last toast button still leaves the region, and `npm run ax` no longer lists them (toast and toaster: 0 known findings). Was: two focusable `generic` proxy elements in the Toast viewport, reachable by Tab while a toast is open',
+    'Done inside Radix; replacing the viewport stays on the migration plan',
     'WP2 `packages/react/src/components/toast`',
   ],
   [

@@ -4,8 +4,24 @@ Versions follow [semver](https://semver.org). Before 1.0, a minor version may ch
 
 ## Unreleased
 
+### Breaking (types)
+
+- NotificationCenter: `onMarkRead`, `onMarkAllRead` and `onClear` are required. Without one at runtime, its button is not rendered (ADR 0019).
+- BlockLogin, BlockSignup and BlockSettingsForm: `onSubmit` is required. Without it at runtime, the submit button is not rendered.
+- Command: every item's `onSelect` is required. Items without it at runtime are not listed.
+- BlockPricing: `onSelect` is required unless every tier has `href`. A tier with neither renders no button.
+- Tree, SortableList, Rating, OtpInput, Carousel, AvatarGroup, VirtualList, IconButton and ButtonGroup accept `aria-labelledby` in place of `aria-label`; one of the two is required. Their props types are now type aliases, so an `interface` cannot extend them.
+
+### Deprecated
+
+- Switch `asChild` does nothing useful since Switch renders a native button; it will be removed in 1.0.
+- SelectContent `position` is ignored (the list is always positioned against the trigger); it will be removed in 1.0.
+
 ### Added
 
+- **Variant check** in `npm run check` (ADR 0020): every value of a component's styling unions (`variant`, `size`, `tone`, `orientation` and others) must reach a class or `data-*` selector that exists in its stylesheet; behaviour-only unions are listed with a reason.
+- **The component standard** in `AGENTS.md`: files, props, handlers, controlled and uncontrolled state, parts and `classNames`, refs, state attributes, server and client boundaries, and doc comments.
+- `AccordionSingleProps`, `AccordionMultipleProps`, `ScrollAreaViewportProps` and `DialogProps` types; `DialogHeader` and `DialogFooter` forward refs; a style for `Accordion orientation="horizontal"`.
 - **`Toc` component** (`@monoline/react`, `toc.css`): an "On this page" list of links to a page's headings, with the current one marked `aria-current="location"` and an accent bar that follows it along a thin rule. The docs rail uses it.
 - **Accessibility settings in `@monoline/css`:** under `prefers-contrast: more`, `--muted`, `--border` and `--rule` move towards the text colour (`npm run check` tests `--muted` at 7:1 and `--border` at 3:1; `--rule` is not tested). Under `forced-colors: active`, the colour tokens map to system colours so fills, SVG strokes and the focus ring stay visible. Both are in `utilities.css`, the last layer. `npm run check` also fails if a stylesheet re-enables motion with `!important` and lists literal animation durations.
 - **Find in page for closed Accordion and Collapsible panels.** Where the browser supports `hidden="until-found"`, closed panels stay in the DOM so Ctrl+F finds their text and opens them. Other browsers unmount them as before. In Chromium and Safari the closed panel's contents are now always mounted: effects run on mount and inputs inside closed panels stay in their forms (see ADR 0007).
@@ -18,6 +34,13 @@ Versions follow [semver](https://semver.org). Before 1.0, a minor version may ch
 
 ### Changed
 
+- **Off Radix** (props and refs unchanged; gzip before → after): Switch 5.8 → 2.0, Label 1.9 → 0.7, Checkbox 6.8 → 2.2, RadioGroup 10.8 → 2.8 KB (ADR 0016); Tabs 9.6 → 2.7, ToggleGroup 8.9 → 2.6, SegmentedControl 8.9 → 2.2, Toolbar 9.4 → 2.2, Toggle 3.2 → 0.9 KB (ADR 0017); AspectRatio 1.9 → 0.7, Separator 2.0 → 0.7, Progress 3.1 → 1.1, Avatar 3.5 → 1.0 KB, and Sidebar uses Monoline's own `Slot` (ADR 0018); Collapsible 5.6 → 1.8, Accordion 9.6 → 2.9, ScrollArea 7.8 → 2.9 KB (ADR 0021). NavigationMenu, Toast, Slider and DirectionProvider stay on Radix.
+- Switch, Checkbox and RadioGroup render a hidden native input inside a form (name, value, required, disabled, `form`, reset), as Radix did.
+- Tabs, ToggleGroup, SegmentedControl, Toolbar and RadioGroup: the list, group or toolbar element is no longer focusable (its tabindex and inline `outline: none` are gone); the active item, else the first enabled one, is the Tab stop, already in server-rendered HTML (Radix rendered none until hydration). Items carry `data-roving-item` instead of `data-radix-collection-item`.
+- A closing Collapsible or Accordion panel, or a ScrollArea scrollbar, no longer waits for a CSS exit animation. Accordion triggers no longer carry `data-radix-collection-item`. ScrollArea is a `'use client'` module.
+- Avatar `asChild` logs a warning and renders nothing (it threw under Radix).
+- Popover, menu panels and Tooltip follow the `data-radius` corners option.
+- The all-CSS size budget is 22 KB (was 21; owner approved). The DropdownMenu budget is 4.7 KB (was 4.5); `scripts/size.ts` has budget rows for every component that left Radix.
 - Context-based parts (for example `DialogTitle` outside `Dialog`) throw a clear Monoline error when used outside their root. A Modal sets `aria-labelledby` only while a title is rendered.
 - Built CSS has a new layer, `monoline.options`, between components and utilities. `data-radius`, `data-font` and `data-density` rules moved out of `monoline.tokens` into it, so options restyle components in every bundle. The layer order is `base, tokens, components, options, utilities`.
 - The all-CSS size budget is 21 KB (was 20). The anchor-positioning path and the audit fixes raised the budgets in `scripts/size.mjs` (owner approved): Button 0.9, Dialog 2.2, AlertDialog 2.1, Drawer 2.2, Tooltip 3.4, Popover 3.4, DropdownMenu 4.5, Select 5.9 and Everything 102 KB.
@@ -26,6 +49,11 @@ Versions follow [semver](https://semver.org). Before 1.0, a minor version may ch
 
 ### Fixed
 
+- **DropdownMenu, ContextMenu and Menubar:** the check mark and radio dot are hidden SVGs, so a checked item's name no longer starts with "✓" and type-ahead reaches it.
+- **Toast:** the two Radix viewport focus proxies are hidden from assistive tech (a11y finding T1, closed).
+- **Field:** a Field's `required` and description reach Switch, Checkbox and Select.
+- **Docs:** a heading inside a live example no longer gets a "#" link (it nested a link inside the interactive Card demo).
+- The NavigationMenu Escape test opens the panel by keyboard; with a pointer click, Radix's 200 ms hover-open timer could reopen the panel after Escape.
 - **Scoped theming:** `data-theme`, `data-accent` and `data-density` on a wrapper now re-derive `--rule`, `--wash`, `--ink-*`, `--hatch`, `--focus-ring`, `--control-*` and `--window-pad` (ADR 0012). Changed with it: an app override of one of those tokens on `:root` alone no longer reaches inside such a wrapper; write it on `:root, [data-theme]`.
 - **`themeScript()`** escapes its options (a `defaultTheme` or `storageKey` containing `</script>` could break out of the inline script) and still applies the app's look when `localStorage` is blocked. It also takes `accent`, `font`, `radius`, `density` and `dir`, so a first visit paints the app's look before hydration (ADR 0013).
 - Components that read Field context carry `'use client'`, so they work in Next.js Server Component trees; `useIntersection` no longer loops on inline thresholds; `useControllableState` returns a stable setter.

@@ -3927,7 +3927,7 @@ SelectTriggerProps:
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense layouts or `lg` for prominent forms. Heights match Button, Input and Select at each size.
 - invalid?: boolean — Marks the control invalid (`aria-invalid`). A surrounding Field sets this from its `error`.
 SelectContentProps:
-- position?: "item-aligned" | "popper" — Accepted for compatibility with earlier versions; the list is always positioned against the trigger.
+- position?: "item-aligned" | "popper"
 SelectItemProps:
 - value: string — The value reported by `onValueChange` when this item is chosen. Must be non-empty.
 - disabled?: boolean — Makes the item unselectable and skipped by the keyboard.
@@ -4412,7 +4412,7 @@ Props (name: type = default, ? means optional):
 - defaultChecked?: boolean = false — Starting state when uncontrolled. Default false.
 - onCheckedChange?: ((checked: boolean) => void) — Called with the new state when the user toggles the switch, or a form reset restores it.
 - required?: boolean — Inside a form, the switch blocks submit while off. Sets `aria-required`.
-- asChild?: boolean — Renders the switch's props onto its thumb instead of a button. Kept from the Radix version; you rarely want it.
+- asChild?: boolean
 - label?: ReactNode — Visible label. Without it, give the switch an `aria-label`.
 - invalid?: boolean — Marks the switch as having an error: sets `aria-invalid` and `data-invalid`.
 

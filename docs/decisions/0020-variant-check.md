@@ -1,6 +1,6 @@
 # 0020: Variant check: every styling value has a selector, read from the component source
 
-Status: proposed (M3, 2026-11-26). Revised the same day after an independent Skeptic review (accept with changes): boolean unions, a checked-in behaviour list, ThemeProvider against the token CSS, props from `src/utils`, measured timings, two more tests.
+Status: accepted (M3, 2026-12-02, after an independent review; changes applied). Revised the same day after an independent Skeptic review (accept with changes): boolean unions, a checked-in behaviour list, ThemeProvider against the token CSS, props from `src/utils`, measured timings, two more tests.
 
 ## Context
 

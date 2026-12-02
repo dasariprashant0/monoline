@@ -70,6 +70,8 @@ Run locally on Node 26.10.0 / npm 11.19.1 (CI uses Node 22). `verified: npm run 
 
 ## Radix, per component
 
+M3 outcome: every row below except toast, navigation-menu, slider and direction-provider is done; see the migration plan that follows.
+
 | Component | Primitive | Own replacement | Recommendation |
 |---|---|---|---|
 | sidebar | Slot | `utils/slot.tsx` | replace (S) |
@@ -90,6 +92,31 @@ Run locally on Node 26.10.0 / npm 11.19.1 (CI uses Node 22). `verified: npm run 
 | scroll-area | ScrollArea | native overflow + `scrollbar-*` | evaluate (S) |
 | toast | Toast | none | replace (L); carries the open a11y finding |
 | navigation-menu | NavigationMenu | `float.tsx` + menu | keep for now (L) |
+
+## Migration plan (M3)
+
+Every component in `packages/react/src/components` (136). "Done in M3" left Radix with the same props and is retained as is. Sizes are gzip of the component alone. Rows marked belief come from the M3 evidence pack and need checking before work starts. Nothing is marked remove.
+
+| Verdict | Components | What and why |
+|---|---|---|
+| done in M3, retain | accordion (0021), aspect-ratio (0018), avatar (0018), checkbox (0016), collapsible (0021), label (0016), progress (0018), radio-group (0016), scroll-area (0021), segmented-control (0017), separator (0018), sidebar (0018), switch (0016), tabs (0017), toggle (0017), toggle-group (0017), toolbar (0017) | Off Radix (ADR number in brackets); each smaller, same props, refs and attributes, keyboard e2e. |
+| replace | toast | Own viewport and swipe instead of Radix Toast (12.7 KB). T1 is closed inside Radix (ADR 0021); the proxies stay until the viewport is own. L. |
+| replace | navigation-menu | Own version on the floating layer and menu core, estimated 4–5 KB vs 13.5 KB. Radix's 200 ms hover-open timer survives Escape (ADR 0021). No e2e yet: write it first, against Radix. L. |
+| refactor | slider | Own version, estimated about 3 KB vs 10.5 KB; range mode needs two thumbs, so not `<input type=range>`. No e2e yet: write it first. M. |
+| refactor | direction-provider | A small own context once NavigationMenu, Slider and Toast leave Radix; until then it must keep feeding Radix's Direction context. Migrated components already read it through `useDirection`. S. |
+| refactor | dropdown-menu, context-menu, menubar, command, tree, data-grid, tree-select | Move arrow-key, Home/End and disabled-skip logic onto `utils/roving-focus.ts` (ADR 0017) where it fits; each has its own `onKeyDown` today. Menus keep their own type-ahead. M each. |
+| refactor | segmented-control | `orientation="vertical"` has no layout (variant check lists it as behaviour); add the CSS when the all-CSS budget allows. S. |
+| refactor | checkbox, switch, radio-group, tabs, toggle, toggle-group, progress, slider, toolbar | ADR 0019 action items 3–4: widen `'aria-label': string` to the label-or-labelledby union and require a name at type level where there is no visible text. Breaking (types). S each. |
+| refactor | overflow-list | ADR 0019 action item 5: hidden items without `onSelect` need a plain list instead of menu items. S. |
+| refactor | table | The scroll region is a Tab stop even when nothing overflows, and is named "Table" even with a caption (worker C). Behaviour change, needs a note. S. |
+| refactor | card | `CardTitle` is always an `h3`; add `asChild` (the standard has no `as`). S. |
+| refactor | select | Remove the deprecated `SelectContent position` at 1.0 (ADR 0019). S. |
+| refactor | switch | Remove the deprecated `asChild` at 1.0 (ADR 0019). S. |
+| refactor | tree-select | `meta.json` `uses` lists combobox and input, which the source does not import: fix the meta. S. |
+| refactor | popover, tooltip, hover-card, select, dropdown-menu, context-menu, menubar, combobox, date-picker | Floating layer: native anchor positioning stays opt-in (ADR 0006); revisit as default when the Select flip case passes in Chrome. M. |
+| merge (evaluate) | breadcrumbs-auto → breadcrumb | Belief from the M3 evidence pack: a thin wrapper that could be a prop. Check docs and registry users before merging. S. |
+| merge (evaluate) | block-login, block-signup | Belief: two forms with most markup shared. S. |
+| retain | alert, alert-dialog, animated-list, app-shell, area-chart, autocomplete, avatar-group, badge, bar-chart, bento-grid, block-cta, block-dashboard-shell, block-empty-page, block-feature-grid, block-footer, block-hero, block-pricing, block-settings-form, block-testimonials, border-beam, box, button, button-group, calendar, carousel, code-block, color-picker, confetti, container, copy-button, data-table, date-range-picker, description-list, dialog, dot-pattern, drawer, empty-state, field, fieldset, file-upload, flex, form, grid, grid-pattern, heading, icon-button, image, image-gallery, input, kbd, line-chart, link, marquee, mentions, multi-select, native-select, navbar, notification-center, number-input, number-ticker, orbiting-circles, otp-input, page-header, pagination, password-input, pie-chart, range-calendar, rating, resizable, rich-text-editor, rolling-number, scroll-progress, shimmer-button, skeleton, sortable-list, sparkline, spinner, spotlight, stack, stat, stepper, tag, tags-input, text, text-reveal, textarea, theme-provider, time-field, time-picker, timeline, toaster, toc, tour, typewriter, virtual-list | No change planned in M3's findings (95 components). The `classNames` convention in the standard is not retrofitted yet. |
 
 ## Architecture: deepening candidates
 

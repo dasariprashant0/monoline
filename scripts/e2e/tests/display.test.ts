@@ -3,14 +3,7 @@
 import {test, assert, eq} from '../test.ts';
 import type {Scope} from '../page.ts';
 
-// The docs site adds a "#" heading link (.h-anchor) to every h3 in a live example, CardTitle included: apps/docs/src/shell/headings.ts
-// skips `.stage`, but examples render in `.cdoc-stage`. That is a docs bug, not Card's, so these tests step over those links.
-// ponytail: drop DOCS_ANCHOR once headings.ts skips `.cdoc-stage`.
-const DOCS_ANCHOR = '.h-anchor';
-const tab = async (p: Scope, back = false) => {
-  await p.tab(1, back);
-  while (await p.eval(`document.activeElement.matches(${JSON.stringify(DOCS_ANCHOR)})`)) await p.tab(1, back);
-};
+const tab = (p: Scope, back = false) => p.tab(1, back);
 
 test('card: Tab reaches the footer buttons in order and leaves the card; Shift+Tab comes back', async (p) => {
   await p.open('components/card');
@@ -36,7 +29,7 @@ test('card: an interactive card is one named link, one tab stop', async (p) => {
   await p.open('components/card');
   const ex = await p.example('Interactive link');
   const stops = await p.eval(
-    `[...document.querySelector('[data-e2e="e2e-interactive-link"] .card').parentElement.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')].filter((e) => !e.matches(${JSON.stringify(DOCS_ANCHOR)})).map((e) => e.tagName + ' ' + e.innerText.replace(/#/g, '').replace(/\\s+/g, ' ').trim())`,
+    `[...document.querySelector('[data-e2e="e2e-interactive-link"] .card').parentElement.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')].map((e) => e.tagName + ' ' + e.innerText.replace(/\\s+/g, ' ').trim())`,
   );
   eq(stops, ['A Read the guide 5 minutes'], 'tab stops inside the card wrapper');
   await ex.focus('a.card');

@@ -25,7 +25,7 @@ export interface SwitchProps
   onCheckedChange?: ((checked: boolean) => void) | undefined;
   /** Inside a form, the switch blocks submit while off. Sets `aria-required`. */
   required?: boolean | undefined;
-  /** Renders the switch's props onto its thumb instead of a button. Kept from the Radix version; you rarely want it. */
+  /** @deprecated Renders the switch's props onto its thumb instead of a button; kept from the Radix version. Removed in 1.0 (ADR 0019). */
   asChild?: boolean | undefined;
   /** Visible label. Without it, give the switch an `aria-label`. */
   label?: ReactNode | undefined;

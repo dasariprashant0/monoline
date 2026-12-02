@@ -1,6 +1,6 @@
 # 0017: Roving focus without Radix
 
-Status: proposed (M3, 2026-11-26). Tabs, Toggle, ToggleGroup, SegmentedControl and Toolbar are migrated. RadioGroup (worker A, [ADR 0016](0016-form-controls-on-native-elements.md)) uses the same helper and adds its row there.
+Status: accepted (M3, 2026-12-02, after an independent review; changes applied). Tabs, Toggle, ToggleGroup, SegmentedControl and Toolbar are migrated. RadioGroup (worker A, [ADR 0016](0016-form-controls-on-native-elements.md)) uses the same helper and adds its row there.
 
 ## Context
 

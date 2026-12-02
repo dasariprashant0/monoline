@@ -10,7 +10,7 @@ Monoline is an open-source UI kit with two layers:
 |---|---|---|
 | Core | `packages/css` → `@monoline/css` | Plain CSS: tokens, 3 themes, 8 accents, look options (font, corners, density), base, one stylesheet per component. Built files are wrapped in cascade layers ([ADR 0003](docs/decisions/0003-css-cascade-layers.md)). Works with any framework or none. |
 | CLI | `packages/cli` → `monoline` | `npx monoline add <component>` copies a component and its CSS from `registry/` into a project. No dependencies. TypeScript, built to `dist/` with tsc. |
-| React | `packages/react` → `@monoline/react` | Accessible, typed React components that render the core's classes. Modals use native `<dialog>`, popovers and menus use one own floating layer ([ADR 0001](docs/decisions/0001-native-dialog-and-own-floating-layer.md)); roving focus and collections (tabs, accordion, slider and others) still come from Radix (`radix-ui`). |
+| React | `packages/react` → `@monoline/react` | Accessible, typed React components that render the core's classes. Modals use native `<dialog>`, popovers and menus use one own floating layer ([ADR 0001](docs/decisions/0001-native-dialog-and-own-floating-layer.md)); roving focus is Monoline's own ([ADR 0017](docs/decisions/0017-roving-focus.md)). Only NavigationMenu, Slider, Toast and DirectionProvider still come from Radix (`radix-ui`), [ADR 0021](docs/decisions/0021-remaining-radix-components.md). |
 | MCP | `packages/mcp` → `@monoline/mcp` | MCP server over stdio that answers questions from the registry. No dependencies. TypeScript, built to `dist/` with tsc. |
 | Tokens | `packages/tokens` → `@monoline/tokens` | The token source, `src/tokens.ts` ([ADR 0014](docs/decisions/0014-token-source-of-truth.md)). Generates the core's token CSS (`packages/css/src/tokens.css`, `accents.css`, `options.css`) and `dist/` (JSON, CSS, `.d.ts`, Figma variables, React Native values). Private, not published yet. |
 | VS Code | `packages/vscode` | Snippets generated from `registry/`. Not a workspace (no `package.json`), not published. |
@@ -123,7 +123,7 @@ packages/css/src/components/<name>.css   styles, tokens only
 ### Refs and polymorphism
 
 - `forwardRef` to the root DOM element. Providers and other parts that render no element of their own (`Toaster`, `ThemeProvider`, `DirectionProvider`) are the exception; a component whose root is a portal (`Tour`, `Command`) forwards the ref to that root. Today: 137 of 143 files use `forwardRef`; the 6 without are providers and helpers.
-- Polymorphism: `asChild` using Monoline's own `Slot` (`packages/react/src/utils/slot.tsx`; only `sidebar.tsx` still imports Radix's) where a different element makes sense. No `as` prop. Today: `asChild` in 27 files, `as` in 0.
+- Polymorphism: `asChild` using Monoline's own `Slot` (`packages/react/src/utils/slot.tsx`) where a different element makes sense. No `as` prop. Today: `asChild` in 27 files, `as` in 0.
 
 ### State attributes
 
@@ -134,7 +134,7 @@ State is written on the element as an attribute, never as a class toggle consume
 3. `data-state` as well, on any part that opens or toggles, so CSS has one hook whatever the element: `open` / `closed`, `checked` / `unchecked` / `indeterminate`, Radix's `active` / `inactive` and `on` / `off`. A component-specific value (`selected`, `done`) only where none of these fits, named in the prop's doc comment.
 4. `data-disabled` and `data-invalid` (empty string when true) mirror `disabled` and `invalid` on parts that are not form elements or that wrap one. `data-highlighted` marks the option that has virtual focus while DOM focus stays in an input (combobox, menu).
 
-CSS styles these attributes (`[data-state="open"]`, `[aria-invalid="true"]`, `:disabled`). Replacing a component's internals (moving off Radix) keeps every attribute it rendered, unless an ADR names the difference. Today, in files: `data-state` set by hand in 14 (plus what the 21 Radix-backed components render), `open` 9, `aria-expanded` 12, `aria-selected` 11, `aria-current` 10, `aria-pressed` 7, `aria-checked` 1, `aria-invalid` 20, `data-disabled` 16, `data-invalid` 6, `data-highlighted` 3; state class toggles 0.
+CSS styles these attributes (`[data-state="open"]`, `[aria-invalid="true"]`, `:disabled`). Replacing a component's internals (moving off Radix) keeps every attribute it rendered, unless an ADR names the difference. Today, in files: `data-state` set by hand in 14 (plus what the 3 Radix-backed components render), `open` 9, `aria-expanded` 12, `aria-selected` 11, `aria-current` 10, `aria-pressed` 7, `aria-checked` 1, `aria-invalid` 20, `data-disabled` 16, `data-invalid` 6, `data-highlighted` 3; state class toggles 0.
 
 ### Server and client boundaries
 
@@ -145,7 +145,7 @@ CSS styles these attributes (`[data-state="open"]`, `[aria-invalid="true"]`, `:d
 ### Dependencies and platform features
 
 - No runtime CSS-in-JS, no Tailwind, no icon libraries. Icons are inline SVG with `currentColor`, `aria-hidden`, passed as `children` or props. If a component needs a built-in glyph (chevron, check), write a 10-line inline SVG in that component's folder.
-- Dependencies: React (peer) and `radix-ui`, nothing else. 22 files under `packages/react/src` still import `radix-ui` (accordion, tabs, toast, slider, switch, checkbox, radio-group, toolbar and others; list them with `grep -rl "from .radix-ui." packages/react/src`). Dialog, popovers, menus, tooltips and `Slot` are Monoline's own. A new dependency needs a reason in the PR and must be a peer or optional where possible.
+- Dependencies: React (peer) and `radix-ui`, nothing else. 5 files under `packages/react/src` still import `radix-ui`: navigation-menu, slider, toast, direction-provider and `utils/direction.ts` (list them with `grep -rl "from .radix-ui." packages/react/src`). Dialog, popovers, menus, tooltips and `Slot` are Monoline's own. A new dependency needs a reason in the PR and must be a peer or optional where possible.
 - Newer platform features (anchor positioning, `until-found`, scroll-driven animation) are allowed only behind capability detection with the current code as fallback ([ADR 0004](docs/decisions/0004-baseline-policy-with-js-fallback.md)). Detection returns false on the server.
 - Size is a budget: `npm run size` fails over it. Raise one only with a reason in the commit ([ADR 0002](docs/decisions/0002-per-module-build-and-size-budgets.md)).
 

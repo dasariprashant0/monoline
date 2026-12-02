@@ -46,6 +46,21 @@ export const BEHAVIOUR: Record<string, string> = {
   'scroll-area.orientation': 'Chooses which scrollbars render.',
   'select.position': 'Accepted and ignored, kept for compatibility (ADR 0019 deprecates it).',
   'theme-provider.dir': 'Sets the native dir attribute on <html>, not a styling hook.',
+  // Off Radix in M3 (ADRs 0016, 0017, 0021): these unions are now Monoline's own, so the check sees them.
+  'accordion.dir': 'Reading direction for arrow keys; the native dir attribute.',
+  'accordion.type': 'Single or multiple open items: state logic only.',
+  'checkbox.checked': 'State, styled through the computed data-state (checkbox.css has [data-state="indeterminate"]).',
+  'checkbox.defaultChecked': 'Starting state, styled through the computed data-state like checked.',
+  'radio-group.dir': 'Reading direction for arrow keys; the native dir attribute.',
+  'scroll-area.type': 'When the scrollbars show (hover, scroll, auto, always): timer logic.',
+  'scroll-area.dir': 'Reading direction; the native dir attribute.',
+  'segmented-control.orientation':
+    'Arrow-key axis for roving focus. No vertical layout yet: on the migration plan (docs/audit), CSS budget full.',
+  'tabs.dir': 'Reading direction for arrow keys; the native dir attribute.',
+  'tabs.activationMode': 'Whether focus selects a tab: keyboard behaviour.',
+  'toggle-group.dir': 'Reading direction for arrow keys; the native dir attribute.',
+  'toggle-group.type': 'Single or multiple pressed items: state logic only.',
+  'toolbar.dir': 'Reading direction for arrow keys; the native dir attribute.',
 };
 
 const STYLING_PROPS = new Set(['variant', 'size', 'tone']);

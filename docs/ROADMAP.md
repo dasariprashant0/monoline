@@ -7,14 +7,14 @@ Last updated 2026-11-24. Status is checked against this tree (measured 2026-11-2
 | Area | State | Evidence |
 |---|---|---|
 | Components | 136 components and 23 hooks | `registry/index.json` (159 entries: 136 components plus 23 hooks; the folder holds 160 files with `index.json`) |
-| Tests | 1,550 unit tests with axe and keyboard checks; every demo renders in a test | `npm test` |
+| Tests | 1,747 unit tests with axe and keyboard checks; every demo renders in a test | `npm test` |
 | Real-browser checks | axe, overflow and console errors on every docs page in 3 themes at desktop and 375 px; e2e suite in Chrome (`scripts/e2e/tests`); Firefox and WebKit smoke (`scripts/e2e/cross-browser`) | `scripts/audit.ts`, `scripts/e2e` |
 | Look options | 8 accents, 3 fonts, 3 corner styles, 3 densities, RTL; theme, accent and density also apply to a wrapper element (ADR 0012) | `packages/tokens/src/tokens.ts` (the token source, ADR 0014), `docs/rtl.md`, `npm run test:css-browser` |
 | Tokens | One TypeScript source generates the token CSS, JSON, Figma variables, types and React Native values; the build fails on bad references; 126 contrast checks (3 themes × 8 accents and the default) | `npm run tokens`, `npm run test:tokens`, `npm run check` |
 | Accessibility proof | axe and an accessibility-tree check for 41 components (0 fail, 3 distinct open findings in 10 occurrences). No NVDA, JAWS, VoiceOver or TalkBack run by anyone | `docs/a11y-report.md` |
 | Docs | page per component, search, playground, themes, blocks, compare | `apps/docs` |
 | AI-readable | `meta.json`, `registry/`, `llms.txt`, `llms-full.txt`, Markdown per page, MCP server, `AGENTS.md` | generated |
-| Size | Button 0.8 KB gzip, Dialog 2.0, Select 5.7, everything 101.3 of 102; all CSS 20.8 of 21. `npm run size` passes | `npm run size`, `docs/bundle-report.md`, ADR 0002 |
+| Size | Button 0.9 KB gzip, Dialog 2.1, Select 4.6, everything 95.1 of 102.5; all CSS 21.0 of 22. `npm run size` passes | `npm run size`, `docs/bundle-report.md`, ADR 0002 |
 | Published | npm has `@monoline/css`, `@monoline/react`, `@monoline/mcp` and `monoline` at 0.4.0; `@monoline/tokens` returns 404 (never published). This tree is 0.5.0, not published | `npm view <pkg> version` on 2026-11-20 |
 | Used by anyone | no evidence | n/a |
 
@@ -53,6 +53,7 @@ Skip on purpose: 3D, WebGL and glow effects; enterprise-only widgets (Transfer, 
 | 1.5 Behaviour parity with WAI-ARIA | partial | `docs/a11y-report.md` lists open findings |
 | 1.6 Bug sweep | partial | tooltip no longer closes on focus scroll, context-menu demo trigger is a button, Drawer close has a test (43f5096). Combobox no longer opens on focus alone and toast focus proxies left the Tab order. Open Chrome re-test of `docs/e2e-findings.md` is not done |
 | 1.7 Docs playground | done | `apps/docs/src/page/playground.tsx` |
+| 1.8 Component contract (M3) | done, unreleased | The component standard in `AGENTS.md`; variant check in `npm run check` (ADR 0020); required handlers and names in the types (ADR 0019); 16 components off Radix with the same props, each smaller (ADRs 0016, 0017, 0018, 0021), Radix left in 5 files; the per-component migration plan is in `docs/audit/2026-current-state.md` |
 
 ## Phase 2: fill the real gaps
 
@@ -152,4 +153,4 @@ Until 1.0: semver, a minor may change class names, every change listed in `CHANG
 - **Solo maintenance.** 159 registry entries (136 components, 23 hooks) is a lot to keep correct. Mitigation: the gates above, and no component without tests and a demo.
 - **Trust.** Nobody adopts an unproven kit. Mitigation: publish audit results, ship templates, dogfood.
 - **Size budgets.** All CSS is near its 21 KB budget, so a new component can fail `npm run size`. Raise a budget only on purpose.
-- **Radix drift.** Many components still use Radix (the list is in `docs/bundle-report.md`). Mitigation: React 18 and 19 matrix in CI, and dependency updates in CI.
+- **Radix drift.** NavigationMenu, Toast, Slider and DirectionProvider still use Radix (the list is in `docs/bundle-report.md`). Mitigation: React 18 and 19 matrix in CI, and dependency updates in CI.

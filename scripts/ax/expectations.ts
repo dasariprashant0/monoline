@@ -537,10 +537,6 @@ export const components: Component[] = [
           },
         ],
         focus: {role: 'button', name: 'Save draft'},
-        known: {
-          generic:
-            'Radix Toast viewport: two unnamed focus proxies around the list. toast.tsx sets tabindex=-1 on them so Tab skips them, but Chrome still reports them as focusable generic elements.',
-        },
       },
     ],
   },
@@ -558,10 +554,6 @@ export const components: Component[] = [
           {role: 'status', states: {live: 'polite'}, note: 'Toast text is announced politely.'},
         ],
         focus: {role: 'button', name: 'Default'},
-        known: {
-          generic:
-            'Radix Toast viewport: two unnamed focus proxies around the list. toast.tsx sets tabindex=-1 on them so Tab skips them, but Chrome still reports them as focusable generic elements.',
-        },
       },
     ],
   },
