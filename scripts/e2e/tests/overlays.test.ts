@@ -190,6 +190,10 @@ test('popover: opens with Enter, Escape closes and focus returns to the trigger'
   await p.key('Enter');
   await p.waitFor(`document.querySelector('[role=dialog][data-state=open]')`, 'popover did not open');
   await p.expectAttr('button|Details', 'aria-expanded', 'true', 'trigger');
+  await p.waitFor(
+    `document.querySelector('[role=dialog]').contains(document.activeElement)`,
+    `focus did not move into the popover; it is on ${await p.active()}`,
+  );
   await p.key('Escape');
   await p.waitFor(`!document.querySelector('[role=dialog]')`, 'popover still open');
   await p.expectActive('button|Details', 'focus return');
@@ -244,6 +248,15 @@ test('tooltip: hover shows it, moving away hides it', async (p) => {
   await p.mouse('mouseMoved', 5, 700);
   await p.mouse('mouseMoved', 8, 705); // Radix closes on the next move after a grace-area exit
   await p.waitFor(`!document.querySelector('[role=tooltip]')`, 'tooltip stayed after the pointer left', 3000);
+});
+test('tooltip: it stays open while the pointer moves onto it (WCAG 1.4.13 hoverable)', async (p) => {
+  await p.open('components/tooltip');
+  const ex = await p.example('Basic');
+  await ex.hover('button|Save');
+  await p.waitFor(`document.querySelector('[role=tooltip]')`, 'tooltip did not show on hover', 3000);
+  await p.hover('[role=tooltip]');
+  await p.sleep(600);
+  assert(await p.has('[role=tooltip]'), 'tooltip closed while the pointer was over it');
 });
 
 test('tour: the card takes focus on start, Escape ends the tour and focus returns to the trigger', async (p) => {

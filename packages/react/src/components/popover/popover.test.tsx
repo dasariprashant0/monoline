@@ -18,8 +18,24 @@ describe('Popover', () => {
     const trigger = screen.getByRole('button', {name: 'Open'});
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await user.click(trigger);
-    expect(await screen.findByRole('dialog', {name: 'Details'})).toBeInTheDocument();
+    const panel = await screen.findByRole('dialog', {name: 'Details'});
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger).toHaveAttribute('aria-controls', panel.id);
+    expect(panel).toContainElement(document.activeElement as HTMLElement);
+  });
+  it('closes on a press outside, without taking focus back to the trigger', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        {ui()}
+        <button>Elsewhere</button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', {name: 'Open'}));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('button', {name: 'Elsewhere'}));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Elsewhere'})).toHaveFocus();
   });
   it('Tab from the last control closes it and continues after the trigger, Shift+Tab goes before it', async () => {
     const user = userEvent.setup();

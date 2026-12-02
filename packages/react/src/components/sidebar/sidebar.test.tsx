@@ -166,6 +166,38 @@ describe('Sidebar', () => {
     expect(link).toHaveAttribute('aria-current', 'page');
     expect(link).toHaveClass('sidebar-item');
   });
+  it('asChild merges like Radix Slot: handlers of both, joined classes, refs to the child, child props kept', async () => {
+    const outer = vi.fn();
+    const inner = vi.fn();
+    const ref = createRef<HTMLAnchorElement>();
+    const childRef = createRef<HTMLAnchorElement>();
+    render(
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarItem asChild ref={ref} onClick={outer} title="Go" className="mine">
+                <a ref={childRef} href="/x" className="router" onClick={inner} target="_self">
+                  Inbox
+                </a>
+              </SidebarItem>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+    const link = screen.getByRole('link', {name: 'Inbox'});
+    expect(link).toHaveClass('sidebar-item', 'mine', 'router');
+    expect(link).toHaveAttribute('title', 'Go');
+    expect(link).toHaveAttribute('target', '_self');
+    expect(link).toHaveAttribute('href', '/x');
+    expect(link).not.toHaveAttribute('aria-current');
+    expect(ref.current).toBe(link);
+    expect(childRef.current).toBe(link);
+    await userEvent.setup().click(link);
+    expect(inner).toHaveBeenCalledOnce();
+    expect(outer).toHaveBeenCalledOnce();
+  });
   it('exposes the state through useSidebar and forwards the ref', () => {
     const ref = {current: null as HTMLDivElement | null};
     const Probe = () => <span>{useSidebar().collapsed ? 'collapsed' : 'expanded'}</span>;

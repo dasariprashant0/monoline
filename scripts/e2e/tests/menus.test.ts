@@ -60,6 +60,21 @@ test('dropdown-menu: Escape closes and focus returns to the trigger; selecting a
   await closed(p);
   await p.expectActive('button|Actions', 'after choosing an item');
 });
+test('dropdown-menu: the trigger says it has a menu and whether it is open; Space activates an item', async (p) => {
+  await p.open('components/dropdown-menu');
+  const ex = await p.example('Actions');
+  await ex.expectAttr('button|Actions', 'aria-haspopup', 'menu', 'trigger');
+  await ex.expectAttr('button|Actions', 'aria-expanded', 'false', 'trigger while closed');
+  await ex.focus('button|Actions');
+  await p.key('Enter');
+  await openMenu(p);
+  await ex.expectAttr('button|Actions', 'aria-expanded', 'true', 'trigger while open');
+  await p.key('ArrowDown');
+  await p.key('Space');
+  await closed(p);
+  await p.expectActive('button|Actions', 'after Space on an item');
+  await ex.expectAttr('button|Actions', 'aria-expanded', 'false', 'trigger after closing');
+});
 test('dropdown-menu: pointer hover moves focus to the item under the pointer', async (p) => {
   await p.open('components/dropdown-menu');
   const ex = await p.example('Actions');

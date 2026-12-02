@@ -4,7 +4,6 @@
   "category": "data-display",
   "description": "A person or thing as an image with an initials fallback.",
   "status": "stable",
-  "primitive": "radix-ui/Avatar",
   "css": [
     {
       "path": "packages/css/src/components/19-avatar.css",
@@ -13,7 +12,7 @@
   ],
   "a11y": [
     "name is required: it is the image alt text and the fallback's accessible name.",
-    "The fallback shows while the image loads or if it fails."
+    "The initials show (role=img, named by name) until the image has loaded, and stay if it fails; the server renders the initials."
   ],
   "keywords": [
     "profile",
@@ -39,6 +38,13 @@
     {
       "name": "AvatarProps",
       "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders your child element as the root. Kept from the Radix version; with no children allowed it renders nothing."
+        },
         {
           "name": "src",
           "type": "string",
@@ -83,13 +89,11 @@
     "stat-value",
     "stat-note"
   ],
-  "dependencies": {
-    "radix-ui": "^1.4.2"
-  },
+  "dependencies": {},
   "source": [
     {
       "path": "packages/react/src/components/avatar/avatar.tsx",
-      "content": "import {forwardRef, type ComponentPropsWithoutRef, type ElementRef} from 'react';\nimport {Avatar as RadixAvatar} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\nexport interface AvatarProps extends Omit<ComponentPropsWithoutRef<typeof RadixAvatar.Root>, 'children'> {\n  /** Image URL. If it fails or is missing, the initials show. */\n  src?: string | undefined;\n  /** The person's name. Used as the image alt text and to make initials; required so it always has a name. */\n  name: string;\n  /** `md` (default), `sm` for dense rows or `lg`. */\n  size?: 'sm' | 'md' | 'lg' | undefined;\n  /** `solid` (default) fills the circle; `line` draws only an outline. */\n  variant?: 'solid' | 'line' | undefined;\n}\n\nconst initials = (name: string) =>\n  name\n    .trim()\n    .split(/\\s+/)\n    .slice(0, 2)\n    .map((p) => p[0]?.toUpperCase() ?? '')\n    .join('');\n\n/** A person or thing, as an image with an initials fallback. */\nexport const Avatar = forwardRef<ElementRef<typeof RadixAvatar.Root>, AvatarProps>(function Avatar(\n  {src, name, size = 'md', variant = 'solid', className, ...rest},\n  ref,\n) {\n  return (\n    <RadixAvatar.Root\n      ref={ref}\n      className={cx('avatar', size !== 'md' && `avatar-${size}`, variant === 'line' && 'avatar-line', className)}\n      {...rest}\n    >\n      {src && <RadixAvatar.Image src={src} alt={name} />}\n      <RadixAvatar.Fallback role=\"img\" aria-label={name}>\n        {initials(name)}\n      </RadixAvatar.Fallback>\n    </RadixAvatar.Root>\n  );\n});\n"
+      "content": "'use client';\nimport {forwardRef, useState, type HTMLAttributes} from 'react';\nimport {cx} from '../../utils/cx';\nimport {Slot} from '../../utils/slot';\nimport {useIsoLayoutEffect} from '../../utils/use-iso-layout-effect';\n\nexport interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {\n  /** Renders your child element as the root. Kept from the Radix version; with no children allowed it renders nothing. */\n  asChild?: boolean | undefined;\n  /** Image URL. If it fails or is missing, the initials show. */\n  src?: string | undefined;\n  /** The person's name. Used as the image alt text and to make initials; required so it always has a name. */\n  name: string;\n  /** `md` (default), `sm` for dense rows or `lg`. */\n  size?: 'sm' | 'md' | 'lg' | undefined;\n  /** `solid` (default) fills the circle; `line` draws only an outline. */\n  variant?: 'solid' | 'line' | undefined;\n}\n\nconst initials = (name: string) =>\n  name\n    .trim()\n    .split(/\\s+/)\n    .slice(0, 2)\n    .map((p) => p[0]?.toUpperCase() ?? '')\n    .join('');\n\n/** A person or thing, as an image with an initials fallback. The image is loaded off-screen first and shown only\n *  once it has loaded, so a slow or broken URL never shows a broken-image icon; the server renders the initials. */\nexport const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(\n  {src, name, size = 'md', variant = 'solid', asChild, className, ...rest},\n  ref,\n) {\n  const [loaded, setLoaded] = useState<string | null>(null);\n  useIsoLayoutEffect(() => {\n    if (!src) return;\n    const img = new window.Image();\n    const done = () => setLoaded(img.complete && img.naturalWidth > 0 ? src : null);\n    img.addEventListener('load', done);\n    img.addEventListener('error', done);\n    img.src = src;\n    done(); // a cached image is complete at once\n    return () => {\n      img.removeEventListener('load', done);\n      img.removeEventListener('error', done);\n      setLoaded(null);\n    };\n  }, [src]);\n  const Comp = asChild ? Slot : 'span';\n  return (\n    <Comp\n      ref={ref}\n      className={cx('avatar', size !== 'md' && `avatar-${size}`, variant === 'line' && 'avatar-line', className)}\n      {...rest}\n    >\n      {src && loaded === src ? (\n        <img src={src} alt={name} />\n      ) : (\n        <span role=\"img\" aria-label={name}>\n          {initials(name)}\n        </span>\n      )}\n    </Comp>\n  );\n});\n"
     },
     {
       "path": "packages/react/src/components/avatar/index.ts",
@@ -97,8 +101,21 @@
     },
     {
       "path": "packages/react/src/components/avatar/meta.json",
-      "content": "{\"name\":\"avatar\",\"title\":\"Avatar\",\"category\":\"data-display\",\"description\":\"A person or thing as an image with an initials fallback.\",\"status\":\"stable\",\"primitive\":\"radix-ui/Avatar\",\"css\":[\"19-avatar.css\"],\"a11y\":[\"name is required: it is the image alt text and the fallback's accessible name.\",\"The fallback shows while the image loads or if it fails.\"],\"keywords\":[\"profile\",\"user\",\"picture\"]}\n"
+      "content": "{\"name\":\"avatar\",\"title\":\"Avatar\",\"category\":\"data-display\",\"description\":\"A person or thing as an image with an initials fallback.\",\"status\":\"stable\",\"css\":[\"19-avatar.css\"],\"a11y\":[\"name is required: it is the image alt text and the fallback's accessible name.\",\"The initials show (role=img, named by name) until the image has loaded, and stay if it fails; the server renders the initials.\"],\"keywords\":[\"profile\",\"user\",\"picture\"]}\n"
     }
   ],
-  "utils": []
+  "utils": [
+    {
+      "path": "packages/react/src/utils/overlay.ts",
+      "content": "import type {Ref} from 'react';\n\n/** Selector for elements a Tab key press can land on. */\nexport const TABBABLE =\n  'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])';\n\n/** Calls an optional handler with a cancelable event dispatched on `on` (so `currentTarget` is that element) and\n *  reports whether it called `preventDefault()`. */\nexport const vetoed = (h?: (e: Event) => void, on: EventTarget = document) => {\n  const e = new Event('x', {cancelable: true});\n  if (h) {\n    on.addEventListener('x', h, {once: true});\n    on.dispatchEvent(e);\n  }\n  return e.defaultPrevented;\n};\n\n/** Points every ref (callback or object) at the node. */\nexport const setRefs = <T>(node: T | null, ...refs: Array<Ref<T> | undefined>) => {\n  for (const r of refs)\n    if (typeof r === 'function') r(node);\n    else if (r) (r as {current: T | null}).current = node;\n};\n\n/** Roving-list keys shared by Select and the menus. Returns the item to focus next (`undefined` if there is none),\n *  or `null` when the key is not a navigation key. Arrows stop at the ends; letters type ahead, repeating a letter\n *  cycles; a lone Space is not a navigation key. `typed` is per-list scratch state, `{text: '', at: 0}`. */\nexport function nextItem(\n  key: string,\n  plain: boolean,\n  items: HTMLElement[],\n  typed: {text: string; at: number},\n): HTMLElement | undefined | null {\n  const at = items.indexOf(document.activeElement as HTMLElement);\n  if (key === 'ArrowDown') return items[Math.min(at + 1, items.length - 1)];\n  if (key === 'ArrowUp') return items[Math.max(at - 1, 0)];\n  if (key === 'Home' || key === 'PageUp') return items[0];\n  if (key === 'End' || key === 'PageDown') return items[items.length - 1];\n  if (key.length !== 1 || !plain) return null;\n  const now = Date.now(),\n    ch = key.toLowerCase();\n  if (ch === ' ' && now - typed.at > 500) return null;\n  typed.text = now - typed.at > 500 ? ch : typed.text + ch;\n  typed.at = now;\n  const from = typed.text.length === 1 ? at + 1 : at;\n  return [...items.slice(from), ...items.slice(0, from)].find((o) =>\n    o.textContent!.trim().toLowerCase().startsWith(typed.text),\n  );\n}\n\n/** The index of the next enabled item after `from` in direction `dir`, wrapping round; `from` itself if none is enabled. */\nexport function nextEnabled(list: ReadonlyArray<{disabled?: boolean | undefined}>, from: number, dir: 1 | -1): number {\n  let i = from;\n  for (let n = 0; n < list.length; n++) {\n    i = (i + dir + list.length) % list.length;\n    if (!list[i]!.disabled) break;\n  }\n  return i;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/slot.tsx",
+      "content": "import {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useCallback,\n  version,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactElement,\n  type ReactNode,\n  type Ref,\n} from 'react';\nimport {setRefs} from './overlay';\n\n/** The child's ref: `props.ref` in React 19, `element.ref` before. In React 18 development builds an element that has a ref also has a `props.ref` warning getter that returns undefined, so `'ref' in props` is no test. */\nconst refOf = (el: ReactElement<{ref?: Ref<unknown> | undefined}>): Ref<unknown> | undefined =>\n  Number(version.split('.')[0]) < 19 ? (el as unknown as {ref?: Ref<unknown> | undefined}).ref : el.props.ref;\n\n/** `asChild` without the weight: renders its only child element with the Slot's props merged in. The child's props win,\n *  except `aria-*` and `data-state`, which describe the Slot's own widget and so come from the Slot. Event handlers of\n *  both run (the child's first; the Slot's is skipped when the child called `preventDefault()`); `className` joins;\n *  `style` merges; refs compose. */\ntype AnyProps = Record<string, unknown> & {style?: CSSProperties | undefined; className?: string | undefined};\nexport const Slot = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {children?: ReactNode | undefined}>(\n  function Slot({children, ...slot}, ref) {\n    const valid = isValidElement(children);\n    const childRef = valid ? refOf(children as ReactElement<{ref?: Ref<unknown> | undefined}>) : undefined;\n    // One stable callback while the two refs stay the same, so the child's ref is not detached and re-attached on every render.\n    const merged = useCallback(\n      (n: HTMLElement | null) => setRefs(n, ref, childRef as Ref<HTMLElement> | undefined),\n      [ref, childRef],\n    );\n    if (!valid) {\n      if (children != null)\n        console.warn('Monoline: `asChild` needs exactly one React element as its child; nothing was rendered.');\n      return null;\n    }\n    const child = children as ReactElement<AnyProps>,\n      own = child.props,\n      from = slot as AnyProps;\n    const props: AnyProps = {...from, ...own};\n    for (const k in own) {\n      const a = from[k],\n        b = own[k];\n      if (/^on[A-Z]/.test(k) && typeof a === 'function' && typeof b === 'function') {\n        props[k] = (e: {defaultPrevented?: boolean | undefined}, ...x: unknown[]) => {\n          (b as (...a: unknown[]) => void)(e, ...x);\n          if (!e?.defaultPrevented) (a as (...a: unknown[]) => void)(e, ...x);\n        };\n      }\n    }\n    for (const k in from) if (k === 'data-state' || k.startsWith('aria-')) props[k] = from[k];\n    if (from.style || own.style) props.style = {...from.style, ...own.style};\n    if (from.className || own.className) props.className = [from.className, own.className].filter(Boolean).join(' ');\n    props.ref = merged;\n    return cloneElement(child, props);\n  },\n);\n"
+    },
+    {
+      "path": "packages/react/src/utils/use-iso-layout-effect.ts",
+      "content": "import {useEffect, useLayoutEffect} from 'react';\n\n/** `useLayoutEffect` in the browser, `useEffect` on the server: React 18 warns when a layout effect is rendered on the server. */\nexport const useIsoLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;\n"
+    }
+  ]
 }

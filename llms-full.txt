@@ -299,12 +299,12 @@ Source: https://monoline.prashantdasari.com/registry/area-chart.json
 
 ## Aspect ratio (aspect-ratio)
 Keep media or a placeholder at a fixed width-to-height ratio.
-Status: stable | Category: layout | Primitive: radix-ui/AspectRatio | Related: app-shell, box, container
+Status: stable | Category: layout | Related: app-shell, box, container
 Import: import {AspectRatio} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- ratio?: number
+- ratio?: number = 1 — Width divided by height, for example `16 / 9`. Default 1 (a square).
+- asChild?: boolean — Renders your child element as the content box instead of a div.
 
 Usage:
 ```tsx
@@ -368,10 +368,11 @@ Source: https://monoline.prashantdasari.com/registry/autocomplete.json
 
 ## Avatar (avatar)
 A person or thing as an image with an initials fallback.
-Status: stable | Category: data-display | Primitive: radix-ui/Avatar | Related: accordion, area-chart, avatar-group
+Status: stable | Category: data-display | Related: accordion, area-chart, avatar-group
 Import: import {Avatar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- asChild?: boolean — Renders your child element as the root. Kept from the Radix version; with no children allowed it renders nothing.
 - src?: string — Image URL. If it fails or is missing, the initials show.
 - name: string — The person's name. Used as the image alt text and to make initials; required so it always has a name.
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense rows or `lg`.
@@ -390,7 +391,7 @@ import {Avatar} from '@monoline/react';
 
 A11y:
 - name is required: it is the image alt text and the fallback's accessible name.
-- The fallback shows while the image loads or if it fails.
+- The initials show (role=img, named by name) until the image has loaded, and stay if it fails; the server renders the initials.
 
 CSS classes: avatar, avatar-sm, avatar-lg, avatar-line, avatar-group, tag, stat, stat-value, stat-note
 Source: https://monoline.prashantdasari.com/registry/avatar.json
@@ -3424,11 +3425,15 @@ Source: https://monoline.prashantdasari.com/registry/popover.json
 
 ## Progress (progress)
 How far along a task is, or that it is still working.
-Status: stable | Category: feedback | Primitive: radix-ui/Progress | Related: alert, empty-state, notification-center
+Status: stable | Category: feedback | Related: alert, empty-state, notification-center
 Import: import {Progress} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - aria-label: string — Accessible name. Required: a progress bar without one is meaningless to assistive tech.
+- value?: number | null = null — How far along, from 0 to `max`. Null or omitted means indeterminate; a value outside 0 to `max` is treated as null and logs an error.
+- max?: number = 100 — The value that means done. Default 100; zero, negative or NaN falls back to 100 and logs an error.
+- getValueLabel?: ((value: number, max: number) => string) = (n, of) => `${Math.round((n / of) * 100)}%` — Words the value for screen readers (`aria-valuetext`). Default: the rounded percentage, `"62%"`.
+- asChild?: boolean — Renders your child element as the bar. Kept from the Radix version; you rarely want it.
 
 Usage:
 ```tsx
@@ -3441,8 +3446,8 @@ import {Progress} from '@monoline/react';
 ```
 
 A11y:
-- role=progressbar with aria-valuenow, aria-valuemin and aria-valuemax.
-- Indeterminate omits aria-valuenow.
+- role=progressbar with aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext (the percentage, or getValueLabel).
+- Indeterminate (no value, or one outside 0 to max) omits aria-valuenow and aria-valuetext.
 - aria-label is required.
 
 CSS classes: progress-bar, progress-fill
@@ -3838,13 +3843,13 @@ Source: https://monoline.prashantdasari.com/registry/select.json
 
 ## Separator (separator)
 A thin rule between groups.
-Status: stable | Category: layout | Primitive: radix-ui/Separator | Related: app-shell, aspect-ratio, box
+Status: stable | Category: layout | Related: app-shell, aspect-ratio, box
 Import: import {Separator} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- orientation?: Orientation = 'horizontal' — Either `vertical` or `horizontal`. Defaults to `horizontal`.
-- decorative?: boolean = true — Whether or not the component is purely decorative. When true, accessibility-related attributes are updated so that the rendered element is removed from the accessibility tree.
+- orientation?: "horizontal" | "vertical" — `horizontal` (default) or `vertical`. Sets `data-orientation`, and `aria-orientation` when vertical and not decorative.
+- decorative?: boolean = true — Hides the rule from assistive tech (`role="none"`). Default true; pass false when it really divides content.
+- asChild?: boolean — Renders your child element (an `<hr>`, say) with the separator's props.
 
 Usage:
 ```tsx
@@ -3864,7 +3869,8 @@ import {Separator} from '@monoline/react';
 
 A11y:
 - Decorative by default: role=none so screen readers skip it.
-- With decorative=false it is role=separator with aria-orientation.
+- With decorative=false it is role=separator; vertical ones add aria-orientation=vertical.
+- data-orientation is set either way.
 
 CSS classes: separator
 Data attributes: data-orientation: horizontal | vertical
@@ -3894,7 +3900,7 @@ Source: https://monoline.prashantdasari.com/registry/shimmer-button.json
 
 ## Sidebar (sidebar)
 A collapsible navigation sidebar with groups, icons and a mobile drawer.
-Status: beta | Category: navigation | Primitive: radix-ui/Slot | Related: drawer, tooltip, button, icon-button
+Status: beta | Category: navigation | Related: drawer, tooltip, button, icon-button
 Import: import {Sidebar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):

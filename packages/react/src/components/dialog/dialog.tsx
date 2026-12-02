@@ -8,7 +8,11 @@ import {
   ModalTitle,
   ModalTrigger,
   type ModalContentProps,
+  type ModalProps,
 } from './modal';
+
+/** Props of `Dialog`: `open`, `defaultOpen`, `onOpenChange` and `children`. */
+export type DialogProps = ModalProps;
 
 /** The root of a modal dialog, built on the native `<dialog>` element. Holds the open state (`open`, `defaultOpen`, `onOpenChange`); put a `DialogTrigger` and `DialogContent` inside. */
 export const Dialog = Modal;
@@ -36,13 +40,19 @@ export const DialogContent = forwardRef<HTMLDialogElement, DialogContentProps>(f
 });
 
 /** Wrapper for the title and description at the top of the dialog. */
-export const DialogHeader = ({className, ...rest}: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cx('dialog-header', className)} {...rest} />
-);
+export const DialogHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function DialogHeader(
+  {className, ...rest},
+  ref,
+) {
+  return <div ref={ref} className={cx('dialog-header', className)} {...rest} />;
+});
 /** Wrapper for the action buttons at the bottom of the dialog. */
-export const DialogFooter = ({className, ...rest}: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cx('dialog-footer', className)} {...rest} />
-);
+export const DialogFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function DialogFooter(
+  {className, ...rest},
+  ref,
+) {
+  return <div ref={ref} className={cx('dialog-footer', className)} {...rest} />;
+});
 
 /** The dialog's accessible name, rendered as the heading. Required. */
 export const DialogTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(function DialogTitle(

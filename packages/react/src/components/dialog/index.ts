@@ -8,4 +8,4 @@ export {
   DialogTitle,
   DialogDescription,
 } from './dialog';
-export type {DialogContentProps} from './dialog';
+export type {DialogProps, DialogContentProps} from './dialog';

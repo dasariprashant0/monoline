@@ -287,7 +287,6 @@
       "category": "layout",
       "description": "Keep media or a placeholder at a fixed width-to-height ratio.",
       "status": "stable",
-      "primitive": "radix-ui/AspectRatio",
       "css": [],
       "a11y": [
         "A plain div; the content keeps its own semantics and alt text."
@@ -314,8 +313,8 @@
         "container"
       ],
       "propNames": [
-        "asChild",
-        "ratio"
+        "ratio",
+        "asChild"
       ]
     },
     {
@@ -371,13 +370,12 @@
       "category": "data-display",
       "description": "A person or thing as an image with an initials fallback.",
       "status": "stable",
-      "primitive": "radix-ui/Avatar",
       "css": [
         "19-avatar.css"
       ],
       "a11y": [
         "name is required: it is the image alt text and the fallback's accessible name.",
-        "The fallback shows while the image loads or if it fails."
+        "The initials show (role=img, named by name) until the image has loaded, and stay if it fails; the server renders the initials."
       ],
       "keywords": [
         "profile",
@@ -400,6 +398,7 @@
         "avatar-group"
       ],
       "propNames": [
+        "asChild",
         "src",
         "name",
         "size",
@@ -4125,13 +4124,12 @@
       "category": "feedback",
       "description": "How far along a task is, or that it is still working.",
       "status": "stable",
-      "primitive": "radix-ui/Progress",
       "css": [
         "progress-bar.css"
       ],
       "a11y": [
-        "role=progressbar with aria-valuenow, aria-valuemin and aria-valuemax.",
-        "Indeterminate omits aria-valuenow.",
+        "role=progressbar with aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext (the percentage, or getValueLabel).",
+        "Indeterminate (no value, or one outside 0 to max) omits aria-valuenow and aria-valuetext.",
         "aria-label is required."
       ],
       "keywords": [
@@ -4155,7 +4153,11 @@
         "notification-center"
       ],
       "propNames": [
-        "aria-label"
+        "aria-label",
+        "value",
+        "max",
+        "getValueLabel",
+        "asChild"
       ]
     },
     {
@@ -4656,13 +4658,13 @@
       "category": "layout",
       "description": "A thin rule between groups.",
       "status": "stable",
-      "primitive": "radix-ui/Separator",
       "css": [
         "separator.css"
       ],
       "a11y": [
         "Decorative by default: role=none so screen readers skip it.",
-        "With decorative=false it is role=separator with aria-orientation."
+        "With decorative=false it is role=separator; vertical ones add aria-orientation=vertical.",
+        "data-orientation is set either way."
       ],
       "keywords": [
         "divider",
@@ -4685,9 +4687,9 @@
         "box"
       ],
       "propNames": [
-        "asChild",
         "orientation",
-        "decorative"
+        "decorative",
+        "asChild"
       ]
     },
     {
@@ -4737,7 +4739,6 @@
       "category": "navigation",
       "description": "A collapsible navigation sidebar with groups, icons and a mobile drawer.",
       "status": "beta",
-      "primitive": "radix-ui/Slot",
       "uses": [
         "drawer",
         "tooltip",

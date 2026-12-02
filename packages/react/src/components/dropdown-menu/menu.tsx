@@ -19,6 +19,27 @@ import {Floating, useDismiss, useHydrated, type Placement} from '../popover/floa
 /* The menu core behind DropdownMenu, ContextMenu and Menubar: state, the floating role="menu" panel with roving
    focus and type-ahead, and the item kinds. The three components only add their trigger and class names. */
 
+/** The check, dot or dash of a checkbox or radio entry: an SVG, so it is not part of the entry's name or type-ahead text. */
+const Glyph = ({d, dot}: {d?: string | undefined; dot?: boolean | undefined}) => (
+  <span className="menu-indicator" aria-hidden="true">
+    {(d || dot) && (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 12 12"
+        width="12"
+        height="12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        {dot ? <circle cx="6" cy="6" r="2.5" fill="currentColor" stroke="none" /> : <path d={d} />}
+      </svg>
+    )}
+  </span>
+);
+const CHECK = 'M2.5 6.5l2.5 2.5 4.5-5.5',
+  DASH = 'M3 6h6';
+
 /** Where focus goes when a menu opens. Set by whatever opened it, read once by the panel. A module variable because only one menu can open at a time. */
 let intent: 'first' | 'last' | 'panel' = 'panel';
 let intentAt = 0;
@@ -256,7 +277,7 @@ export const MenuCheckboxItem = forwardRef<HTMLDivElement, MenuCheckboxItemProps
       {...rest}
     >
       <span className="menu-item-check">
-        <span className="menu-indicator">{checked === 'indeterminate' ? '–' : checked ? '✓' : null}</span>
+        <Glyph d={checked === 'indeterminate' ? DASH : checked ? CHECK : undefined} />
         {children}
       </span>
     </MenuItem>
@@ -305,7 +326,7 @@ export const MenuRadioItem = forwardRef<
       {...rest}
     >
       <span className="menu-item-check">
-        <span className="menu-indicator">{checked ? '●' : null}</span>
+        <Glyph dot={checked} />
         {children}
       </span>
     </MenuItem>

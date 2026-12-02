@@ -24,7 +24,7 @@
     },
     {
       "path": "packages/css/src/components/tooltip.css",
-      "content": "/* Radix tooltip content. The legacy .tip-wrap/.tip CSS-only tooltip still works. */\n.tooltip { z-index: var(--z-toast); padding: var(--s1) var(--s3); background: var(--surface); color: var(--surface-text); font-size: var(--text-xs); max-width: 280px; animation: dialog-fade var(--fast) var(--ease); }\n"
+      "content": "/* Radix tooltip content. The legacy .tip-wrap/.tip CSS-only tooltip still works. */\n.tooltip { z-index: var(--z-toast); padding: var(--s1) var(--s3); border-radius: var(--radius-sm); background: var(--surface); color: var(--surface-text); font-size: var(--text-xs); max-width: 280px; animation: dialog-fade var(--fast) var(--ease); }\n"
     },
     {
       "path": "packages/css/src/components/dialog.css",
