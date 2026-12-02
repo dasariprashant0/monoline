@@ -58,7 +58,7 @@ describe('Command plain-key shortcut', () => {
     render(
       <>
         <input aria-label="name" />
-        <Command shortcut="/" items={[{id: 'a', label: 'A'}]} />
+        <Command shortcut="/" items={[{id: 'a', label: 'A', onSelect: () => {}}]} />
       </>,
     );
     await user.click(screen.getByLabelText('name'));
@@ -68,7 +68,7 @@ describe('Command plain-key shortcut', () => {
   });
   it('still opens from the page body', async () => {
     const user = userEvent.setup();
-    render(<Command shortcut="/" items={[{id: 'a', label: 'A'}]} />);
+    render(<Command shortcut="/" items={[{id: 'a', label: 'A', onSelect: () => {}}]} />);
     await user.keyboard('/');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });

@@ -1,7 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
-import {Carousel} from './carousel';
+import {Carousel, CarouselItem} from './carousel';
 
 const ui = () => (
   <Carousel aria-label="Projects">
@@ -42,5 +42,17 @@ describe('Carousel', () => {
   it('has no axe violations', async () => {
     const {container} = render(ui());
     expect(await axe(container)).toHaveNoViolations();
+  });
+  it('takes its name from aria-labelledby and still names the slides', () => {
+    render(
+      <>
+        <h2 id="feat">Featured</h2>
+        <Carousel aria-labelledby="feat">
+          <CarouselItem>One</CarouselItem>
+        </Carousel>
+      </>,
+    );
+    expect(screen.getByRole('region', {name: 'Featured'})).toBeInTheDocument();
+    expect(screen.getByRole('group', {name: 'Slides'})).toBeInTheDocument();
   });
 });

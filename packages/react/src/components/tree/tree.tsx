@@ -12,7 +12,7 @@ export interface TreeNode {
   children?: TreeNode[] | undefined;
 }
 
-export interface TreeProps extends Omit<HTMLAttributes<HTMLUListElement>, 'defaultValue' | 'onChange'> {
+interface TreeBase extends Omit<HTMLAttributes<HTMLUListElement>, 'defaultValue' | 'onChange'> {
   /** The top-level nodes; each node has an `id`, a `label` and optional `children`. */
   items: TreeNode[];
   /** Selected node id. Controlled with `value` + `onValueChange`, or uncontrolled with `defaultValue`. */
@@ -27,9 +27,19 @@ export interface TreeProps extends Omit<HTMLAttributes<HTMLUListElement>, 'defau
   defaultExpanded?: string[] | undefined;
   /** Called with the full list of open branch ids when the user opens or closes a branch. */
   onExpandedChange?: ((ids: string[]) => void) | undefined;
-  /** Required: names the tree. */
-  'aria-label': string;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the tree. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type TreeProps = TreeBase & Name;
 
 interface Flat {
   node: TreeNode;

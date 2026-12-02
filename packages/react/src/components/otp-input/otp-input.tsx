@@ -12,9 +12,7 @@ import {cx} from '../../utils/cx';
 import {hiddenInputs} from '../field';
 import {useIsRtl} from '../../utils/direction';
 
-export interface OtpInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
-  /** Names the group, for example "Verification code". */
-  'aria-label': string;
+interface OtpInputBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** Number of boxes, which is the length of the code. Default 6. */
   length?: number | undefined;
   /** The code typed so far when controlled. Pair with `onValueChange`. */
@@ -34,6 +32,18 @@ export interface OtpInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'def
   /** Marks the boxes as having an error: sets `aria-invalid` and shows the error border. */
   invalid?: boolean | undefined;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the group, for example "Verification code". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type OtpInputProps = OtpInputBase & Name;
 
 /** A row of single-character boxes. Controlled with `value` + `onValueChange`, or uncontrolled. */
 export const OtpInput = forwardRef<HTMLDivElement, OtpInputProps>(function OtpInput(

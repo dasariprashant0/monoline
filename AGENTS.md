@@ -98,14 +98,14 @@ packages/css/src/components/<name>.css   styles, tokens only
 
 - Each exported part has its own exported `<Part>Props` type (`ButtonProps`, `DialogContentProps`), exported from `index.ts` beside the part. It extends the root element's HTML attributes, and the component spreads the remaining props onto that element.
 - Variants are string unions: `variant`, `size` (`sm | md | lg`), `tone`. Defaults are the most common use, set by destructuring (`{size = 'md'}`) so the docs and the registry can read them. Boolean props are `isX`-free and positive: `disabled`, `loading`, `invalid`, `required`.
-- A union value reaches CSS in one of three forms, the ones `npm run check` reads ([ADR 0020](docs/decisions/0020-variant-check.md)): a modifier class (`` `btn-${variant}` ``), a `data-*` attribute (`data-tone={tone}`), or a class per value (`variant === 'block' && 'skeleton-block'`). Every value except the default needs its selector in a stylesheet the component's `meta.json` `css` lists. Keep `variant`, `size` and `tone` out of lookup tables; the check fails on them. Today: 125 values of 39 props, 0 misses.
-- Add props, never change or remove one. A new prop is optional, written `foo?: T | undefined` so consumers with `exactOptionalPropertyTypes` can forward their own optional props ([ADR 0009](docs/decisions/0009-exact-optional-property-types.md)). Changing or removing a prop takes an ADR, a deprecation path and a CHANGELOG note.
+- A union value reaches CSS in one of the forms `npm run check` reads ([ADR 0020](docs/decisions/0020-variant-check.md)): a modifier class (`` `btn-${variant}` ``), a `data-*` attribute (`data-tone={tone}`, or `setAttribute('data-<prop>', ...)`), or a class per value (`variant === 'block' && 'skeleton-block'`). Every value except the default needs its selector in a stylesheet the component's `meta.json` `css` lists. Keep `variant`, `size` and `tone` out of lookup tables; the check fails on them. A union prop that is behaviour, not style, goes in the check's `BEHAVIOUR` list with its reason. Today: 153 values of 46 props, 0 misses, 1 listed false positive, 13 behaviour props.
+- Add props, never change or remove one. A new prop is optional, written `foo?: T | undefined` so consumers with `exactOptionalPropertyTypes` can forward their own optional props ([ADR 0009](docs/decisions/0009-exact-optional-property-types.md)). Changing or removing a prop takes an ADR, a deprecation path and a CHANGELOG note. A prop that type-checks but does nothing useful gets `@deprecated` in its doc comment, naming the version that removes it (`@deprecated Does nothing; removed in 1.0.`). Today: 2 (Switch `asChild`, SelectContent `position`), both waiting on their folder's owner.
 - Named exports only, no default exports. No barrel imports across components: import from `../other-component`. Today: 0 default exports.
 
 ### Handlers
 
 - A callback for a state change is `on<State>Change(next)`, new value first. A callback for a user action is `on<Action>` (`onRemove`, `onClear`, `onMarkAllRead`, `onComplete`).
-- A control the component always renders (a "Clear all" button, a remove button on every item) takes its handler as a **required** prop. If the handler is missing at runtime (a JavaScript caller, a cast), the component does not render that control, so nothing on screen is inert. A control that renders only when its handler is passed keeps the handler optional. Today: 45 files call an optional handler with `?.()`; ADR 0019 sorts out which of them sit behind an always-rendered control (NotificationCenter's "Mark all read" and "Clear all" do).
+- A control the component always renders (a "Clear all" button, a remove button on every item) takes its handler as a **required** prop. If the handler is missing at runtime (a JavaScript caller, a cast), the component does not render that control, so nothing on screen is inert: guard it with `typeof onClear === 'function' && ...` (`tsc` rejects a bare `onClear && ...` on a required function unless the branch uses it). A control that renders only when its handler is passed keeps the handler optional (Tag's remove button). Forwarding a consumer's DOM handler (`onClick?.(e)`) and notifying a state change the component already keeps (`onValueChange?.(v)`) stay optional. Today: 0 always-rendered controls with an optional handler ([ADR 0019](docs/decisions/0019-required-handlers-and-accessible-names.md) made 8 handlers in 6 components required); OverflowList still lists items without `onSelect` as menu items.
 
 ### Controlled and uncontrolled state
 
@@ -168,12 +168,12 @@ WCAG 2.2 AA. For each component, `meta.json` `a11y` lists the keyboard and scree
 - Every control has an accessible name (label, `aria-label`, `aria-labelledby`). An icon-only control, or any control with no visible text of its own, requires one in its props type, so a missing name fails `tsc`. Runtime behaviour does not change. Use DataGrid's shape:
 
   ```ts
-  type Named =
+  type Name =
     | {'aria-label': string; 'aria-labelledby'?: string | undefined}
     | {'aria-label'?: string | undefined; 'aria-labelledby': string};
   ```
 
-  Today: 15 files require a name in the type; 13 of them accept only `aria-label` (ADR 0019 widens them to the shape above).
+  Declare it as a local `Name` type and write the props as `type XProps = XBase & Name` (an interface cannot extend a union). A test helper that takes `Partial<XProps>` must omit both name props, or `Partial` makes both optional. Today: 15 files require a name in the type, 11 in this shape and 4 with `aria-label` only; 6 components that can render with no visible text (checkbox and switch without `label`, radio items, the tab list, toggle groups, icon-only toggles) have no type-level requirement yet.
 - Errors use `aria-invalid` and `aria-describedby`. Status changes use `role="status"` or `role="alert"` sparingly.
 - Targets at least 24×24 CSS px; focus ring never hidden; colour is never the only signal.
 - Motion respects `prefers-reduced-motion` (`base.css` has one global `prefers-reduced-motion` rule and `npm run check` fails if a stylesheet re-enables motion with `!important`).

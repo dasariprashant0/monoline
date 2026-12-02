@@ -1,27 +1,61 @@
 // Variant check (run by `npm run check`, ADR 0020). For every component, each value of a string-literal union prop
-// that the component turns into a CSS hook must have a selector in the stylesheets its meta.json `css` lists.
-// The hook is read from the component's own source, so the check needs no naming convention:
+// (a `boolean` member is ignored) that the component turns into a CSS hook must have a selector in the stylesheets
+// its meta.json `css` lists (plus EXTRA_CSS). The hook is read from the source, so there is no naming convention:
 //   className={cx('btn', `btn-${variant}`)}        -> value v needs `.btn-v`
 //   data-tone={tone}  (or data-size={size !== 'md' ? size : undefined})  -> `[data-tone="v"]`
+//   root.setAttribute('data-accent', ...) for prop `accent`              -> `[data-accent="v"]`
 //   variant === 'block' && 'skeleton-block'          -> `.skeleton-block` for that one value
-// A default value may have no rule of its own: the base class styles it. A union prop that reaches no class or data
-// attribute is behaviour (`type`, `dir`, `orientation`...) and is listed in the summary, except `variant`, `size` and
-// `tone`, which are always styling props: one with no hook in the source fails (a lookup table the check cannot read).
-// Known misses and false positives live in EXCEPTIONS below; an exception that no longer matches also fails.
+// Props inherited from src/utils are checked in each component that uses them. A default value may have no rule of its
+// own: the base class styles it. `variant`, `size` and `tone` with no hook fail; any other union prop with no hook must
+// be listed in BEHAVIOUR with a reason. Known misses and false positives live in EXCEPTIONS. A list entry that no
+// longer applies fails too, so both lists only shrink. Usage: node scripts/check-variants.ts [--css <packages/css/src copy>]
 import ts from 'typescript';
 import {readdirSync, readFileSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readMeta, repoRoot, units} from './lib.ts';
+import {pkgRoot, readMeta, repoRoot, units} from './lib.ts';
 import {createProgram, destructuringDefaults} from './props-extract.ts';
 
 type Exception = {component: string; prop: string; value: string; css: string; owner: string; reason: string};
 
 // Each entry is a real miss (CSS to add, owner named) or a false positive (reason given). Remove an entry once fixed.
-export const EXCEPTIONS: Exception[] = [];
+export const EXCEPTIONS: Exception[] = [
+  {
+    component: 'dropdown-menu',
+    prop: 'checked',
+    value: 'indeterminate',
+    css: '17-dropdown-menu.css',
+    owner: 'none (false positive)',
+    reason: 'A state, not a variant: the indicator shows a dash glyph; data-state="indeterminate" needs no rule.',
+  },
+];
+
+// Union props that reach no class or data attribute, each with the reason it needs no selector. A prop new to this
+// list (a styling hook the check can no longer read, such as a lookup table) fails, and so does an entry that left it.
+export const BEHAVIOUR: Record<string, string> = {
+  'area-chart.curve': 'Picks the SVG path shape (straight or stepped); no CSS involved.',
+  'line-chart.curve': 'Picks the SVG path shape (straight or stepped); no CSS involved.',
+  'bar-chart.orientation': 'Lays the bars out in SVG coordinates; no CSS involved.',
+  'block-pricing.defaultInterval': 'Starting state of the billing switch.',
+  'code-block.language': 'Picks the highlighter grammar; no per-language CSS.',
+  'data-grid.selectionMode': 'Keyboard and aria-selected behaviour.',
+  'direction-provider.dir': 'Reading direction, passed through context.',
+  'popover.side': 'Placement, computed by the floating layer at runtime.',
+  'popover.align': 'Placement, computed by the floating layer at runtime.',
+  'tooltip.side': 'Placement, computed by the floating layer at runtime.',
+  'scroll-area.orientation': 'Chooses which scrollbars render.',
+  'select.position': 'Accepted and ignored, kept for compatibility (ADR 0019 deprecates it).',
+  'theme-provider.dir': 'Sets the native dir attribute on <html>, not a styling hook.',
+};
 
 const STYLING_PROPS = new Set(['variant', 'size', 'tone']);
-const cssDir = join(repoRoot, 'packages', 'css', 'src', 'components');
+const cssRoot = join(repoRoot, 'packages', 'css', 'src');
+const utilsDir = join(pkgRoot, 'src', 'utils');
+// Stylesheets a component styles through that its meta.json `css` does not list (paths relative to components/).
+const EXTRA_CSS: Record<string, string[]> = {
+  // ThemeProvider writes data-theme, data-accent... on <html>; the token stylesheets hold those selectors.
+  'theme-provider': ['../tokens.css', '../accents.css', '../options.css'],
+};
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 type Hook =
@@ -30,6 +64,7 @@ type Hook =
   | {kind: 'explicit'; value: string; classes: string[]};
 export type Miss = {component: string; prop: string; value: string; css: string; expected: string};
 export type Result = {misses: Miss[]; checked: number; values: number; behaviour: string[]};
+export type {Hook};
 
 /** Is `n` a read of the local variable `name` (not `x.name`)? */
 const isRef = (n: ts.Node, name: string) =>
@@ -75,6 +110,16 @@ function hooksFor(sources: ts.SourceFile[], name: string) {
       const e = n.initializer.expression;
       if (e && mentions(e, name)) hooks.push({kind: 'attr', name: n.name.getText()});
     }
+    // root.setAttribute('data-accent', look.accent): the attribute is named after the prop.
+    if (
+      ts.isCallExpression(n) &&
+      ts.isPropertyAccessExpression(n.expression) &&
+      n.expression.name.text === 'setAttribute' &&
+      n.arguments[0] &&
+      ts.isStringLiteral(n.arguments[0]) &&
+      n.arguments[0].text === `data-${name}`
+    )
+      hooks.push({kind: 'attr', name: n.arguments[0].text});
     // variant === 'block' && 'skeleton-block', horizontal && 'sortable-list-horizontal'
     if (
       ts.isBinaryExpression(n) &&
@@ -108,7 +153,7 @@ function expected(hooks: Hook[], v: string) {
 
 /** Runs the check. `readCss(file)` returns a stylesheet's text; tests pass one that drops a rule. */
 export function checkVariants(
-  readCss: (file: string) => string = (f) => readFileSync(join(cssDir, f), 'utf8'),
+  readCss: (file: string) => string = (f) => readFileSync(join(cssRoot, 'components', f), 'utf8'),
 ): Result {
   const comps = units().filter((u) => u.kind === 'components');
   const filesOf = new Map(
@@ -125,7 +170,7 @@ export function checkVariants(
 
   for (const u of comps) {
     const sources = filesOf.get(u.name)!.map((f) => program.getSourceFile(f)!);
-    const cssFiles = readMeta(u).css;
+    const cssFiles = [...readMeta(u).css, ...(EXTRA_CSS[u.name] ?? [])];
     const css = cssFiles.map((f) => readCss(f).replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
     const seen = new Set<string>();
     for (const sf of sources) {
@@ -135,42 +180,24 @@ export function checkVariants(
           continue;
         for (const s of checker.getPropertiesOfType(checker.getTypeAtLocation(node.name))) {
           const decl = s.declarations?.[0];
-          // Only props this folder declares: an inherited `variant` is checked where it is declared.
-          if (!decl || !filesOf.get(u.name)!.includes(decl.getSourceFile().fileName) || seen.has(s.name)) continue;
+          // Props this folder declares, and props it inherits from src/utils (which has no CSS of its own). An
+          // inherited component prop (IconButton's `variant`) is checked in the folder that declares it.
+          const declFile = decl?.getSourceFile();
+          const fromUtils = !!declFile && declFile.fileName.startsWith(utilsDir);
+          if (!decl || !declFile || seen.has(s.name)) continue;
+          if (!fromUtils && !filesOf.get(u.name)!.includes(declFile.fileName)) continue;
           const t = checker.getTypeOfSymbolAtLocation(s, decl);
-          const parts = (t.isUnion() ? t.types : [t]).filter((x) => !(x.flags & ts.TypeFlags.Undefined));
-          if (parts.length < 2 || !parts.every((x) => x.isStringLiteral())) continue;
+          const parts = (t.isUnion() ? t.types : [t]).filter(
+            (x) => !(x.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)),
+          );
+          // `boolean | 'top' | 'end'` (Box border): the boolean is not a value with its own selector.
+          const strings = parts.filter((x) => !(x.flags & ts.TypeFlags.BooleanLiteral));
+          if (parts.length < 2 || !strings.length || !strings.every((x) => x.isStringLiteral())) continue;
           seen.add(s.name);
-          const values = parts.map((x) => (x as ts.StringLiteralType).value);
-          const hooks = hooksFor(sources, s.name);
-          if (!hooks.length) {
-            if (STYLING_PROPS.has(s.name))
-              result.misses.push({
-                component: u.name,
-                prop: s.name,
-                value: '*',
-                css: cssFiles.join(', '),
-                expected: 'a class or data-* hook in the source',
-              });
-            else result.behaviour.push(`${u.name}.${s.name}`);
-            continue;
-          }
-          result.checked++;
+          const values = strings.map((x) => (x as ts.StringLiteralType).value);
+          const hooks = hooksFor(fromUtils ? [...sources, declFile] : sources, s.name);
           const def = defaults[s.name]?.replace(/^['"]|['"]$/g, '');
-          for (const v of values) {
-            result.values++;
-            const options = expected(hooks, v);
-            if (options.some((o) => o.re.every((r) => r.test(css)))) continue;
-            // A default may rely on the base class, unless the source names a class for it explicitly.
-            if (v === def && !hooks.some((h) => h.kind === 'explicit' && h.value === v)) continue;
-            result.misses.push({
-              component: u.name,
-              prop: s.name,
-              value: v,
-              css: cssFiles.join(', ') || '(none)',
-              expected: options.map((o) => o.text).join(' or ') || 'no hook emits this value',
-            });
-          }
+          judge({component: u.name, prop: s.name, values, hooks, def, css, cssFiles}, result);
         }
       }
     }
@@ -178,12 +205,68 @@ export function checkVariants(
   return result;
 }
 
+/** Decides one union prop: every value needs a selector, or the prop is behaviour. Adds to `result`. */
+export function judge(
+  p: {
+    component: string;
+    prop: string;
+    values: string[];
+    hooks: Hook[];
+    def: string | undefined;
+    css: string;
+    cssFiles: string[];
+  },
+  result: Result,
+) {
+  const {component, prop, values, hooks, def, css, cssFiles} = p;
+  if (!hooks.length) {
+    if (STYLING_PROPS.has(prop))
+      result.misses.push({
+        component,
+        prop,
+        value: '*',
+        css: cssFiles.join(', '),
+        expected: 'a class or data-* hook in the source',
+      });
+    else result.behaviour.push(`${component}.${prop}`);
+    return;
+  }
+  result.checked++;
+  for (const v of values) {
+    result.values++;
+    const options = expected(hooks, v);
+    if (options.some((o) => o.re.every((r) => r.test(css)))) continue;
+    // A default may rely on the base class, unless the source names a class for it explicitly.
+    if (v === def && !hooks.some((h) => h.kind === 'explicit' && h.value === v)) continue;
+    result.misses.push({
+      component,
+      prop,
+      value: v,
+      css: cssFiles.join(', ') || '(none)',
+      expected: options.map((o) => o.text).join(' or ') || 'no hook emits this value',
+    });
+  }
+}
+
 const key = (x: {component: string; prop: string; value: string}) => `${x.component}.${x.prop}="${x.value}"`;
 
-/** One line per miss not in `exceptions` and per exception that no longer misses. Empty means the check passes. */
-export function failures(r: Result, exceptions: Exception[] = EXCEPTIONS) {
+/** One line per unlisted miss or behaviour prop, and per list entry that no longer applies. Empty means it passes. */
+export function failures(
+  r: Result,
+  exceptions: Exception[] = EXCEPTIONS,
+  behaviour: Record<string, string> = BEHAVIOUR,
+) {
   const excepted = new Set(exceptions.map(key));
   return [
+    ...r.behaviour
+      .filter((b) => !(b in behaviour))
+      .map(
+        (b) =>
+          `${b}: reaches no class or data attribute. Give it a hook the check reads, or add it to BEHAVIOUR with the reason.`,
+      ),
+    ...Object.keys(behaviour)
+      .filter((b) => !r.behaviour.includes(b))
+      .map((b) => `${b}: listed in BEHAVIOUR but no longer found there. Remove the entry.`),
     ...r.misses
       .filter((m) => !excepted.has(key(m)))
       .map((m) => `${key(m)}: no ${m.expected} in ${m.css}. Add the rule, or an entry in EXCEPTIONS with the reason.`),
@@ -194,7 +277,10 @@ export function failures(r: Result, exceptions: Exception[] = EXCEPTIONS) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const r = checkVariants();
+  // `--css <dir>` reads another copy of packages/css/src (the test uses it to prove the exit code).
+  const at = process.argv.indexOf('--css');
+  const root = at > 0 ? process.argv[at + 1]! : cssRoot;
+  const r = checkVariants((f) => readFileSync(join(root, 'components', f), 'utf8'));
   const lines = failures(r);
   if (lines.length) {
     console.error(lines.map((l) => `  ${l}`).join('\n'));
@@ -205,6 +291,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   console.log(
     `check-variants: ${r.values} values of ${r.checked} styling props have a selector (${EXCEPTIONS.length} listed exceptions); ` +
-      `${r.behaviour.length} union props reach no class or data attribute: ${r.behaviour.join(', ')}`,
+      `${r.behaviour.length} union props listed as behaviour.`,
   );
 }

@@ -43,4 +43,15 @@ describe('IconButton', () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+  it('takes its name from aria-labelledby instead of aria-label', () => {
+    render(
+      <>
+        <span id="lbl">Close panel</span>
+        <IconButton aria-labelledby="lbl">
+          <svg aria-hidden="true" />
+        </IconButton>
+      </>,
+    );
+    expect(screen.getByRole('button', {name: 'Close panel'})).toBeInTheDocument();
+  });
 });

@@ -45,9 +45,16 @@
         {
           "name": "aria-label",
           "type": "string",
-          "optional": false,
+          "optional": true,
           "default": null,
-          "description": "Names the group for assistive tech, for example \"Text alignment\"."
+          "description": "Defines a string value that labels the current element.\nNames the group for assistive tech, for example \"Text alignment\". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Identifies the element (or elements) that labels the current element.\nThe id of the element that names it. Use it instead of `aria-label` when a visible heading already says it."
         }
       ]
     }
@@ -70,7 +77,7 @@
   "source": [
     {
       "path": "packages/react/src/components/button-group/button-group.tsx",
-      "content": "import {forwardRef, type HTMLAttributes} from 'react';\nimport {cx} from '../../utils/cx';\n\nexport interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {\n  /** Names the group for assistive tech, for example \"Text alignment\". */\n  'aria-label': string;\n}\n\n/** Buttons that act on the same thing, sharing borders. */\nexport const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(\n  {className, ...rest},\n  ref,\n) {\n  return <div ref={ref} role=\"group\" className={cx('btn-group', className)} {...rest} />;\n});\n"
+      "content": "import {forwardRef, type HTMLAttributes} from 'react';\nimport {cx} from '../../utils/cx';\n\n/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */\ntype Name =\n  | {\n      /** Names the group for assistive tech, for example \"Text alignment\". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */\n      'aria-label': string;\n      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */\n      'aria-labelledby'?: string | undefined;\n    }\n  | {'aria-label'?: string | undefined; 'aria-labelledby': string};\n\nexport type ButtonGroupProps = HTMLAttributes<HTMLDivElement> & Name;\n\n/** Buttons that act on the same thing, sharing borders. */\nexport const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(\n  {className, ...rest},\n  ref,\n) {\n  return <div ref={ref} role=\"group\" className={cx('btn-group', className)} {...rest} />;\n});\n"
     },
     {
       "path": "packages/react/src/components/button-group/index.ts",

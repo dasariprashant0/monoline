@@ -1,7 +1,7 @@
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
-import {BlockPricing, type PricingTier} from './block-pricing';
+import {BlockPricing, type BlockPricingProps, type PricingTier} from './block-pricing';
 
 const tiers: PricingTier[] = [
   {
@@ -23,14 +23,14 @@ const tiers: PricingTier[] = [
 
 describe('BlockPricing', () => {
   it('renders the title, a heading per tier and the features', () => {
-    render(<BlockPricing title="Pricing" tiers={tiers} />);
+    render(<BlockPricing onSelect={() => {}} title="Pricing" tiers={tiers} />);
     expect(screen.getByRole('heading', {level: 2, name: 'Pricing'})).toBeInTheDocument();
     expect(screen.getAllByRole('heading', {level: 3}).map((h) => h.textContent)).toEqual(['Free', 'Pro']);
     expect(screen.getByText('Priority support')).toBeInTheDocument();
     expect(screen.getByText('Popular')).toBeInTheDocument();
   });
   it('shows monthly prices first and switches to yearly', async () => {
-    render(<BlockPricing title="Pricing" tiers={tiers} />);
+    render(<BlockPricing onSelect={() => {}} title="Pricing" tiers={tiers} />);
     expect(screen.getByText('$12')).toBeInTheDocument();
     const group = screen.getByRole('radiogroup', {name: 'Billing period'});
     await userEvent.click(within(group).getByRole('radio', {name: 'Yearly'}));
@@ -38,7 +38,7 @@ describe('BlockPricing', () => {
     expect(screen.queryByText('$12')).toBeNull();
   });
   it('can start on yearly', () => {
-    render(<BlockPricing title="Pricing" tiers={tiers} defaultInterval="yearly" />);
+    render(<BlockPricing onSelect={() => {}} title="Pricing" tiers={tiers} defaultInterval="yearly" />);
     expect(screen.getByText('$120')).toBeInTheDocument();
   });
   it('renders a link for a tier with href and a button otherwise that reports the choice', async () => {
@@ -50,16 +50,19 @@ describe('BlockPricing', () => {
   });
   it('forwards ref', () => {
     const ref = {current: null as HTMLElement | null};
-    render(<BlockPricing ref={ref} title="Pricing" tiers={tiers} />);
+    render(<BlockPricing onSelect={() => {}} ref={ref} title="Pricing" tiers={tiers} />);
     expect(ref.current).toBeInstanceOf(HTMLElement);
   });
   it('has no axe violations', async () => {
-    const {container} = render(<BlockPricing title="Pricing" description="Pick a plan." tiers={tiers} />);
+    const {container} = render(
+      <BlockPricing onSelect={() => {}} title="Pricing" description="Pick a plan." tiers={tiers} />,
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
   it('renders a tier link through renderLink and keeps the button look', () => {
     render(
       <BlockPricing
+        onSelect={() => {}}
         title="Pricing"
         tiers={tiers}
         renderLink={({href, children}) => (
@@ -73,5 +76,15 @@ describe('BlockPricing', () => {
     expect(link).toHaveAttribute('href', '/app/start');
     expect(link).toHaveAttribute('data-router');
     expect(link).toHaveClass('btn');
+  });
+  it('renders no button for a tier without href when a JavaScript caller leaves out onSelect', () => {
+    const props = {title: 'Pricing', tiers} as unknown as BlockPricingProps;
+    render(<BlockPricing {...props} />);
+    expect(screen.getByRole('link', {name: 'Start free'})).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Choose Pro'})).toBeNull();
+  });
+  it('needs no onSelect when every tier links out', () => {
+    render(<BlockPricing title="Pricing" tiers={[{...tiers[0]!, href: '/start'}]} />);
+    expect(screen.getByRole('link', {name: 'Start free'})).toBeInTheDocument();
   });
 });

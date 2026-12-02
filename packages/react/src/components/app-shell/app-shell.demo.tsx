@@ -1,4 +1,4 @@
-import type {CSSProperties} from 'react';
+import {useState, type CSSProperties, type ReactNode} from 'react';
 import type {Demo} from '../../demo';
 import {Breadcrumb} from '../breadcrumb';
 import {Button} from '../button';
@@ -58,7 +58,8 @@ const sidebar = (
   </Sidebar>
 );
 
-const navbar = (
+// Each palette action reports what it ran, so no item in the demo is inert.
+const navbar = (run: (label: string) => void) => (
   <Navbar
     leading={<SidebarTrigger />}
     actions={
@@ -66,7 +67,7 @@ const navbar = (
         <Command
           shortcut="mod+j"
           title="Command palette"
-          items={actions}
+          items={actions.map((a) => ({...a, onSelect: () => run(a.label)}))}
           trigger={<Button size="sm">Search…</Button>}
         />
         <DropdownMenu>
@@ -95,31 +96,41 @@ const header = (
   />
 );
 
+function Shell({style, aside, children}: {style: CSSProperties; aside?: ReactNode; children: ReactNode}) {
+  const [status, setStatus] = useState('');
+  return (
+    <AppShell
+      scroll="contained"
+      style={style}
+      navbar={navbar((label) => setStatus(`Ran: ${label}.`))}
+      sidebar={sidebar}
+      aside={aside}
+    >
+      {children}
+      <p role="status">{status}</p>
+    </AppShell>
+  );
+}
+
 export const demos: Demo[] = [
   {
     title: 'App shell',
     description:
       'Navbar, sidebar, breadcrumb, page header, a user menu and a command palette (Ctrl or Cmd + J). The sidebar and main scroll on their own here (`scroll="contained"`); narrow the window for the drawer.',
     render: () => (
-      <AppShell scroll="contained" style={height} navbar={navbar} sidebar={sidebar}>
+      <Shell style={height}>
         {header}
         <p>Your page goes here.</p>
-      </AppShell>
+      </Shell>
     ),
   },
   {
     title: 'With an aside',
     description: 'From 1100px wide the aside sits beside the page; below that it stacks under it.',
     render: () => (
-      <AppShell
-        scroll="contained"
-        style={{...height, '--app-shell-aside': '12rem'} as CSSProperties}
-        navbar={navbar}
-        sidebar={sidebar}
-        aside={<p>Recent activity</p>}
-      >
+      <Shell style={{...height, '--app-shell-aside': '12rem'} as CSSProperties} aside={<p>Recent activity</p>}>
         {header}
-      </AppShell>
+      </Shell>
     ),
   },
 ];

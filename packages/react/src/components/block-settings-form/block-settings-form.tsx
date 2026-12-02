@@ -45,8 +45,8 @@ export interface BlockSettingsFormProps extends Omit<HTMLAttributes<HTMLElement>
   saveLabel?: ReactNode | undefined;
   /** Text of the button that restores the initial values. Default "Reset". */
   resetLabel?: ReactNode | undefined;
-  /** Called with every control's value: switches are `true` or `false`, selects their value. */
-  onSubmit?: ((values: Record<string, string | boolean>) => void) | undefined;
+  /** Called with every control's value: switches are `true` or `false`, selects their value. Required: without it the save button is not rendered (ADR 0019). */
+  onSubmit: (values: Record<string, string | boolean>) => void;
   /** Shows a spinner on the save button while you save. */
   loading?: boolean | undefined;
   /** Outline level of the title, 1 to 3. Default 1. */
@@ -84,7 +84,7 @@ export const BlockSettingsForm = forwardRef<HTMLElement, BlockSettingsFormProps>
               : ''
             : el instanceof HTMLInputElement && el.checked;
       }
-    onSubmit?.(values);
+    onSubmit(values);
   };
   return (
     <section ref={ref} className={cx('block-settings', className)} aria-labelledby={id} {...rest}>
@@ -132,9 +132,12 @@ export const BlockSettingsForm = forwardRef<HTMLElement, BlockSettingsFormProps>
           </Fieldset>
         ))}
         <FormActions>
-          <Button type="submit" variant="solid" loading={loading}>
-            {saveLabel}
-          </Button>
+          {/* A JavaScript caller can still omit onSubmit: render no save button rather than an inert one. */}
+          {typeof onSubmit === 'function' && (
+            <Button type="submit" variant="solid" loading={loading}>
+              {saveLabel}
+            </Button>
+          )}
           <Button variant="line" type="reset">
             {resetLabel}
           </Button>

@@ -14,7 +14,8 @@ export interface CommandItem {
   /** Shown at the right, for example "⌘N". Display only. */
   hint?: string | undefined;
   disabled?: boolean | undefined;
-  onSelect?: (() => void) | undefined;
+  /** Runs the action; the palette closes first. Required: an item without it is not listed (ADR 0019). */
+  onSelect: () => void;
 }
 
 export interface CommandProps {
@@ -108,9 +109,11 @@ export const Command = forwardRef<HTMLDialogElement, CommandProps>(function Comm
   });
 
   const q = query.trim().toLowerCase();
+  // A JavaScript caller can still leave out onSelect: list no item that would do nothing.
+  const usable = items.filter((it) => typeof it.onSelect === 'function');
   const shown = q
-    ? items.filter((it) => [it.label, ...(it.keywords ?? [])].some((s) => s.toLowerCase().includes(q)))
-    : items;
+    ? usable.filter((it) => [it.label, ...(it.keywords ?? [])].some((s) => s.toLowerCase().includes(q)))
+    : usable;
   const groups: Array<{name: string | undefined; items: CommandItem[]}> = [];
   for (const it of shown) {
     const g = groups.find((x) => x.name === it.group);
@@ -125,7 +128,7 @@ export const Command = forwardRef<HTMLDialogElement, CommandProps>(function Comm
   const run = (it: CommandItem) => {
     if (it.disabled) return;
     setOpen(false);
-    it.onSelect?.();
+    it.onSelect();
   };
   const move = (dir: 1 | -1) => {
     if (flat.length) setActive(nextEnabled(flat, cur, dir));

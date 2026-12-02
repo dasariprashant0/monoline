@@ -3,9 +3,7 @@ import {forwardRef, useEffect, useRef, useState, type HTMLAttributes, type React
 import {cx} from '../../utils/cx';
 import {setRefs} from '../../utils/overlay';
 
-export interface VirtualListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Required: names the list for screen readers. */
-  'aria-label': string;
+interface VirtualListBase extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** How many rows the whole list has, rendered or not. */
   count: number;
   /** Height of every row in pixels. All rows share it. */
@@ -17,6 +15,18 @@ export interface VirtualListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Returns the content of row `index`. Only called for rows in or near the window. */
   renderItem: (index: number) => ReactNode;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the list for screen readers. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type VirtualListProps = VirtualListBase & Name;
 
 /**
  * A windowed list for large arrays: only the visible rows (plus `overscan`) exist in the page.
