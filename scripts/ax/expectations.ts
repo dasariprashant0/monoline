@@ -738,7 +738,8 @@ export const components: Component[] = [
           ['key', 'ArrowRight'],
         ],
         expect: [
-          {role: 'grid', name: 'November 2026'},
+          // The demo opens on the current month.
+          {role: 'grid', name: new Date().toLocaleString('en-US', {month: 'long', year: 'numeric'})},
           {role: 'button', name: 'Previous month'},
           {role: 'button', name: 'Next month'},
           {role: 'columnheader', name: 'MO'},
