@@ -4,10 +4,17 @@ import {cx} from '../../utils/cx';
 import {useIsRtl} from '../../utils/direction';
 import {useReducedMotion} from '../../hooks/use-reduced-motion';
 
-export interface CarouselProps extends HTMLAttributes<HTMLDivElement> {
-  /** Names the carousel, for example "Featured projects". */
-  'aria-label': string;
-}
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the carousel, for example "Featured projects". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type CarouselProps = HTMLAttributes<HTMLDivElement> & Name;
 
 /** Wrap each slide in a CarouselItem. Native scroll-snap does the movement. */
 export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carousel(
@@ -25,7 +32,13 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carou
   };
   return (
     <div ref={ref} role="region" aria-roledescription="carousel" className={cx('carousel', className)} {...rest}>
-      <div ref={track} role="group" className="carousel-track" tabIndex={0} aria-label={`${rest['aria-label']} slides`}>
+      <div
+        ref={track}
+        role="group"
+        className="carousel-track"
+        tabIndex={0}
+        aria-label={rest['aria-label'] ? `${rest['aria-label']} slides` : 'Slides'}
+      >
         {items.map((c, i) => (
           <div
             key={isValidElement(c) && c.key !== null ? c.key : i}

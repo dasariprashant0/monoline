@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
 import {VirtualList} from './virtual-list';
 
-const ui = (props: Partial<React.ComponentProps<typeof VirtualList>> = {}) => (
+const ui = (props: Partial<Omit<React.ComponentProps<typeof VirtualList>, 'aria-label' | 'aria-labelledby'>> = {}) => (
   <VirtualList
     aria-label="Rows"
     count={1000}

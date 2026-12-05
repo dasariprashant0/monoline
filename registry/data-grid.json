@@ -108,7 +108,7 @@
         },
         {
           "name": "selectionMode",
-          "type": "\"none\" | \"single\" | \"multiple\"",
+          "type": "\"single\" | \"multiple\" | \"none\"",
           "optional": true,
           "default": "'none'",
           "description": "Whether rows can be selected: `none` (default), `single` or `multiple`."

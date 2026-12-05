@@ -55,9 +55,38 @@ const cases: [name: string, code: string, budget: number][] = [
   [
     'DropdownMenu',
     "import {DropdownMenu, DropdownMenuContent} from '@monoline/react'; console.log(DropdownMenu, DropdownMenuContent)",
-    4.5,
+    4.7, // was 4.5: SVG check and radio indicators (type-ahead and names, M3)
   ],
   ['Select', "import {Select, SelectContent} from '@monoline/react'; console.log(Select, SelectContent)", 5.9],
+  // M3: off Radix (ADRs 0016, 0017, 0018, 0021); Radix sizes before are in each ADR.
+  ['Switch', "import {Switch} from '@monoline/react'; console.log(Switch)", 2.2],
+  ['Label', "import {Label} from '@monoline/react'; console.log(Label)", 0.8],
+  ['Checkbox', "import {Checkbox} from '@monoline/react'; console.log(Checkbox)", 2.4],
+  [
+    'RadioGroup',
+    "import {RadioGroup, RadioGroupItem} from '@monoline/react'; console.log(RadioGroup, RadioGroupItem)",
+    3.1,
+  ],
+  [
+    'Tabs',
+    "import {Tabs, TabsList, TabsTrigger, TabsContent} from '@monoline/react'; console.log(Tabs, TabsList, TabsTrigger, TabsContent)",
+    2.9,
+  ],
+  ['Toggle', "import {Toggle} from '@monoline/react'; console.log(Toggle)", 1.0],
+  [
+    'ToggleGroup',
+    "import {ToggleGroup, ToggleGroupItem} from '@monoline/react'; console.log(ToggleGroup, ToggleGroupItem)",
+    2.8,
+  ],
+  ['SegmentedControl', "import {SegmentedControl} from '@monoline/react'; console.log(SegmentedControl)", 2.4],
+  ['Toolbar', "import {Toolbar} from '@monoline/react'; console.log(Toolbar)", 2.4],
+  ['AspectRatio', "import {AspectRatio} from '@monoline/react'; console.log(AspectRatio)", 0.8],
+  ['Separator', "import {Separator} from '@monoline/react'; console.log(Separator)", 0.8],
+  ['Progress', "import {Progress} from '@monoline/react'; console.log(Progress)", 1.3],
+  ['Avatar', "import {Avatar} from '@monoline/react'; console.log(Avatar)", 1.1],
+  ['Collapsible', "import {Collapsible} from '@monoline/react'; console.log(Collapsible)", 2.0],
+  ['Accordion', "import {Accordion, AccordionItem} from '@monoline/react'; console.log(Accordion, AccordionItem)", 3.3],
+  ['ScrollArea', "import {ScrollArea} from '@monoline/react'; console.log(ScrollArea)", 3.2],
   ['Everything', "import * as m from '@monoline/react'; console.log(m)", 102.5], // was 102: the a11y fixes (Tab out of popovers and menus, nav-menu focus proxy, AppShell inside a main) add 0.26 KB
 ];
 const bundle = (code: string) =>
@@ -107,7 +136,7 @@ for (const [name, code, base] of cases) {
 const css = join(root, 'packages/css/dist/monoline.min.css');
 if (existsSync(css)) {
   const kb = gzipSync(readFileSync(css)).length / KB;
-  const budget = 21 * scale;
+  const budget = 22 * scale; // was 21: M3 corner option on popovers, menus and tooltips (owner approved 2026-12-02)
   const ok = kb <= budget;
   if (!ok) failed++;
   report.css = {name: 'All components, 3 themes, 8 accents', kb: +kb.toFixed(2), budget};
@@ -227,7 +256,7 @@ async function writeDetail() {
     '| DropdownMenu / ContextMenu / Menubar | 31.7 / 31.8 / 32.2 | 3.3 / 3.5 / 3.8 | one shared menu core |',
     '| Everything | 123.6 | 93.1 | |',
     '',
-    'Still on Radix, by design: tabs, accordion, toggle-group, segmented-control, toolbar, radio-group, slider, switch, checkbox, collapsible, scroll-area, toast, navigation-menu, avatar, progress, separator, label, aspect-ratio. Their roving focus, collection and presence logic is the part worth keeping; none is an overlay that pulls in floating-ui or react-remove-scroll, and each is 5 to 14 KB. Individual `@radix-ui/*` imports instead of the `radix-ui` umbrella were measured and save nothing (the umbrella is `sideEffects: false`), so the dependency stays `radix-ui`.',
+    'Still on Radix: navigation-menu, toast, slider and direction-provider (ADR 0021 gives the reasons; toast and navigation-menu are planned for replacement). M3 moved switch, label, checkbox, radio-group (ADR 0016), tabs, toggle, toggle-group, segmented-control, toolbar (ADR 0017), aspect-ratio, separator, progress, avatar (ADR 0018), collapsible, accordion and scroll-area (ADR 0021) onto native elements and the own roving-focus helper, each smaller with the same props. Individual `@radix-ui/*` imports instead of the `radix-ui` umbrella were measured and save nothing (the umbrella is `sideEffects: false`), so the dependency stays `radix-ui`.',
     '',
     '## Every component',
     '',

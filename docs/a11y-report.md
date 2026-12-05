@@ -13,7 +13,7 @@ What it cannot tell you: how a given screen reader words those things, whether t
 ## Summary
 
 - Components and examples checked: **41**, plus the docs page landmarks and heading order.
-- Checks that fail: **0**. Open findings that are understood and not fixed: **2** distinct (**4** occurrences across phases; each distinct one is listed once below).
+- Checks that fail: **0**. Open findings that are understood and not fixed: **0** distinct (**0** occurrences across phases; each distinct one is listed once below).
 - Problems found and fixed in components while building this check: **5 groups** (listed below).
 - Generic checks on every example: every control has a role and a non-empty name; no focusable element with no role ("generic"); `aria-labelledby` and `aria-describedby` resolve to text; an invalid field says why; every dialog has a name, a description (unless noted) and reports modal, and nothing outside it stays in the tree.
 - Chrome does not surface `aria-current` or `aria-sort` in the tree through this protocol; those are read from the DOM and marked as such.
@@ -28,8 +28,8 @@ What it cannot tell you: how a given screen reader words those things, whether t
 
 ## Open findings
 
-- **toast** (shown, generic): focusable element with role "generic" : a screen reader has nothing to announce Reason it stays open: Radix Toast viewport: two unnamed focus proxies around the list. toast.tsx sets tabindex=-1 on them so Tab skips them, but Chrome still reports them as focusable generic elements.
-- **toaster** (shown, generic): focusable element with role "generic" : a screen reader has nothing to announce Reason it stays open: Radix Toast viewport: two unnamed focus proxies around the list. toast.tsx sets tabindex=-1 on them so Tab skips them, but Chrome still reports them as focusable generic elements.
+None.
+
 
 ## Triage: what to fix, where, and how to re-check
 
@@ -37,7 +37,7 @@ Every row is reproduced by a command in this repo (last run 2026-11-20, real Chr
 
 | ID | Component | WCAG | Sev | Evidence | Suggested fix | Owner |
 |---|---|---|---|---|---|---|
-| T1 | toast, toaster | 2.1.1, 4.1.2 | M | MITIGATED (5e0ed00). Toast still uses Radix; `toast.tsx` now sets `tabindex=-1` on the two focus proxies, so Tab skips them and F8 still works. The AX check still reports them as programmatically focusable `generic` elements, so the known finding below stays until the proxies get a role or are replaced. Was: two focusable `generic` proxy elements in the Toast viewport, reachable by Tab while a toast is open | Give the proxies `aria-hidden` or replace the viewport; keep the finding until `npm run ax` stops listing it | WP2 `packages/react/src/components/toast` |
+| T1 | toast, toaster | 2.1.1, 4.1.2 | M | CLOSED (ac4b928). Toast still uses Radix; `toast.tsx` sets `tabindex=-1` and `aria-hidden=true` on the two viewport focus proxies, so Tab skips them, F8 still works, Tab from the last toast button still leaves the region, and `npm run ax` no longer lists them (toast and toaster: 0 known findings). Was: two focusable `generic` proxy elements in the Toast viewport, reachable by Tab while a toast is open | Done inside Radix; replacing the viewport stays on the migration plan | WP2 `packages/react/src/components/toast` |
 | T2 | docs sidebar | 1.3.1, 2.4.1 | M | FIXED (854ff7e). The docs rail is now a `div` around the library nav, so there is no unnamed second `complementary` landmark. Was: ax: second `complementary` landmark with no name | Give the sidebar `aria-label` (for example "Components") or make it `nav` | WP5 `apps/docs` |
 | T3 | docs code blocks | 4.1.2, 2.1.1 | L | FIXED (audit C): `CodeBlock` is a tab stop only when it scrolls, then a named group; the docs sidebar `aside` is named too. Earlier: PARTLY FIXED. The docs preview stages are now `role="group"` with a name and the tokens code sample is a named `region` (apps/docs). Still open: `CodeBlock` renders `<pre tabindex="0">` with no role (packages/react), which the AX check lists as a focusable `generic`. Was: ax: 5 scrollable code blocks/panels focusable with role `generic` | Give the `CodeBlock` `pre` `role="region"` and an `aria-label` from its title (or drop `tabindex` unless it scrolls) | WP2 `packages/react/src/components/code-block` |
 | T4 | context-menu demo | 2.1.1 | M | FIXED (WP2/WP4; probe F7a passes on the integration tree, 2026-11-20). Was: probe F7a: demo trigger is a `span` with tabIndex -1; `meta.json` promises Shift+F10 but nothing can take focus | Demo with a focusable trigger (button or `tabindex=0` wrapper); say in the docs that the trigger must be focusable | WP2 `context-menu.demo.tsx` |
@@ -478,9 +478,6 @@ Page `components/toast`, example "Trigger a toast".
 
 Focus after the steps: button "Save draft".
 
-- Open finding (generic): focusable element with role "generic" : a screen reader has nothing to announce
-- Open finding (generic): focusable element with role "generic" : a screen reader has nothing to announce
-
 ### toaster
 
 Page `components/toaster`, example "Call toast() from any handler".
@@ -495,9 +492,6 @@ Page `components/toaster`, example "Call toast() from any handler".
 | button (focused) | Default | none | Default, button |
 
 Focus after the steps: button "Default".
-
-- Open finding (generic): focusable element with role "generic" : a screen reader has nothing to announce
-- Open finding (generic): focusable element with role "generic" : a screen reader has nothing to announce
 
 ### slider
 
@@ -644,7 +638,7 @@ Page `components/calendar`, example "Pick a date".
 
 | Role | Name | States | Expected announcement |
 |---|---|---|---|
-| grid | November 2026 | none | November 2026, grid |
+| grid | December 2026 | none | December 2026, grid |
 | button | Previous month | none | Previous month, button |
 | button | Next month | none | Next month, button |
 | columnheader | MO | none | MO, column header |
@@ -667,7 +661,7 @@ Page `components/date-picker`, example "In a field".
 | Role | Name | States | Expected announcement |
 |---|---|---|---|
 | dialog | Choose a date | none | Choose a date, dialog |
-| grid | November 2026 | none | November 2026, grid |
+| grid | December 2026 | none | December 2026, grid |
 | button (focused) | <day> | pressed=false | <day>, button, not pressed |
 
 Focus after the steps: button "<day>".

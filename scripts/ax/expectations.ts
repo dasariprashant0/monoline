@@ -537,10 +537,6 @@ export const components: Component[] = [
           },
         ],
         focus: {role: 'button', name: 'Save draft'},
-        known: {
-          generic:
-            'Radix Toast viewport: two unnamed focus proxies around the list. toast.tsx sets tabindex=-1 on them so Tab skips them, but Chrome still reports them as focusable generic elements.',
-        },
       },
     ],
   },
@@ -558,10 +554,6 @@ export const components: Component[] = [
           {role: 'status', states: {live: 'polite'}, note: 'Toast text is announced politely.'},
         ],
         focus: {role: 'button', name: 'Default'},
-        known: {
-          generic:
-            'Radix Toast viewport: two unnamed focus proxies around the list. toast.tsx sets tabindex=-1 on them so Tab skips them, but Chrome still reports them as focusable generic elements.',
-        },
       },
     ],
   },
@@ -746,7 +738,8 @@ export const components: Component[] = [
           ['key', 'ArrowRight'],
         ],
         expect: [
-          {role: 'grid', name: 'November 2026'},
+          // The demo opens on the current month.
+          {role: 'grid', name: new Date().toLocaleString('en-US', {month: 'long', year: 'numeric'})},
           {role: 'button', name: 'Previous month'},
           {role: 'button', name: 'Next month'},
           {role: 'columnheader', name: 'MO'},

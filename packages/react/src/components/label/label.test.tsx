@@ -59,6 +59,27 @@ describe('Label', () => {
     screen.getByRole('button').dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(false);
   });
+  it("calls the caller's onMouseDown, and a preventDefault there is respected", () => {
+    const onMouseDown = vi.fn();
+    render(
+      <Label htmlFor="x" onMouseDown={onMouseDown}>
+        Text
+      </Label>,
+    );
+    const ev = new MouseEvent('mousedown', {bubbles: true, cancelable: true, detail: 1});
+    screen.getByText('Text').dispatchEvent(ev);
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(ev.defaultPrevented).toBe(false);
+  });
+  it('renders its child with asChild', () => {
+    render(
+      <Label asChild required>
+        <span data-testid="s">Name</span>
+      </Label>,
+    );
+    expect(screen.getByTestId('s').tagName).toBe('SPAN');
+    expect(screen.getByTestId('s')).toHaveClass('label', 'field-required');
+  });
   it('supports long and RTL text', () => {
     render(
       <Label htmlFor="x" dir="rtl">

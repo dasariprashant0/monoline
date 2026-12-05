@@ -19,3 +19,9 @@ Short records of choices that shaped the code. One file each: context, decision,
 | [0013](0013-ssr-theme-init.md) | `themeScript()` sets the saved and app look on `<html>` before first paint; options allowlisted and escaped |
 | [0014](0014-token-source-of-truth.md) | Tokens are written in `packages/tokens/src/tokens.ts`; one model generates the token CSS, JSON, types, Figma and React Native values and validates references |
 | [0015](0015-styling-approach.md) | Keep plain CSS and custom properties; CSS Modules, Vanilla Extract and Panda compared in `examples/styling-poc` |
+| [0016](0016-form-controls-on-native-elements.md) | Switch, Label, Checkbox and RadioGroup on native elements instead of Radix; hidden native inputs keep form behaviour |
+| [0017](0017-roving-focus.md) | Tabs, Toggle, ToggleGroup, SegmentedControl and Toolbar use Monoline's own roving focus (`useRovingFocus`) instead of Radix; same props, refs and accessibility tree, one Tab stop in server HTML |
+| [0018](0018-small-primitives-on-native-elements.md) | AspectRatio, Separator, Progress and Avatar on native elements; Sidebar uses Monoline's own `Slot` |
+| [0019](0019-required-handlers-and-accessible-names.md) | Handlers of always-rendered controls and names of icon-only controls are required in the types; without a handler at runtime the control is not rendered |
+| [0020](0020-variant-check.md) | Variant check: every styling value has a selector, read from the component source |
+| [0021](0021-remaining-radix-components.md) | Collapsible, Accordion and ScrollArea leave Radix (same props, refs and attributes); NavigationMenu, Toast and Slider stay, with the reasons and size estimates |

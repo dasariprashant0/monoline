@@ -36,6 +36,22 @@ describe('Separator', () => {
     render(<Separator decorative={false} aria-label="Between sections" />);
     expect(screen.getByRole('separator', {name: 'Between sections'})).toBeInTheDocument();
   });
+  it('falls back to horizontal for an unknown orientation', () => {
+    const {container} = render(<Separator decorative={false} orientation={'diagonal' as any} />);
+    expect(container.firstElementChild).toHaveAttribute('data-orientation', 'horizontal');
+    expect(screen.getByRole('separator')).not.toHaveAttribute('aria-orientation');
+  });
+  it('supports asChild', () => {
+    render(
+      <Separator asChild decorative={false}>
+        <hr data-testid="hr" />
+      </Separator>,
+    );
+    const hr = screen.getByTestId('hr');
+    expect(hr.tagName).toBe('HR');
+    expect(hr).toHaveAttribute('role', 'separator');
+    expect(hr).toHaveClass('separator');
+  });
   it('has no axe violations', async () => {
     const {container} = render(<Separator decorative={false} />);
     expect(await axe(container)).toHaveNoViolations();

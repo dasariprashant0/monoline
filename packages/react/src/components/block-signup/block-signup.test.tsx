@@ -1,11 +1,11 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {axe} from '../../test/axe';
-import {BlockSignup} from './block-signup';
+import {BlockSignup, type BlockSignupProps} from './block-signup';
 
 describe('BlockSignup', () => {
   it('renders an h1 title, fields and submit', () => {
-    render(<BlockSignup />);
+    render(<BlockSignup onSubmit={() => {}} />);
     expect(screen.getByRole('heading', {level: 1, name: 'Create your account'})).toBeInTheDocument();
     for (const l of [/Name/, /Email/, /Password/]) expect(screen.getByLabelText(l)).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Create account'})).toBeInTheDocument();
@@ -22,7 +22,7 @@ describe('BlockSignup', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
   it('enforces the minimum password length', async () => {
-    render(<BlockSignup passwordMin={10} />);
+    render(<BlockSignup onSubmit={() => {}} passwordMin={10} />);
     await userEvent.type(screen.getByLabelText(/Name/), 'Ada');
     await userEvent.type(screen.getByLabelText(/Email/), 'a@b.co');
     await userEvent.type(screen.getByLabelText(/Password/), 'short');
@@ -40,13 +40,18 @@ describe('BlockSignup', () => {
   });
   it('forwards ref', () => {
     const ref = {current: null as HTMLElement | null};
-    render(<BlockSignup ref={ref} />);
+    render(<BlockSignup onSubmit={() => {}} ref={ref} />);
     expect(ref.current).toBeInstanceOf(HTMLElement);
   });
   it('has no axe violations, with and without errors', async () => {
-    const {container} = render(<BlockSignup />);
+    const {container} = render(<BlockSignup onSubmit={() => {}} />);
     expect(await axe(container)).toHaveNoViolations();
     await userEvent.click(screen.getByRole('button', {name: 'Create account'}));
     expect(await axe(container)).toHaveNoViolations();
+  });
+  it('renders no submit button when a JavaScript caller leaves out onSubmit', () => {
+    const props = {} as unknown as BlockSignupProps;
+    render(<BlockSignup {...props} />);
+    expect(screen.queryByRole('button', {name: 'Create account'})).toBeNull();
   });
 });

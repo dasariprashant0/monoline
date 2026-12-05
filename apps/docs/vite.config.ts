@@ -86,12 +86,16 @@ export default defineConfig({
     rollupOptions: {
       // Without this, every component shared by two lazy demo chunks becomes its own tiny chunk and the entry page lists ~200 modulepreloads.
       output: {
+        // React gets its own chunk: left unassigned, Rollup pulls it (and jsx-runtime) into whichever of the two chunks it
+        // meets first, and monoline and radix then import each other, so module-level JSX in a demo can run before jsx-runtime.
         manualChunks: (id) =>
           id.includes('/packages/react/src/')
             ? 'monoline'
             : /node_modules\/(@radix-ui|radix-ui|@floating-ui)\//.test(id)
               ? 'radix'
-              : undefined,
+              : /node_modules\/(react|react-dom|scheduler)\//.test(id)
+                ? 'react'
+                : undefined,
       },
     },
   },

@@ -53,11 +53,16 @@ describe('NavigationMenu', () => {
   it('closes the panel with Escape', async () => {
     const user = userEvent.setup();
     render(ui());
-    await user.click(screen.getByRole('button', {name: /Products/}));
+    // Opened by keyboard: a mouse click's pointermove also starts Radix's 200 ms hover-open timer, which Escape does not
+    // clear, so a slow run that presses Escape just before 200 ms saw the panel reopen (the M2 flake; ADR 0021).
+    screen.getByRole('button', {name: /Products/}).focus();
+    await user.keyboard('{Enter}');
     await screen.findByRole('link', {name: 'UI kit'});
     await user.keyboard('{Escape}');
     expect(screen.getByRole('button', {name: /Products/})).toHaveAttribute('aria-expanded', 'false');
   });
+  // Known Radix bug, kept as the first test for the planned own NavigationMenu (ADR 0021, migration plan "replace").
+  it.todo('stays closed after a pointer click then Escape within 200 ms (Radix hover-open timer reopens it)');
   it('has no axe violations', async () => {
     const {container} = render(ui());
     expect(await axe(container)).toHaveNoViolations();

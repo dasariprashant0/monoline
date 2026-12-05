@@ -8,15 +8,15 @@
       "category": "data-display",
       "description": "Stacked headings that each show or hide a section.",
       "status": "stable",
-      "primitive": "radix-ui/Accordion",
       "css": [
         "accordion-item.css",
         "15-accordion.css"
       ],
       "a11y": [
-        "Each trigger is a button inside a heading with aria-expanded and aria-controls.",
-        "Enter and Space toggle; Arrow keys, Home and End move between triggers.",
-        "single or multiple open items; collapsible lets the last one close."
+        "Each trigger is a button inside an h3 with aria-expanded, and aria-controls while open; each content is a region named by its trigger.",
+        "Enter and Space toggle; Arrow keys, Home and End move between triggers and wrap; each trigger stays a Tab stop.",
+        "single or multiple open items; collapsible lets the last one close, otherwise the open trigger is aria-disabled.",
+        "Closed content is found by Find in page where hidden=until-found is supported, and opens when found."
       ],
       "keywords": [
         "faq",
@@ -25,7 +25,12 @@
       ],
       "related": [
         "collapsible",
-        "tabs"
+        "tabs",
+        "direction-provider"
+      ],
+      "uses": [
+        "collapsible",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {Accordion} from '@monoline/react'",
@@ -38,14 +43,32 @@
         "packages/react/src/components/accordion/meta.json"
       ],
       "propNames": [
+        "type",
+        "value",
         "defaultValue",
+        "onValueChange",
+        "collapsible",
+        "disabled",
+        "orientation",
         "dir",
         "asChild",
         "type",
         "value",
+        "defaultValue",
         "onValueChange",
         "disabled",
-        "orientation"
+        "orientation",
+        "dir",
+        "asChild",
+        "type",
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "disabled",
+        "orientation",
+        "dir",
+        "asChild",
+        "value"
       ]
     },
     {
@@ -287,7 +310,6 @@
       "category": "layout",
       "description": "Keep media or a placeholder at a fixed width-to-height ratio.",
       "status": "stable",
-      "primitive": "radix-ui/AspectRatio",
       "css": [],
       "a11y": [
         "A plain div; the content keeps its own semantics and alt text."
@@ -314,8 +336,8 @@
         "container"
       ],
       "propNames": [
-        "asChild",
-        "ratio"
+        "ratio",
+        "asChild"
       ]
     },
     {
@@ -371,13 +393,12 @@
       "category": "data-display",
       "description": "A person or thing as an image with an initials fallback.",
       "status": "stable",
-      "primitive": "radix-ui/Avatar",
       "css": [
         "19-avatar.css"
       ],
       "a11y": [
         "name is required: it is the image alt text and the fallback's accessible name.",
-        "The fallback shows while the image loads or if it fails."
+        "The initials show (role=img, named by name) until the image has loaded, and stay if it fails; the server renders the initials."
       ],
       "keywords": [
         "profile",
@@ -400,6 +421,7 @@
         "avatar-group"
       ],
       "propNames": [
+        "asChild",
         "src",
         "name",
         "size",
@@ -441,8 +463,9 @@
         "avatar"
       ],
       "propNames": [
+        "max",
         "aria-label",
-        "max"
+        "aria-labelledby"
       ]
     },
     {
@@ -1015,12 +1038,12 @@
       "propNames": [
         "title",
         "description",
-        "tiers",
         "defaultInterval",
         "labels",
         "renderLink",
-        "onSelect",
-        "headingLevel"
+        "headingLevel",
+        "tiers",
+        "onSelect"
       ]
     },
     {
@@ -1440,7 +1463,8 @@
         "button"
       ],
       "propNames": [
-        "aria-label"
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -1566,7 +1590,8 @@
         "avatar"
       ],
       "propNames": [
-        "aria-label"
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -1575,7 +1600,6 @@
       "category": "forms",
       "description": "A box to turn one choice on or off, with an indeterminate state.",
       "status": "stable",
-      "primitive": "radix-ui/Checkbox",
       "uses": [
         "field"
       ],
@@ -1584,9 +1608,10 @@
         "10-choices.css"
       ],
       "a11y": [
-        "role=checkbox; Space toggles; Tab focuses.",
-        "indeterminate is exposed as aria-checked=mixed.",
-        "A visible label is clickable; without one, aria-label is required."
+        "A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.",
+        "indeterminate is exposed as aria-checked=mixed; a click turns it on.",
+        "A visible label is clickable; without one, aria-label is required.",
+        "Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state."
       ],
       "keywords": [
         "tick",
@@ -1607,6 +1632,11 @@
         "field"
       ],
       "propNames": [
+        "checked",
+        "defaultChecked",
+        "onCheckedChange",
+        "required",
+        "asChild",
         "label",
         "invalid"
       ]
@@ -1662,13 +1692,13 @@
       "category": "data-display",
       "description": "Show or hide one region of content from a trigger.",
       "status": "stable",
-      "primitive": "radix-ui/Collapsible",
       "css": [
         "collapsible.css"
       ],
       "a11y": [
-        "The trigger is a button with aria-expanded and aria-controls.",
-        "Space and Enter toggle it."
+        "The trigger is a button with aria-expanded, and aria-controls naming the content while it is open.",
+        "Space and Enter toggle it.",
+        "Closed content is found by Find in page where hidden=until-found is supported, and opens when found."
       ],
       "keywords": [
         "disclosure",
@@ -1693,11 +1723,14 @@
         "avatar"
       ],
       "propNames": [
-        "asChild",
-        "disabled",
-        "defaultOpen",
         "open",
-        "onOpenChange"
+        "defaultOpen",
+        "onOpenChange",
+        "disabled",
+        "asChild",
+        "asChild",
+        "forceMount",
+        "asChild"
       ]
     },
     {
@@ -2976,8 +3009,9 @@
         "button"
       ],
       "propNames": [
-        "aria-label",
-        "children"
+        "children",
+        "aria-labelledby",
+        "aria-label"
       ]
     },
     {
@@ -3154,12 +3188,12 @@
       "category": "forms",
       "description": "The visible name of a form control.",
       "status": "stable",
-      "primitive": "radix-ui/Label",
       "css": [
         "03-form-fields.css"
       ],
       "a11y": [
         "A real <label>: clicking it focuses the control it names.",
+        "A double click on the label text does not select it, so clicking a label twice does not highlight words.",
         "required adds a visual marker; set required on the control for assistive tech."
       ],
       "keywords": [
@@ -3182,7 +3216,8 @@
         "checkbox"
       ],
       "propNames": [
-        "required"
+        "required",
+        "asChild"
       ]
     },
     {
@@ -3831,7 +3866,6 @@
         "checkbox"
       ],
       "propNames": [
-        "aria-label",
         "length",
         "value",
         "defaultValue",
@@ -3840,7 +3874,9 @@
         "alphanumeric",
         "disabled",
         "name",
-        "invalid"
+        "invalid",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -4119,13 +4155,12 @@
       "category": "feedback",
       "description": "How far along a task is, or that it is still working.",
       "status": "stable",
-      "primitive": "radix-ui/Progress",
       "css": [
         "progress-bar.css"
       ],
       "a11y": [
-        "role=progressbar with aria-valuenow, aria-valuemin and aria-valuemax.",
-        "Indeterminate omits aria-valuenow.",
+        "role=progressbar with aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext (the percentage, or getValueLabel).",
+        "Indeterminate (no value, or one outside 0 to max) omits aria-valuenow and aria-valuetext.",
         "aria-label is required."
       ],
       "keywords": [
@@ -4149,7 +4184,12 @@
         "notification-center"
       ],
       "propNames": [
-        "aria-label"
+        "value",
+        "max",
+        "getValueLabel",
+        "asChild",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -4158,14 +4198,15 @@
       "category": "forms",
       "description": "Pick exactly one option from a short list.",
       "status": "stable",
-      "primitive": "radix-ui/RadioGroup",
       "css": [
         "checkbox.css",
         "10-choices.css"
       ],
       "a11y": [
-        "role=radiogroup with role=radio items; one Tab stop for the group.",
-        "Arrow keys move and select; Space selects the focused item.",
+        "role=radiogroup with role=radio items; one Tab stop for the group, already in the server HTML.",
+        "Arrow keys move and select, wrapping at the ends; Home and End jump; disabled radios are skipped; Space selects the focused item; Enter does not.",
+        "In RTL ArrowLeft moves forward; a horizontal group uses Left and Right only.",
+        "Inside a form each radio has a hidden radio input, so the chosen value submits under name, required blocks submit, and form reset restores the first value.",
         "Give the group an accessible name with aria-label or aria-labelledby."
       ],
       "keywords": [
@@ -4188,7 +4229,22 @@
         "checkbox"
       ],
       "propNames": [
-        "label"
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "name",
+        "form",
+        "required",
+        "disabled",
+        "dir",
+        "orientation",
+        "loop",
+        "asChild",
+        "value",
+        "label",
+        "checked",
+        "required",
+        "asChild"
       ]
     },
     {
@@ -4278,14 +4334,15 @@
         "checkbox"
       ],
       "propNames": [
-        "aria-label",
         "value",
         "defaultValue",
         "onValueChange",
         "max",
         "readOnly",
         "name",
-        "clearable"
+        "clearable",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -4451,18 +4508,21 @@
       "category": "layout",
       "description": "A scrollable region with thin, themed scrollbars.",
       "status": "stable",
-      "primitive": "radix-ui/ScrollArea",
       "css": [
         "scroll-area.css"
       ],
       "a11y": [
-        "The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
-        "Native scrolling semantics are preserved."
+        "The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.",
+        "Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.",
+        "Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport."
       ],
       "keywords": [
         "overflow",
         "scrollbar",
         "viewport"
+      ],
+      "uses": [
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {ScrollArea} from '@monoline/react'",
@@ -4475,13 +4535,19 @@
         "packages/react/src/components/scroll-area/scroll-area.tsx"
       ],
       "related": [
-        "app-shell",
-        "aspect-ratio",
-        "box"
+        "direction-provider"
       ],
       "propNames": [
+        "nonce",
+        "asChild",
+        "disableImplicitContentElement",
+        "children",
         "orientation",
-        "viewportProps"
+        "viewportProps",
+        "type",
+        "scrollHideDelay",
+        "dir",
+        "asChild"
       ]
     },
     {
@@ -4529,15 +4595,15 @@
       "category": "buttons",
       "description": "Pick exactly one option from a short row, shown as joined segments.",
       "status": "stable",
-      "primitive": "radix-ui/ToggleGroup",
       "uses": [
-        "toggle-group"
+        "direction-provider"
       ],
       "css": [
         "segmented-control.css"
       ],
       "a11y": [
-        "A named radio group; arrow keys move and select, Home and End jump.",
+        "A named radiogroup of radio buttons (aria-checked, data-state on or off).",
+        "One Tab stop (the selected segment); arrow keys move focus and wrap, Home and End jump, disabled segments are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter select.",
         "One option is always selected: pressing the active one does nothing."
       ],
       "keywords": [
@@ -4545,6 +4611,12 @@
         "switcher",
         "radio",
         "view toggle"
+      ],
+      "related": [
+        "toggle-group",
+        "radio-group",
+        "tabs",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {SegmentedControl} from '@monoline/react'",
@@ -4556,15 +4628,18 @@
         "packages/react/src/components/segmented-control/segmented-control.test.tsx",
         "packages/react/src/components/segmented-control/segmented-control.tsx"
       ],
-      "related": [
-        "toggle-group"
-      ],
       "propNames": [
         "options",
         "value",
         "defaultValue",
         "onValueChange",
-        "aria-label"
+        "disabled",
+        "rovingFocus",
+        "loop",
+        "orientation",
+        "asChild",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -4583,7 +4658,7 @@
       "a11y": [
         "Trigger is role=combobox with aria-expanded; the list is role=listbox with option items.",
         "Arrow keys, Home, End and type-ahead move; Enter selects; Escape closes.",
-        "Inside a Field it is labelled by the Field's label."
+        "Inside a Field it is labelled by the Field's label, described by its hint and error, and a required Field sets aria-required."
       ],
       "keywords": [
         "dropdown",
@@ -4626,13 +4701,13 @@
       "category": "layout",
       "description": "A thin rule between groups.",
       "status": "stable",
-      "primitive": "radix-ui/Separator",
       "css": [
         "separator.css"
       ],
       "a11y": [
         "Decorative by default: role=none so screen readers skip it.",
-        "With decorative=false it is role=separator with aria-orientation."
+        "With decorative=false it is role=separator; vertical ones add aria-orientation=vertical.",
+        "data-orientation is set either way."
       ],
       "keywords": [
         "divider",
@@ -4655,9 +4730,9 @@
         "box"
       ],
       "propNames": [
-        "asChild",
         "orientation",
-        "decorative"
+        "decorative",
+        "asChild"
       ]
     },
     {
@@ -4707,7 +4782,6 @@
       "category": "navigation",
       "description": "A collapsible navigation sidebar with groups, icons and a mobile drawer.",
       "status": "beta",
-      "primitive": "radix-ui/Slot",
       "uses": [
         "drawer",
         "tooltip",
@@ -4853,8 +4927,9 @@
         "value",
         "defaultValue",
         "onValueChange",
+        "labels",
         "aria-label",
-        "labels"
+        "aria-labelledby"
       ]
     },
     {
@@ -4896,11 +4971,12 @@
         "avatar"
       ],
       "propNames": [
-        "aria-label",
         "value",
         "defaultValue",
         "onValueChange",
-        "orientation"
+        "orientation",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -5155,7 +5231,6 @@
       "category": "forms",
       "description": "An on/off setting that takes effect immediately.",
       "status": "stable",
-      "primitive": "radix-ui/Switch",
       "uses": [
         "field"
       ],
@@ -5163,8 +5238,9 @@
         "checkbox.css"
       ],
       "a11y": [
-        "role=switch with aria-checked; Space and Enter toggle.",
-        "A visible label is clickable; without one, aria-label is required."
+        "A native button with role=switch and aria-checked; Space and Enter toggle.",
+        "A visible label is clickable; without one, aria-label is required.",
+        "Inside a form a hidden checkbox submits name=value while on, makes required block submit, and form reset restores the first state."
       ],
       "keywords": [
         "toggle",
@@ -5185,6 +5261,11 @@
         "field"
       ],
       "propNames": [
+        "checked",
+        "defaultChecked",
+        "onCheckedChange",
+        "required",
+        "asChild",
         "label",
         "invalid"
       ]
@@ -5234,14 +5315,18 @@
       "category": "navigation",
       "description": "Switch between related views in the same place.",
       "status": "stable",
-      "primitive": "radix-ui/Tabs",
+      "uses": [
+        "direction-provider"
+      ],
       "css": [
         "tabs.css",
         "18-navigation.css"
       ],
       "a11y": [
-        "role=tablist, tab and tabpanel with aria-selected and aria-controls.",
-        "Arrow keys move between tabs, Home and End jump; only the active tab is a Tab stop.",
+        "role=tablist, tab and tabpanel with aria-selected, aria-controls, aria-labelledby and aria-orientation.",
+        "One Tab stop (the active tab); arrow keys move between tabs and wrap, Home and End jump, disabled tabs are skipped; ArrowLeft and ArrowRight swap in rtl; vertical tabs use ArrowUp and ArrowDown.",
+        "Selection follows focus; with activationMode=\"manual\" arrows only move focus and Enter or Space selects.",
+        "Tab from the tab list goes to the panel, which is focusable.",
         "Give the list an accessible name with aria-label."
       ],
       "keywords": [
@@ -5251,7 +5336,8 @@
       ],
       "related": [
         "accordion",
-        "toggle-group"
+        "toggle-group",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {Tabs} from '@monoline/react'",
@@ -5264,13 +5350,22 @@
         "packages/react/src/components/tabs/tabs.tsx"
       ],
       "propNames": [
-        "defaultValue",
-        "dir",
-        "asChild",
         "value",
+        "defaultValue",
         "onValueChange",
         "orientation",
-        "activationMode"
+        "dir",
+        "activationMode",
+        "asChild",
+        "loop",
+        "asChild",
+        "aria-label",
+        "aria-labelledby",
+        "value",
+        "asChild",
+        "value",
+        "forceMount",
+        "asChild"
       ]
     },
     {
@@ -5456,7 +5551,7 @@
         "11-field-states.css"
       ],
       "a11y": [
-        "Native <textarea>.",
+        "Native <textarea>: Tab focuses, Enter adds a new line, autofill and spellcheck are the browser's.",
         "Inside a Field it is labelled and described automatically; invalid sets aria-invalid."
       ],
       "keywords": [
@@ -5712,11 +5807,11 @@
       ],
       "propNames": [
         "onPause",
+        "open",
+        "defaultOpen",
+        "onOpenChange",
         "asChild",
         "type",
-        "defaultOpen",
-        "open",
-        "onOpenChange",
         "duration",
         "onEscapeKeyDown",
         "onResume",
@@ -5830,12 +5925,11 @@
       "category": "buttons",
       "description": "A button that stays pressed or not.",
       "status": "stable",
-      "primitive": "radix-ui/Toggle",
       "css": [
         "slider.css"
       ],
       "a11y": [
-        "A button with aria-pressed; Space and Enter toggle it.",
+        "A native button with aria-pressed and data-state on or off; Space and Enter toggle it.",
         "Icon-only toggles need an aria-label."
       ],
       "keywords": [
@@ -5857,10 +5951,17 @@
         "packages/react/src/components/toggle/toggle.tsx"
       ],
       "propNames": [
+        "pressed",
+        "defaultPressed",
+        "onPressedChange",
         "asChild",
         "pressed",
         "defaultPressed",
-        "onPressedChange"
+        "onPressedChange",
+        "asChild",
+        "children",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -5869,13 +5970,17 @@
       "category": "buttons",
       "description": "A row of toggles where one or several can be on.",
       "status": "stable",
-      "primitive": "radix-ui/ToggleGroup",
+      "uses": [
+        "toggle",
+        "direction-provider"
+      ],
       "css": [
         "slider.css"
       ],
       "a11y": [
-        "single type is role=radiogroup with radio items; multiple type is a group of toggle buttons.",
-        "Arrow keys move focus between items; Space and Enter toggle.",
+        "single type is role=radiogroup with radio items (aria-checked); multiple type is role=toolbar with aria-pressed buttons.",
+        "One Tab stop (the pressed item, else the first); arrow keys move focus and wrap, Home and End jump, disabled items are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter toggle.",
+        "rovingFocus={false} makes every item its own Tab stop.",
         "Give the group an aria-label."
       ],
       "keywords": [
@@ -5885,7 +5990,8 @@
       ],
       "related": [
         "toggle",
-        "tabs"
+        "tabs",
+        "direction-provider"
       ],
       "kind": "components",
       "import": "import {ToggleGroup} from '@monoline/react'",
@@ -5898,16 +6004,45 @@
         "packages/react/src/components/toggle-group/toggle-group.tsx"
       ],
       "propNames": [
-        "defaultValue",
+        "disabled",
+        "rovingFocus",
+        "loop",
+        "orientation",
         "dir",
         "asChild",
         "type",
         "value",
+        "defaultValue",
         "onValueChange",
         "disabled",
-        "orientation",
         "rovingFocus",
-        "loop"
+        "loop",
+        "orientation",
+        "dir",
+        "asChild",
+        "type",
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "disabled",
+        "rovingFocus",
+        "loop",
+        "orientation",
+        "dir",
+        "asChild",
+        "type",
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "disabled",
+        "rovingFocus",
+        "loop",
+        "orientation",
+        "dir",
+        "asChild",
+        "aria-label",
+        "aria-labelledby",
+        "value"
       ]
     },
     {
@@ -5916,13 +6051,16 @@
       "category": "buttons",
       "description": "A row of related controls that share one tab stop and arrow-key movement.",
       "status": "stable",
-      "primitive": "radix-ui/Toolbar",
+      "uses": [
+        "direction-provider"
+      ],
       "css": [
         "toolbar.css"
       ],
       "a11y": [
-        "role=\"toolbar\" with a required name; one Tab stop, arrow keys move between controls.",
-        "Home and End jump to the first and last control."
+        "role=\"toolbar\" with a required name and aria-orientation; one Tab stop, arrow keys move between controls and wrap, disabled controls are skipped, ArrowLeft and ArrowRight swap in rtl.",
+        "Home and End jump to the first and last control.",
+        "Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative."
       ],
       "keywords": [
         "formatting bar",
@@ -5940,12 +6078,20 @@
         "packages/react/src/components/toolbar/toolbar.tsx"
       ],
       "related": [
-        "button",
-        "button-group",
-        "copy-button"
+        "direction-provider"
       ],
       "propNames": [
-        "aria-label"
+        "orientation",
+        "dir",
+        "loop",
+        "asChild",
+        "aria-label",
+        "aria-labelledby",
+        "asChild",
+        "asChild",
+        "decorative",
+        "orientation",
+        "asChild"
       ]
     },
     {
@@ -6094,7 +6240,8 @@
         "expanded",
         "defaultExpanded",
         "onExpandedChange",
-        "aria-label"
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {
@@ -6235,12 +6382,13 @@
         "avatar"
       ],
       "propNames": [
-        "aria-label",
         "count",
         "itemHeight",
         "height",
         "overscan",
-        "renderItem"
+        "renderItem",
+        "aria-label",
+        "aria-labelledby"
       ]
     },
     {

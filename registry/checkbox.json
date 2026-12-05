@@ -4,14 +4,13 @@
   "category": "forms",
   "description": "A box to turn one choice on or off, with an indeterminate state.",
   "status": "stable",
-  "primitive": "radix-ui/Checkbox",
   "uses": [
     "field"
   ],
   "css": [
     {
       "path": "packages/css/src/components/checkbox.css",
-      "content": "/* Checkbox, radio and switch built on Radix (button + data-state). The legacy .choice/.switch classes still style native inputs. */\n.checkbox, .radio { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--foreground); background: transparent; color: var(--background); cursor: pointer; transition: background var(--fast); }\n.radio { border-radius: var(--round); }\n.checkbox[data-state=\"checked\"], .checkbox[data-state=\"indeterminate\"], .radio[data-state=\"checked\"] { background: var(--foreground); }\n.checkbox:disabled, .radio:disabled, .sw:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }\n.checkbox[aria-invalid=\"true\"], .radio[aria-invalid=\"true\"] { border-color: var(--danger); }\n.checkbox-mark { width: 10px; height: 10px; }\n.radio-dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--background); }\n.radio-group { display: grid; gap: var(--s3); }\n.radio-group[data-orientation=\"horizontal\"] { display: flex; flex-wrap: wrap; gap: var(--s5); }\n.sw { flex: none; width: 36px; height: 20px; padding: 0; border: 1px solid var(--foreground); background: transparent; position: relative; cursor: pointer; transition: background var(--fast); }\n.sw[data-state=\"checked\"] { background: var(--foreground); }\n.sw-thumb { display: block; width: 12px; height: 12px; background: var(--foreground); transform: translateX(calc(3px * var(--dir, 1))); transition: transform var(--base) var(--ease), background var(--fast); }\n.sw[data-state=\"checked\"] .sw-thumb { transform: translateX(calc(19px * var(--dir, 1))); background: var(--background); }\n"
+      "content": "/* Checkbox, radio and switch built on Radix (button + data-state). The legacy .choice/.switch classes still style native inputs. */\n.checkbox, .radio { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--foreground); background: transparent; color: var(--background); cursor: pointer; transition: background var(--fast); }\n.radio { border-radius: var(--round); }\n.checkbox[data-state=\"checked\"], .checkbox[data-state=\"indeterminate\"], .radio[data-state=\"checked\"] { background: var(--foreground); }\n.checkbox:disabled, .radio:disabled, .sw:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }\n.checkbox[aria-invalid=\"true\"], .radio[aria-invalid=\"true\"] { border-color: var(--danger); }\n.checkbox-mark { width: 10px; height: 10px; }\n.radio-dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--background); }\n.radio-group, .radio-group[data-orientation=\"vertical\"] { display: grid; gap: var(--s3); }\n.radio-group[data-orientation=\"horizontal\"] { display: flex; flex-wrap: wrap; gap: var(--s5); }\n.sw { flex: none; width: 36px; height: 20px; padding: 0; border: 1px solid var(--foreground); background: transparent; position: relative; cursor: pointer; transition: background var(--fast); }\n.sw[data-state=\"checked\"] { background: var(--foreground); }\n.sw-thumb { display: block; width: 12px; height: 12px; background: var(--foreground); transform: translateX(calc(3px * var(--dir, 1))); transition: transform var(--base) var(--ease), background var(--fast); }\n.sw[data-state=\"checked\"] .sw-thumb { transform: translateX(calc(19px * var(--dir, 1))); background: var(--background); }\n"
     },
     {
       "path": "packages/css/src/components/10-choices.css",
@@ -19,9 +18,10 @@
     }
   ],
   "a11y": [
-    "role=checkbox; Space toggles; Tab focuses.",
-    "indeterminate is exposed as aria-checked=mixed.",
-    "A visible label is clickable; without one, aria-label is required."
+    "A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.",
+    "indeterminate is exposed as aria-checked=mixed; a click turns it on.",
+    "A visible label is clickable; without one, aria-label is required.",
+    "Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state."
   ],
   "keywords": [
     "tick",
@@ -45,6 +45,41 @@
     {
       "name": "CheckboxProps",
       "props": [
+        {
+          "name": "checked",
+          "type": "CheckedState",
+          "optional": true,
+          "default": null,
+          "description": "The state, when you control it. Pair with `onCheckedChange`."
+        },
+        {
+          "name": "defaultChecked",
+          "type": "CheckedState",
+          "optional": true,
+          "default": "false",
+          "description": "Starting state when uncontrolled. Default false."
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "((checked: CheckedState) => void)",
+          "optional": true,
+          "default": null,
+          "description": "Called with the new state when the user toggles the box, or a form reset restores it. A click on an indeterminate box turns it on."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Inside a form, the checkbox blocks submit while off. Sets `aria-required`."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the checkbox's props onto its mark instead of a button. Kept from the Radix version; you rarely want it."
+        },
         {
           "name": "label",
           "type": "ReactNode",
@@ -74,6 +109,7 @@
     {
       "name": "data-orientation",
       "values": [
+        "vertical",
         "horizontal"
       ]
     }
@@ -89,13 +125,11 @@
     "choice",
     "choice-group"
   ],
-  "dependencies": {
-    "radix-ui": "^1.4.2"
-  },
+  "dependencies": {},
   "source": [
     {
       "path": "packages/react/src/components/checkbox/checkbox.tsx",
-      "content": "'use client';\nimport {forwardRef, type ComponentPropsWithoutRef, type ElementRef, type ReactNode} from 'react';\nimport {Checkbox as RadixCheckbox} from 'radix-ui';\nimport {cx} from '../../utils/cx';\nimport {invalidAttrs, useFieldControl} from '../field';\n\nexport interface CheckboxProps extends Omit<ComponentPropsWithoutRef<typeof RadixCheckbox.Root>, 'children'> {\n  /** Visible label. Without it, give the checkbox an `aria-label`. */\n  label?: ReactNode | undefined;\n  /** Marks the checkbox as having an error: sets `aria-invalid` and shows the error border. */\n  invalid?: boolean | undefined;\n}\n\nconst Check = () => (\n  <svg\n    className=\"checkbox-mark\"\n    viewBox=\"0 0 10 10\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M1.5 5.5l2.5 2.5 4.5-5.5\" />\n  </svg>\n);\nconst Dash = () => (\n  <svg\n    className=\"checkbox-mark\"\n    viewBox=\"0 0 10 10\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M2 5h6\" />\n  </svg>\n);\n\n/**\n * Checkbox with indeterminate support. `checked` is `boolean | 'indeterminate'`.\n * @example <Checkbox label=\"Replies\" defaultChecked onCheckedChange={setOn} />\n */\nexport const Checkbox = forwardRef<ElementRef<typeof RadixCheckbox.Root>, CheckboxProps>(function Checkbox(\n  {label, invalid, className, id, ...rest},\n  ref,\n) {\n  const f = useFieldControl();\n  const box = (\n    <RadixCheckbox.Root\n      ref={ref}\n      id={id ?? f.id}\n      className={cx('checkbox', className)}\n      {...invalidAttrs(invalid || Boolean(f['aria-invalid']))}\n      aria-describedby={f['aria-describedby']}\n      {...rest}\n    >\n      <RadixCheckbox.Indicator>{rest.checked === 'indeterminate' ? <Dash /> : <Check />}</RadixCheckbox.Indicator>\n    </RadixCheckbox.Root>\n  );\n  return label ? (\n    <label className=\"choice\">\n      {box}\n      <span>{label}</span>\n    </label>\n  ) : (\n    box\n  );\n});\n"
+      "content": "'use client';\nimport {\n  forwardRef,\n  useCallback,\n  useEffect,\n  useRef,\n  useState,\n  type ButtonHTMLAttributes,\n  type MouseEvent,\n  type ReactNode,\n} from 'react';\nimport {useControllableState} from '../../hooks/use-controllable-state';\nimport {cx} from '../../utils/cx';\nimport {setRefs} from '../../utils/overlay';\nimport {Slot} from '../../utils/slot';\nimport {invalidAttrs, useFieldControl} from '../field';\n\n/** A checkbox's state: on, off, or `'indeterminate'` (some of a group are on). */\nexport type CheckedState = boolean | 'indeterminate';\n\nexport interface CheckboxProps\n  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'checked' | 'defaultChecked'> {\n  /** The state, when you control it. Pair with `onCheckedChange`. */\n  checked?: CheckedState | undefined;\n  /** Starting state when uncontrolled. Default false. */\n  defaultChecked?: CheckedState | undefined;\n  /** Called with the new state when the user toggles the box, or a form reset restores it. A click on an indeterminate box turns it on. */\n  onCheckedChange?: ((checked: CheckedState) => void) | undefined;\n  /** Inside a form, the checkbox blocks submit while off. Sets `aria-required`. */\n  required?: boolean | undefined;\n  /** Renders the checkbox's props onto its mark instead of a button. Kept from the Radix version; you rarely want it. */\n  asChild?: boolean | undefined;\n  /** Visible label. Without it, give the checkbox an `aria-label`. */\n  label?: ReactNode | undefined;\n  /** Marks the checkbox as having an error: sets `aria-invalid` and shows the error border. */\n  invalid?: boolean | undefined;\n}\n\nconst Check = () => (\n  <svg\n    className=\"checkbox-mark\"\n    viewBox=\"0 0 10 10\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M1.5 5.5l2.5 2.5 4.5-5.5\" />\n  </svg>\n);\nconst Dash = () => (\n  <svg\n    className=\"checkbox-mark\"\n    viewBox=\"0 0 10 10\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M2 5h6\" />\n  </svg>\n);\n\n/**\n * Checkbox with indeterminate support. `checked` is `boolean | 'indeterminate'`.\n * A native `<button role=\"checkbox\">`: Space toggles, Enter does not (as in Radix). Inside a form it adds a hidden\n * checkbox, as Radix did, so `name=value` submits while on, `required` blocks submit, and a form reset restores the first state.\n * @example <Checkbox label=\"Replies\" defaultChecked onCheckedChange={setOn} />\n */\nexport const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(\n  {\n    label,\n    invalid,\n    className,\n    id,\n    checked: checkedProp,\n    defaultChecked = false,\n    onCheckedChange,\n    required,\n    disabled,\n    name,\n    value = 'on',\n    form,\n    asChild,\n    onClick,\n    onKeyDown,\n    ...rest\n  },\n  ref,\n) {\n  const f = useFieldControl(rest);\n  const req = required ?? f.required;\n  const [checked, setChecked] = useControllableState<CheckedState>({\n    value: checkedProp,\n    defaultValue: defaultChecked,\n    onChange: onCheckedChange,\n  });\n  const mixed = checked === 'indeterminate';\n  const btn = useRef<HTMLButtonElement | null>(null);\n  const input = useRef<HTMLInputElement>(null);\n  const first = useRef(checked).current;\n  // The hidden checkbox below follows Switch's (see switch.tsx): in the server HTML, then only inside a form or with `form`.\n  const [inForm, setInForm] = useState(true);\n  useEffect(() => setInForm(Boolean(form) || Boolean(btn.current?.closest('form'))), [form]);\n  // `indeterminate` is a DOM property only. A change of state (indeterminate to off included) fires one bubbling click.\n  const prev = useRef(checked);\n  const stopped = useRef(false);\n  useEffect(() => {\n    const el = input.current;\n    if (!el) return;\n    el.indeterminate = mixed;\n    if (prev.current === checked) return;\n    prev.current = checked;\n    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')?.set?.call(el, checked === true);\n    el.dispatchEvent(new Event('click', {bubbles: !stopped.current}));\n    stopped.current = false;\n  }, [checked, mixed]);\n  useEffect(() => {\n    const owner = input.current?.form;\n    if (!owner) return;\n    const reset = () => setChecked(first);\n    owner.addEventListener('reset', reset);\n    return () => owner.removeEventListener('reset', reset);\n  }, [inForm, form, first, setChecked]);\n  const mergedRef = useCallback((n: HTMLButtonElement | null) => setRefs(n, ref, btn), [ref]);\n\n  const state = mixed ? 'indeterminate' : checked ? 'checked' : 'unchecked';\n  const Comp = asChild ? Slot : 'button';\n  const box = (\n    <>\n      <Comp\n        type=\"button\"\n        role=\"checkbox\"\n        aria-checked={mixed ? 'mixed' : checked}\n        aria-required={req}\n        data-state={state}\n        data-disabled={disabled ? '' : undefined}\n        disabled={disabled}\n        value={value}\n        id={id ?? f.id}\n        className={cx('checkbox', className)}\n        {...invalidAttrs(invalid || Boolean(f['aria-invalid']))}\n        {...rest}\n        aria-describedby={f['aria-describedby'] ?? rest['aria-describedby']}\n        ref={mergedRef}\n        onKeyDown={(e: Parameters<NonNullable<typeof onKeyDown>>[0]) => {\n          onKeyDown?.(e);\n          // WAI-ARIA checkboxes toggle on Space only.\n          if (!e.defaultPrevented && e.key === 'Enter') e.preventDefault();\n        }}\n        onClick={(e: MouseEvent<HTMLButtonElement>) => {\n          onClick?.(e);\n          if (e.defaultPrevented) return;\n          // A consumer's stopPropagation() keeps the stand-in click from bubbling too, as with Radix.\n          stopped.current = e.isPropagationStopped();\n          setChecked(mixed ? true : !checked);\n          if (inForm && !e.isPropagationStopped()) e.stopPropagation();\n        }}\n      >\n        {checked !== false && (\n          <span data-state={state} data-disabled={disabled ? '' : undefined} style={{pointerEvents: 'none'}}>\n            {mixed ? <Dash /> : <Check />}\n          </span>\n        )}\n      </Comp>\n      {inForm && (\n        <input\n          ref={input}\n          type=\"checkbox\"\n          aria-hidden\n          tabIndex={-1}\n          defaultChecked={first === true}\n          required={req}\n          disabled={disabled}\n          name={name}\n          value={value}\n          form={form}\n          style={{position: 'absolute', pointerEvents: 'none', opacity: 0, margin: 0, transform: 'translateX(-100%)'}}\n        />\n      )}\n    </>\n  );\n  return label ? (\n    <label className=\"choice\">\n      {box}\n      <span>{label}</span>\n    </label>\n  ) : (\n    box\n  );\n});\n"
     },
     {
       "path": "packages/react/src/components/checkbox/index.ts",
@@ -103,8 +137,17 @@
     },
     {
       "path": "packages/react/src/components/checkbox/meta.json",
-      "content": "{\"name\":\"checkbox\",\"title\":\"Checkbox\",\"category\":\"forms\",\"description\":\"A box to turn one choice on or off, with an indeterminate state.\",\"status\":\"stable\",\"primitive\":\"radix-ui/Checkbox\",\"uses\":[\"field\"],\"css\":[\"checkbox.css\",\"10-choices.css\"],\"a11y\":[\"role=checkbox; Space toggles; Tab focuses.\",\"indeterminate is exposed as aria-checked=mixed.\",\"A visible label is clickable; without one, aria-label is required.\"],\"keywords\":[\"tick\",\"check\",\"boolean\"]}\n"
+      "content": "{\"name\":\"checkbox\",\"title\":\"Checkbox\",\"category\":\"forms\",\"description\":\"A box to turn one choice on or off, with an indeterminate state.\",\"status\":\"stable\",\"uses\":[\"field\"],\"css\":[\"checkbox.css\",\"10-choices.css\"],\"a11y\":[\"A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.\",\"indeterminate is exposed as aria-checked=mixed; a click turns it on.\",\"A visible label is clickable; without one, aria-label is required.\",\"Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state.\"],\"keywords\":[\"tick\",\"check\",\"boolean\"]}\n"
     }
   ],
-  "utils": []
+  "utils": [
+    {
+      "path": "packages/react/src/utils/overlay.ts",
+      "content": "import type {Ref} from 'react';\n\n/** Selector for elements a Tab key press can land on. */\nexport const TABBABLE =\n  'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])';\n\n/** Calls an optional handler with a cancelable event dispatched on `on` (so `currentTarget` is that element) and\n *  reports whether it called `preventDefault()`. */\nexport const vetoed = (h?: (e: Event) => void, on: EventTarget = document) => {\n  const e = new Event('x', {cancelable: true});\n  if (h) {\n    on.addEventListener('x', h, {once: true});\n    on.dispatchEvent(e);\n  }\n  return e.defaultPrevented;\n};\n\n/** Points every ref (callback or object) at the node. */\nexport const setRefs = <T>(node: T | null, ...refs: Array<Ref<T> | undefined>) => {\n  for (const r of refs)\n    if (typeof r === 'function') r(node);\n    else if (r) (r as {current: T | null}).current = node;\n};\n\n/** Roving-list keys shared by Select and the menus. Returns the item to focus next (`undefined` if there is none),\n *  or `null` when the key is not a navigation key. Arrows stop at the ends; letters type ahead, repeating a letter\n *  cycles; a lone Space is not a navigation key. `typed` is per-list scratch state, `{text: '', at: 0}`. */\nexport function nextItem(\n  key: string,\n  plain: boolean,\n  items: HTMLElement[],\n  typed: {text: string; at: number},\n): HTMLElement | undefined | null {\n  const at = items.indexOf(document.activeElement as HTMLElement);\n  if (key === 'ArrowDown') return items[Math.min(at + 1, items.length - 1)];\n  if (key === 'ArrowUp') return items[Math.max(at - 1, 0)];\n  if (key === 'Home' || key === 'PageUp') return items[0];\n  if (key === 'End' || key === 'PageDown') return items[items.length - 1];\n  if (key.length !== 1 || !plain) return null;\n  const now = Date.now(),\n    ch = key.toLowerCase();\n  if (ch === ' ' && now - typed.at > 500) return null;\n  typed.text = now - typed.at > 500 ? ch : typed.text + ch;\n  typed.at = now;\n  const from = typed.text.length === 1 ? at + 1 : at;\n  return [...items.slice(from), ...items.slice(0, from)].find((o) =>\n    o.textContent!.trim().toLowerCase().startsWith(typed.text),\n  );\n}\n\n/** The index of the next enabled item after `from` in direction `dir`, wrapping round; `from` itself if none is enabled. */\nexport function nextEnabled(list: ReadonlyArray<{disabled?: boolean | undefined}>, from: number, dir: 1 | -1): number {\n  let i = from;\n  for (let n = 0; n < list.length; n++) {\n    i = (i + dir + list.length) % list.length;\n    if (!list[i]!.disabled) break;\n  }\n  return i;\n}\n"
+    },
+    {
+      "path": "packages/react/src/utils/slot.tsx",
+      "content": "import {\n  cloneElement,\n  forwardRef,\n  isValidElement,\n  useCallback,\n  version,\n  type CSSProperties,\n  type HTMLAttributes,\n  type ReactElement,\n  type ReactNode,\n  type Ref,\n} from 'react';\nimport {setRefs} from './overlay';\n\n/** The child's ref: `props.ref` in React 19, `element.ref` before. In React 18 development builds an element that has a ref also has a `props.ref` warning getter that returns undefined, so `'ref' in props` is no test. */\nconst refOf = (el: ReactElement<{ref?: Ref<unknown> | undefined}>): Ref<unknown> | undefined =>\n  Number(version.split('.')[0]) < 19 ? (el as unknown as {ref?: Ref<unknown> | undefined}).ref : el.props.ref;\n\n/** `asChild` without the weight: renders its only child element with the Slot's props merged in. The child's props win,\n *  except `aria-*` and `data-state`, which describe the Slot's own widget and so come from the Slot. Event handlers of\n *  both run (the child's first; the Slot's is skipped when the child called `preventDefault()`); `className` joins;\n *  `style` merges; refs compose. */\ntype AnyProps = Record<string, unknown> & {style?: CSSProperties | undefined; className?: string | undefined};\nexport const Slot = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {children?: ReactNode | undefined}>(\n  function Slot({children, ...slot}, ref) {\n    const valid = isValidElement(children);\n    const childRef = valid ? refOf(children as ReactElement<{ref?: Ref<unknown> | undefined}>) : undefined;\n    // One stable callback while the two refs stay the same, so the child's ref is not detached and re-attached on every render.\n    const merged = useCallback(\n      (n: HTMLElement | null) => setRefs(n, ref, childRef as Ref<HTMLElement> | undefined),\n      [ref, childRef],\n    );\n    if (!valid) {\n      if (children != null)\n        console.warn('Monoline: `asChild` needs exactly one React element as its child; nothing was rendered.');\n      return null;\n    }\n    const child = children as ReactElement<AnyProps>,\n      own = child.props,\n      from = slot as AnyProps;\n    const props: AnyProps = {...from, ...own};\n    for (const k in own) {\n      const a = from[k],\n        b = own[k];\n      if (/^on[A-Z]/.test(k) && typeof a === 'function' && typeof b === 'function') {\n        props[k] = (e: {defaultPrevented?: boolean | undefined}, ...x: unknown[]) => {\n          (b as (...a: unknown[]) => void)(e, ...x);\n          if (!e?.defaultPrevented) (a as (...a: unknown[]) => void)(e, ...x);\n        };\n      }\n    }\n    for (const k in from) if (k === 'data-state' || k.startsWith('aria-')) props[k] = from[k];\n    if (from.style || own.style) props.style = {...from.style, ...own.style};\n    if (from.className || own.className) props.className = [from.className, own.className].filter(Boolean).join(' ');\n    props.ref = merged;\n    return cloneElement(child, props);\n  },\n);\n"
+    }
+  ]
 }

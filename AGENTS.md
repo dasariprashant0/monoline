@@ -10,7 +10,7 @@ Monoline is an open-source UI kit with two layers:
 |---|---|---|
 | Core | `packages/css` → `@monoline/css` | Plain CSS: tokens, 3 themes, 8 accents, look options (font, corners, density), base, one stylesheet per component. Built files are wrapped in cascade layers ([ADR 0003](docs/decisions/0003-css-cascade-layers.md)). Works with any framework or none. |
 | CLI | `packages/cli` → `monoline` | `npx monoline add <component>` copies a component and its CSS from `registry/` into a project. No dependencies. TypeScript, built to `dist/` with tsc. |
-| React | `packages/react` → `@monoline/react` | Accessible, typed React components that render the core's classes. Modals use native `<dialog>`, popovers and menus use one own floating layer ([ADR 0001](docs/decisions/0001-native-dialog-and-own-floating-layer.md)); roving focus and collections (tabs, accordion, slider and others) still come from Radix (`radix-ui`). |
+| React | `packages/react` → `@monoline/react` | Accessible, typed React components that render the core's classes. Modals use native `<dialog>`, popovers and menus use one own floating layer ([ADR 0001](docs/decisions/0001-native-dialog-and-own-floating-layer.md)); roving focus is Monoline's own ([ADR 0017](docs/decisions/0017-roving-focus.md)). Only NavigationMenu, Slider, Toast and DirectionProvider still come from Radix (`radix-ui`), [ADR 0021](docs/decisions/0021-remaining-radix-components.md). |
 | MCP | `packages/mcp` → `@monoline/mcp` | MCP server over stdio that answers questions from the registry. No dependencies. TypeScript, built to `dist/` with tsc. |
 | Tokens | `packages/tokens` → `@monoline/tokens` | The token source, `src/tokens.ts` ([ADR 0014](docs/decisions/0014-token-source-of-truth.md)). Generates the core's token CSS (`packages/css/src/tokens.css`, `accents.css`, `options.css`) and `dist/` (JSON, CSS, `.d.ts`, Figma variables, React Native values). Private, not published yet. |
 | VS Code | `packages/vscode` | Snippets generated from `registry/`. Not a workspace (no `package.json`), not published. |
@@ -30,7 +30,7 @@ npm test                                  # vitest + axe for every component
 npm run typecheck                         # tsc for react + docs
 npm run lint                              # Biome: lint and format check for JS/TS (about 0.5 s)
 npm run lint:fix                          # Biome: apply formatting and safe lint fixes
-npm run check                             # lint, css lint (contrast, raw colours, motion), doc comments, 'use client', registry, typecheck, script typecheck, tests
+npm run check                             # lint, css lint (contrast, raw colours, motion), doc comments, 'use client', variants, registry, typecheck, script typecheck, tests
 npm run typecheck:scripts                 # tsc over every .ts script (tsconfig.scripts.json)
 npm run build                             # css dist, react dist, docs site, cli and mcp dist
 npm run size                              # gzip budgets for JS and CSS; run after build
@@ -74,9 +74,13 @@ packages/tokens/dist/                     GENERATED, committed
 packages/vscode/snippets/                 GENERATED, committed
 ```
 
-## The component recipe
+## The component standard
 
-Reference implementation: `packages/react/src/components/button/`. Copy its shape.
+Every component follows these rules, so a stranger or an agent can use and extend one without reading its internals. Reference implementation: `packages/react/src/components/button/`. Copy its shape.
+
+"Today" lines count the code that does not follow a rule yet (counted 2026-11-26 over the 143 non-test source files in 136 component folders). New code follows the rule; existing code is fixed by the task that owns its folder, not in passing.
+
+### Files (the recipe)
 
 ```
 packages/react/src/components/<name>/
@@ -90,19 +94,58 @@ packages/css/src/components/<name>.css   styles, tokens only
 
 `meta.json` is validated by `npm run registry`. `name` equals the folder. `css` lists the stylesheets (in `packages/css/src/components/`) the component needs. `uses` names the Monoline components it is built from and `related` names others worth seeing; both feed the registry's related list. Every component folder has all five files except `direction-provider`, which has no test yet.
 
-### API conventions (follow these so every component feels the same)
+### Props and variants
 
-- `forwardRef` to the root DOM element. Spread remaining props onto it. Accept and merge `className` with `cx()`. Providers and other parts that render no element of their own (`Toaster`, `ThemeProvider`, `DirectionProvider`) are the exception; a component whose root is a portal (`Tour`, `Command`) forwards the ref to that root. Where a component has a wrapper around its input, `className` goes to the wrapper in `TagsInput`, `MultiSelect`, `Combobox` and `TreeSelect`, and to the input in `NumberInput` and `PasswordInput`.
-- Variants are string unions: `variant`, `size` (`sm | md | lg`), `tone`. Defaults are the most common use. Boolean props are `isX`-free: `disabled`, `loading`, `invalid`, `required`.
-- Polymorphism: `asChild` using Monoline's own `Slot` (`packages/react/src/utils/slot.tsx`; only `sidebar.tsx` still imports Radix's) where a different element makes sense. No `as` prop.
+- Each exported part has its own exported `<Part>Props` type (`ButtonProps`, `DialogContentProps`), exported from `index.ts` beside the part. It extends the root element's HTML attributes, and the component spreads the remaining props onto that element.
+- Variants are string unions: `variant`, `size` (`sm | md | lg`), `tone`. Defaults are the most common use, set by destructuring (`{size = 'md'}`) so the docs and the registry can read them. Boolean props are `isX`-free and positive: `disabled`, `loading`, `invalid`, `required`.
+- A union value reaches CSS in one of the forms `npm run check` reads ([ADR 0020](docs/decisions/0020-variant-check.md)): a modifier class (`` `btn-${variant}` ``), a `data-*` attribute (`data-tone={tone}`, or `setAttribute('data-<prop>', ...)`), or a class per value (`variant === 'block' && 'skeleton-block'`). Every value except the default needs its selector in a stylesheet the component's `meta.json` `css` lists. Keep `variant`, `size` and `tone` out of lookup tables; the check fails on them. A union prop that is behaviour, not style, goes in the check's `BEHAVIOUR` list with its reason. Today: 153 values of 46 props, 0 misses, 1 listed false positive, 13 behaviour props.
+- Add props, never change or remove one. A new prop is optional, written `foo?: T | undefined` so consumers with `exactOptionalPropertyTypes` can forward their own optional props ([ADR 0009](docs/decisions/0009-exact-optional-property-types.md)). Changing or removing a prop takes an ADR, a deprecation path and a CHANGELOG note. A prop that type-checks but does nothing useful gets `@deprecated` in its doc comment, naming the version that removes it (`@deprecated Does nothing; removed in 1.0.`). Today: 2 (Switch `asChild`, SelectContent `position`), both waiting on their folder's owner.
+- Named exports only, no default exports. No barrel imports across components: import from `../other-component`. Today: 0 default exports.
+
+### Handlers
+
+- A callback for a state change is `on<State>Change(next)`, new value first. A callback for a user action is `on<Action>` (`onRemove`, `onClear`, `onMarkAllRead`, `onComplete`).
+- A control the component always renders (a "Clear all" button, a remove button on every item) takes its handler as a **required** prop. If the handler is missing at runtime (a JavaScript caller, a cast), the component does not render that control, so nothing on screen is inert: guard it with `typeof onClear === 'function' && ...` (`tsc` rejects a bare `onClear && ...` on a required function unless the branch uses it). A control that renders only when its handler is passed keeps the handler optional (Tag's remove button). Forwarding a consumer's DOM handler (`onClick?.(e)`) and notifying a state change the component already keeps (`onValueChange?.(v)`) stay optional. Today: 0 always-rendered controls with an optional handler ([ADR 0019](docs/decisions/0019-required-handlers-and-accessible-names.md) made 8 handlers in 6 components required); OverflowList still lists items without `onSelect` as menu items.
+
+### Controlled and uncontrolled state
+
+- Every piece of state the user changes comes as a triple: `x` (controlled), `defaultX` (uncontrolled start value), `onXChange(x)`. Implement it with `packages/react/src/hooks/use-controllable-state`.
 - Controlled and uncontrolled pairs follow one pattern: `value` / `defaultValue` / `onValueChange(value)`; `open` / `defaultOpen` / `onOpenChange(open)`; `checked` / `defaultChecked` / `onCheckedChange(checked)`. Pass Radix's props through where a component wraps Radix.
+- Other state keeps its own name in the same shape: `page` / `defaultPage` / `onPageChange`, `collapsed` / `defaultCollapsed` / `onCollapsedChange`. One concept has one name in every component.
+- Today: `onValueChange` in 20 files, `onOpenChange` in 10, `onCheckedChange` in 1; 9 other triples follow the shape under their own name. 3 components report a change with no `x` / `defaultX` pair, and row selection has two names (`selectedIds` in DataGrid, `selection` in DataTable).
+
+### Parts, `className` and `classNames`
+
 - Compound components for anything with parts: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`... exported as named exports (not `Dialog.Trigger`), so they tree-shake and read plainly.
-- State is exposed as `data-state="open|closed|checked|..."` and `data-disabled`, `data-invalid`, never class toggles that consumers must guess. CSS styles `[data-state=...]`.
-- Add props, never change or remove one. A new prop is optional, written `foo?: T | undefined` so consumers with `exactOptionalPropertyTypes` can forward their own optional props ([ADR 0009](docs/decisions/0009-exact-optional-property-types.md)). Name booleans positively.
-- No default exports in component files. No barrel imports across components: import from `../other-component`.
-- Server-safe: no `window` access during render. Add `'use client'` only where hooks or handlers are used (a file-top directive is fine in every interactive component).
+- Every exported part takes its own `className` and merges it onto its root element with `cx()`. Where a component has a wrapper around its input, `className` goes to the wrapper in `TagsInput`, `MultiSelect`, `Combobox` and `TreeSelect`, and to the input in `NumberInput` and `PasswordInput`.
+- A component with internal parts it does not export may add an optional `classNames` object keyed by part name (`classNames?: {track?: string | undefined; thumb?: string | undefined} | undefined`), when a consumer needs to style one part. Keys are the CSS part names (`.slider-track` → `track`). It is additive: `className` still goes to the root. Today: no component has `classNames`; add one only on demand.
+
+### Refs and polymorphism
+
+- `forwardRef` to the root DOM element. Providers and other parts that render no element of their own (`Toaster`, `ThemeProvider`, `DirectionProvider`) are the exception; a component whose root is a portal (`Tour`, `Command`) forwards the ref to that root. Today: 137 of 143 files use `forwardRef`; the 6 without are providers and helpers.
+- Polymorphism: `asChild` using Monoline's own `Slot` (`packages/react/src/utils/slot.tsx`) where a different element makes sense. No `as` prop. Today: `asChild` in 27 files, `as` in 0.
+
+### State attributes
+
+State is written on the element as an attribute, never as a class toggle consumers must guess. Pick the first that fits:
+
+1. The native attribute, where the element has one: `disabled`, `required`, `open` on `<details>` and `<dialog>`.
+2. The ARIA attribute, where ARIA defines the state: `aria-expanded`, `aria-selected`, `aria-checked`, `aria-pressed`, `aria-current`, `aria-invalid`, `aria-busy`.
+3. `data-state` as well, on any part that opens or toggles, so CSS has one hook whatever the element: `open` / `closed`, `checked` / `unchecked` / `indeterminate`, Radix's `active` / `inactive` and `on` / `off`. A component-specific value (`selected`, `done`) only where none of these fits, named in the prop's doc comment.
+4. `data-disabled` and `data-invalid` (empty string when true) mirror `disabled` and `invalid` on parts that are not form elements or that wrap one. `data-highlighted` marks the option that has virtual focus while DOM focus stays in an input (combobox, menu).
+
+CSS styles these attributes (`[data-state="open"]`, `[aria-invalid="true"]`, `:disabled`). Replacing a component's internals (moving off Radix) keeps every attribute it rendered, unless an ADR names the difference. Today, in files: `data-state` set by hand in 14 (plus what the 3 Radix-backed components render), `open` 9, `aria-expanded` 12, `aria-selected` 11, `aria-current` 10, `aria-pressed` 7, `aria-checked` 1, `aria-invalid` 20, `data-disabled` 16, `data-invalid` 6, `data-highlighted` 3; state class toggles 0.
+
+### Server and client boundaries
+
+- A file that uses a client-only React API (state, effects, refs, context; the list is in `packages/react/scripts/check-use-client.ts`) starts with `'use client'`; `npm run check` fails otherwise. Other files stay without it so they render on the server. Today: 82 of 143 files have it.
+- Read `window`, `document`, `localStorage` and `matchMedia` in effects and event handlers only; at module scope guard them with `typeof window !== 'undefined'`. Render output must be the same on the server and the client: ids come from `useId`. Today: 7 files read `window`, all in effects or handlers.
+- A Server Component may import any export of `@monoline/react` and render it: a `'use client'` file is a client boundary. It may pass serializable props and JSX children; handlers (`onValueChange`) and render props need a client parent. (RSC is not yet built in Next; M4 proves it.)
+
+### Dependencies and platform features
+
 - No runtime CSS-in-JS, no Tailwind, no icon libraries. Icons are inline SVG with `currentColor`, `aria-hidden`, passed as `children` or props. If a component needs a built-in glyph (chevron, check), write a 10-line inline SVG in that component's folder.
-- Dependencies: React (peer) and `radix-ui`, nothing else. 22 files under `packages/react/src` still import `radix-ui` (accordion, tabs, toast, slider, switch, checkbox, radio-group, toolbar and others; list them with `grep -rl "from .radix-ui." packages/react/src`). Dialog, popovers, menus, tooltips and `Slot` are Monoline's own. A new dependency needs a reason in the PR and must be a peer or optional where possible.
+- Dependencies: React (peer) and `radix-ui`, nothing else. 5 files under `packages/react/src` still import `radix-ui`: navigation-menu, slider, toast, direction-provider and `utils/direction.ts` (list them with `grep -rl "from .radix-ui." packages/react/src`). Dialog, popovers, menus, tooltips and `Slot` are Monoline's own. A new dependency needs a reason in the PR and must be a peer or optional where possible.
 - Newer platform features (anchor positioning, `until-found`, scroll-driven animation) are allowed only behind capability detection with the current code as fallback ([ADR 0004](docs/decisions/0004-baseline-policy-with-js-fallback.md)). Detection returns false on the server.
 - Size is a budget: `npm run size` fails over it. Raise one only with a reason in the commit ([ADR 0002](docs/decisions/0002-per-module-build-and-size-budgets.md)).
 
@@ -122,7 +165,15 @@ WCAG 2.2 AA. For each component, `meta.json` `a11y` lists the keyboard and scree
 
 - Native element first, then Radix, then ARIA. Never `div` + `onClick`.
 - Every interactive part is reachable and operable by keyboard; Escape closes overlays; focus returns to the trigger; no keyboard trap.
-- Every control has an accessible name (label, `aria-label`, `aria-labelledby`). Icon-only buttons require `aria-label` (make it a required prop in the type).
+- Every control has an accessible name (label, `aria-label`, `aria-labelledby`). An icon-only control, or any control with no visible text of its own, requires one in its props type, so a missing name fails `tsc`. Runtime behaviour does not change. Use DataGrid's shape:
+
+  ```ts
+  type Name =
+    | {'aria-label': string; 'aria-labelledby'?: string | undefined}
+    | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+  ```
+
+  Declare it as a local `Name` type and write the props as `type XProps = XBase & Name` (an interface cannot extend a union). A test helper that takes `Partial<XProps>` must omit both name props, or `Partial` makes both optional. Today: 15 files require a name in the type, 11 in this shape and 4 with `aria-label` only; 6 components that can render with no visible text (checkbox and switch without `label`, radio items, the tab list, toggle groups, icon-only toggles) have no type-level requirement yet.
 - Errors use `aria-invalid` and `aria-describedby`. Status changes use `role="status"` or `role="alert"` sparingly.
 - Targets at least 24×24 CSS px; focus ring never hidden; colour is never the only signal.
 - Motion respects `prefers-reduced-motion` (`base.css` has one global `prefers-reduced-motion` rule and `npm run check` fails if a stylesheet re-enables motion with `!important`).
@@ -140,7 +191,7 @@ Things that trip new tests:
 - `getByText` also matches `sr-only` text; scope it with `{selector: ...}`.
 - jsdom prints `Not implemented: HTMLCanvasElement.prototype.getContext` during axe tests and `Not implemented: navigation`. Both are noise; the run still passes.
 
-## Doc comments are required: `npm run check` enforces them
+### Doc comments are required: `npm run check` enforces them
 
 Every prop in an exported `*Props` interface or type, every exported component and every exported hook needs a `/** ... */` comment. The docs site props tables and the AI registry are generated from these comments, so a missing one is a hole in the docs.
 

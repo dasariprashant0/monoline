@@ -6,18 +6,40 @@ Start with AGENTS.md (https://github.com/dasariprashant0/monoline/blob/master/AG
 
 ## Accordion (accordion)
 Stacked headings that each show or hide a section.
-Status: stable | Category: data-display | Primitive: radix-ui/Accordion | Related: collapsible, tabs
+Status: stable | Category: data-display | Related: collapsible, tabs, direction-provider
 Import: import {Accordion} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- defaultValue?: string | string[] — The value of the item whose content is expanded when the accordion is initially rendered. Use `defaultValue` if you do not need to control the state of an accordion. The value of the items whose contents are expanded when the accordion is initially rendered. Use `defaultValue` if you do not need to control the state of an accordion.
-- dir?: Direction — The language read direction.
-- asChild?: boolean
-- type: "single" | "multiple"
-- value?: string | string[] — The controlled stateful value of the accordion item whose content is expanded. The controlled stateful value of the accordion items whose contents are expanded.
-- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — The callback that fires when the state of the accordion changes.
-- disabled?: boolean — Whether or not an accordion is disabled from user interaction.
-- orientation?: Orientation — The layout in which the Accordion operates.
+AccordionSingleProps:
+- type: "single" — `single`: at most one item is open; opening one closes the other.
+- value?: string — The open item's value, when you control it; an empty string means none.
+- defaultValue?: string — The item open at first when uncontrolled.
+- onValueChange?: ((value: string) => void) — Called with the value of the item that opens, or an empty string when the open item closes.
+- collapsible?: boolean — Lets the open item close, leaving none open. Default false.
+- disabled?: boolean — Disables every item. Default false.
+- orientation?: Orientation = 'vertical' — `vertical` moves between triggers with Up/Down, `horizontal` with Left/Right. Default `vertical`.
+- dir?: "ltr" | "rtl" — Text direction for Left/Right in a horizontal accordion; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+AccordionMultipleProps:
+- type: "multiple" — `multiple`: any number of items can be open.
+- value?: string[] — The open items' values, when you control them.
+- defaultValue?: string[] — The items open at first when uncontrolled.
+- onValueChange?: ((value: string[]) => void) — Called with the values of every open item after one opens or closes.
+- disabled?: boolean — Disables every item. Default false.
+- orientation?: Orientation = 'vertical' — `vertical` moves between triggers with Up/Down, `horizontal` with Left/Right. Default `vertical`.
+- dir?: "ltr" | "rtl" — Text direction for Left/Right in a horizontal accordion; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+AccordionProps:
+- type: "single" | "multiple" — `single`: at most one item is open; opening one closes the other. `multiple`: any number of items can be open.
+- value?: string | string[] — The open item's value, when you control it; an empty string means none. The open items' values, when you control them.
+- defaultValue?: string | string[] — The item open at first when uncontrolled. The items open at first when uncontrolled.
+- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — Called with the value of the item that opens, or an empty string when the open item closes. Called with the values of every open item after one opens or closes.
+- disabled?: boolean — Disables every item. Default false.
+- orientation?: Orientation = 'vertical' — `vertical` moves between triggers with Up/Down, `horizontal` with Left/Right. Default `vertical`.
+- dir?: "ltr" | "rtl" — Text direction for Left/Right in a horizontal accordion; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+AccordionItemProps:
+- value: string — This item's value; unique within the accordion. The accordion's `value` names the open items.
 
 Usage:
 ```tsx
@@ -36,12 +58,13 @@ import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from '@mon
 ```
 
 A11y:
-- Each trigger is a button inside a heading with aria-expanded and aria-controls.
-- Enter and Space toggle; Arrow keys, Home and End move between triggers.
-- single or multiple open items; collapsible lets the last one close.
+- Each trigger is a button inside an h3 with aria-expanded, and aria-controls while open; each content is a region named by its trigger.
+- Enter and Space toggle; Arrow keys, Home and End move between triggers and wrap; each trigger stays a Tab stop.
+- single or multiple open items; collapsible lets the last one close, otherwise the open trigger is aria-disabled.
+- Closed content is found by Find in page where hidden=until-found is supported, and opens when found.
 
 CSS classes: acc-item, acc-header, acc-trigger, acc-content, acc-body, accordion, accordion-body
-Data attributes: data-state: open
+Data attributes: data-state: open; data-orientation: horizontal
 Source: https://monoline.prashantdasari.com/registry/accordion.json
 
 ## Alert (alert)
@@ -171,7 +194,7 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
-import {type CSSProperties} from 'react';
+import {useState, type CSSProperties, type ReactNode} from 'react';
 import {AppShell, Breadcrumb, Button, Command, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, Navbar, PageHeader, Sidebar, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem, SidebarToggle, SidebarTrigger} from '@monoline/react';
 
 const Icon = ({d}: {d: string}) => (
@@ -210,7 +233,7 @@ const sidebar = (
   </Sidebar>
 );
 
-const navbar = (
+const navbar = (run: (label: string) => void) => (
   <Navbar
     leading={<SidebarTrigger />}
     actions={
@@ -218,7 +241,7 @@ const navbar = (
         <Command
           shortcut="mod+j"
           title="Command palette"
-          items={actions}
+          items={actions.map((a) => ({...a, onSelect: () => run(a.label)}))}
           trigger={<Button size="sm">Search…</Button>}
         />
         <DropdownMenu>
@@ -247,10 +270,26 @@ const header = (
   />
 );
 
-<AppShell scroll="contained" style={height} navbar={navbar} sidebar={sidebar}>
+function Shell({style, aside, children}: {style: CSSProperties; aside?: ReactNode; children: ReactNode}) {
+  const [status, setStatus] = useState('');
+  return (
+    <AppShell
+      scroll="contained"
+      style={style}
+      navbar={navbar((label) => setStatus(`Ran: ${label}.`))}
+      sidebar={sidebar}
+      aside={aside}
+    >
+      {children}
+      <p role="status">{status}</p>
+    </AppShell>
+  );
+}
+
+<Shell style={height}>
   {header}
   <p>Your page goes here.</p>
-</AppShell>
+</Shell>
 ```
 
 A11y:
@@ -299,12 +338,12 @@ Source: https://monoline.prashantdasari.com/registry/area-chart.json
 
 ## Aspect ratio (aspect-ratio)
 Keep media or a placeholder at a fixed width-to-height ratio.
-Status: stable | Category: layout | Primitive: radix-ui/AspectRatio | Related: app-shell, box, container
+Status: stable | Category: layout | Related: app-shell, box, container
 Import: import {AspectRatio} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- ratio?: number
+- ratio?: number = 1 — Width divided by height, for example `16 / 9`. Default 1 (a square).
+- asChild?: boolean — Renders your child element as the content box instead of a div.
 
 Usage:
 ```tsx
@@ -368,14 +407,15 @@ Source: https://monoline.prashantdasari.com/registry/autocomplete.json
 
 ## Avatar (avatar)
 A person or thing as an image with an initials fallback.
-Status: stable | Category: data-display | Primitive: radix-ui/Avatar | Related: accordion, area-chart, avatar-group
+Status: stable | Category: data-display | Related: accordion, area-chart, avatar-group
 Import: import {Avatar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- asChild?: boolean — Renders your child element as the root. Kept from the Radix version; with no children allowed it renders nothing.
 - src?: string — Image URL. If it fails or is missing, the initials show.
 - name: string — The person's name. Used as the image alt text and to make initials; required so it always has a name.
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense rows or `lg`.
-- variant?: "line" | "solid" = 'solid' — `solid` (default) fills the circle; `line` draws only an outline.
+- variant?: "solid" | "line" = 'solid' — `solid` (default) fills the circle; `line` draws only an outline.
 
 Usage:
 ```tsx
@@ -390,7 +430,7 @@ import {Avatar} from '@monoline/react';
 
 A11y:
 - name is required: it is the image alt text and the fallback's accessible name.
-- The fallback shows while the image loads or if it fails.
+- The initials show (role=img, named by name) until the image has loaded, and stay if it fails; the server renders the initials.
 
 CSS classes: avatar, avatar-sm, avatar-lg, avatar-line, avatar-group, tag, stat, stat-value, stat-note
 Source: https://monoline.prashantdasari.com/registry/avatar.json
@@ -401,8 +441,9 @@ Status: stable | Category: data-display | Related: avatar
 Import: import {AvatarGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the group, for example "Project members".
 - max?: number = 4 — Show at most this many avatars, then "+N".
+- aria-label?: string — Defines a string value that labels the current element. Names the group, for example "Project members". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -754,7 +795,7 @@ Props (name: type = default, ? means optional):
 - description?: ReactNode — Optional muted supporting text under the title.
 - actions?: ReactNode — Buttons or links. Make one of them the solid Button.
 - media?: ReactNode — An image, screenshot or illustration shown beside (wide) or below (narrow) the copy.
-- align?: "center" | "start" = 'start' — `start` (default) left-aligns the copy; `center` centres it.
+- align?: "start" | "center" = 'start' — `start` (default) left-aligns the copy; `center` centres it.
 - headingLevel?: 1 | 2 | 3 = 1 — Outline level of the title. A hero is usually the page's h1.
 
 Usage:
@@ -797,7 +838,7 @@ Props (name: type = default, ? means optional):
 - title?: ReactNode = 'Sign in' — Heading of the form. Default "Sign in".
 - description?: ReactNode — Optional muted line under the heading.
 - submitLabel?: ReactNode = 'Sign in' — Text of the submit button. Default "Sign in".
-- onSubmit?: ((values: LoginValues) => void) — Called with the values once they pass validation.
+- onSubmit: (values: LoginValues) => void — Called with the values once they pass validation. Required: without it the submit button is not rendered, since the form has nowhere to send the values (ADR 0019).
 - loading?: boolean — Shows a spinner on the submit button while you sign in.
 - footer?: ReactNode — Links under the form: forgot password, create an account.
 - messages?: Partial<{ email: string; emailInvalid: string; password: string; }> — Replace the validation messages (translate them, or change the tone).
@@ -805,17 +846,29 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockLogin, Link} from '@monoline/react';
 
-<BlockLogin
-  description="Use the email you signed up with."
-  footer={
+function SignIn() {
+  const [status, setStatus] = useState('');
+  return (
     <>
-      <Link href="#">Forgot your password?</Link>
-      <Link href="#">Create an account</Link>
+      <BlockLogin
+        description="Use the email you signed up with."
+        footer={
+          <>
+            <Link href="#">Forgot your password?</Link>
+            <Link href="#">Create an account</Link>
+          </>
+        }
+        onSubmit={({email}) => setStatus(`Signed in as ${email}.`)}
+      />
+      <p role="status">{status}</p>
     </>
-  }
-/>
+  );
+}
+
+<SignIn />
 ```
 
 A11y:
@@ -835,47 +888,59 @@ Import: import {BlockPricing} from '@monoline/react'
 Props (name: type = default, ? means optional):
 - title: ReactNode — Section heading shown above the tiers.
 - description?: ReactNode — Optional muted line under the heading.
-- tiers: PricingTier[] — The plans to compare, each with a name, monthly and yearly price, features and a call to action.
 - defaultInterval?: PricingInterval = 'monthly' — Start on yearly billing.
 - labels?: Partial<{ monthly: string; yearly: string; switcher: string; period: Record<PricingInterval, string>; highlight: string; }> — Overrides for the built-in English texts (Monthly, Yearly, Billing period, Popular, / month, / year); use it to translate.
 - renderLink?: RenderLink — Renders a tier's link (the ones with `href`), so a client router can handle the click. Default a plain `<a href>`.
-- onSelect?: ((tier: PricingTier, interval: PricingInterval) => void) — Called when a tier's button (one without `href`) is pressed.
 - headingLevel?: 1 | 2 | 3 | 4 | 5 = 2 — Outline level of the section title, 1 to 5. Default 2; each tier name is one level lower.
+- tiers: PricingTier[] | (PricingTier & { href: string; })[] — The plans to compare, each with a name, monthly and yearly price, features and a call to action.
+- onSelect?: ((tier: PricingTier, interval: PricingInterval) => void) — Called when a tier's button (one without `href`) is pressed. Required unless every tier has `href`; a tier with neither renders no button. Not needed when every tier links out with `href`.
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockPricing} from '@monoline/react';
 
-<BlockPricing
-  title="Simple pricing"
-  description="Switch to yearly for two months free."
-  tiers={[
-    {
-      name: 'Free',
-      description: 'For trying it out.',
-      price: {monthly: '$0', yearly: '$0'},
-      features: ['One project', 'Community support'],
-      ctaLabel: 'Start free',
-      href: '#',
-    },
-    {
-      name: 'Team',
-      description: 'For small teams.',
-      price: {monthly: '$12', yearly: '$120'},
-      features: ['Unlimited projects', 'Email support', 'Shared themes'],
-      ctaLabel: 'Choose Team',
-      highlighted: true,
-    },
-    {
-      name: 'Scale',
-      description: 'For larger groups.',
-      price: {monthly: '$48', yearly: '$480'},
-      features: ['Everything in Team', 'Single sign-on', 'Priority support'],
-      ctaLabel: 'Talk to us',
-      href: '#',
-    },
-  ]}
-/>
+function Plans() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <BlockPricing
+        onSelect={(tier, interval) => setStatus(`Chose ${String(tier.name)}, billed ${interval}.`)}
+        title="Simple pricing"
+        description="Switch to yearly for two months free."
+        tiers={[
+          {
+            name: 'Free',
+            description: 'For trying it out.',
+            price: {monthly: '$0', yearly: '$0'},
+            features: ['One project', 'Community support'],
+            ctaLabel: 'Start free',
+            href: '#',
+          },
+          {
+            name: 'Team',
+            description: 'For small teams.',
+            price: {monthly: '$12', yearly: '$120'},
+            features: ['Unlimited projects', 'Email support', 'Shared themes'],
+            ctaLabel: 'Choose Team',
+            highlighted: true,
+          },
+          {
+            name: 'Scale',
+            description: 'For larger groups.',
+            price: {monthly: '$48', yearly: '$480'},
+            features: ['Everything in Team', 'Single sign-on', 'Priority support'],
+            ctaLabel: 'Talk to us',
+            href: '#',
+          },
+        ]}
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<Plans />
 ```
 
 A11y:
@@ -898,60 +963,72 @@ Props (name: type = default, ? means optional):
 - sections: SettingsSection[] — The groups of settings; each has a `legend`, optional `description` and a list of switch or select `items`.
 - saveLabel?: ReactNode = 'Save changes' — Text of the submit button. Default "Save changes".
 - resetLabel?: ReactNode = 'Reset' — Text of the button that restores the initial values. Default "Reset".
-- onSubmit?: ((values: Record<string, string | boolean>) => void) — Called with every control's value: switches are `true` or `false`, selects their value.
+- onSubmit: (values: Record<string, string | boolean>) => void — Called with every control's value: switches are `true` or `false`, selects their value. Required: without it the save button is not rendered (ADR 0019).
 - loading?: boolean — Shows a spinner on the save button while you save.
 - headingLevel?: 1 | 2 | 3 = 1 — Outline level of the title, 1 to 3. Default 1.
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockSettingsForm} from '@monoline/react';
 
-<BlockSettingsForm
-  title="Settings"
-  description="Changes apply to your account."
-  sections={[
-    {
-      legend: 'Notifications',
-      description: 'Choose what we email you.',
-      items: [
-        {
-          kind: 'switch',
-          name: 'product',
-          label: 'Product updates',
-          hint: 'About once a month.',
-          defaultChecked: true,
-        },
-        {kind: 'switch', name: 'digest', label: 'Weekly digest'},
-      ],
-    },
-    {
-      legend: 'Display',
-      items: [
-        {
-          kind: 'select',
-          name: 'theme',
-          label: 'Theme',
-          options: [
-            {value: 'warm', label: 'Warm'},
-            {value: 'dark', label: 'Dark'},
-            {value: 'midnight', label: 'Midnight'},
-          ],
-          defaultValue: 'warm',
-        },
-        {
-          kind: 'select',
-          name: 'density',
-          label: 'Density',
-          hint: 'Compact fits more rows.',
-          options: [
-            {value: 'comfortable', label: 'Comfortable'},
-            {value: 'compact', label: 'Compact'},
-          ],
-        },
-      ],
-    },
-  ]}
-/>
+function Settings() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <BlockSettingsForm
+        onSubmit={(values) => setStatus(`Saved: ${Object.keys(values).length} settings.`)}
+        title="Settings"
+        description="Changes apply to your account."
+        sections={[
+          {
+            legend: 'Notifications',
+            description: 'Choose what we email you.',
+            items: [
+              {
+                kind: 'switch',
+                name: 'product',
+                label: 'Product updates',
+                hint: 'About once a month.',
+                defaultChecked: true,
+              },
+              {kind: 'switch', name: 'digest', label: 'Weekly digest'},
+            ],
+          },
+          {
+            legend: 'Display',
+            items: [
+              {
+                kind: 'select',
+                name: 'theme',
+                label: 'Theme',
+                options: [
+                  {value: 'warm', label: 'Warm'},
+                  {value: 'dark', label: 'Dark'},
+                  {value: 'midnight', label: 'Midnight'},
+                ],
+                defaultValue: 'warm',
+              },
+              {
+                kind: 'select',
+                name: 'density',
+                label: 'Density',
+                hint: 'Compact fits more rows.',
+                options: [
+                  {value: 'comfortable', label: 'Comfortable'},
+                  {value: 'compact', label: 'Compact'},
+                ],
+              },
+            ],
+          },
+        ]}
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<Settings />
 ```
 
 A11y:
@@ -960,7 +1037,7 @@ A11y:
 - Selects are native and labelled.
 
 CSS classes: form, form-errors, form-errors-title, form-actions, fieldset, fieldset-legend, checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group, field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row, btn, btn-solid, btn-line, btn-danger, btn-ghost, btn-sm, btn-lg, btn-block, spinner, skeleton, skeleton-block, skeleton-hatch, heading, heading-display, heading-xl, heading-lg, heading-md, heading-sm, text, text-full, text-xs, text-sm, text-md, text-lg, text-muted, text-danger, text-success, text-ok, text-warning, text-accent, text-truncate, block-settings, block-settings-head, block-settings-row
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal; data-valid: true
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal; data-valid: true
 Source: https://monoline.prashantdasari.com/registry/block-settings-form.json
 
 ## Sign-up block (block-signup)
@@ -972,7 +1049,7 @@ Props (name: type = default, ? means optional):
 - title?: ReactNode = 'Create your account' — Heading of the form. Default "Create your account".
 - description?: ReactNode — Optional muted line under the heading.
 - submitLabel?: ReactNode = 'Create account' — Text of the submit button. Default "Create account".
-- onSubmit?: ((values: SignupValues) => void) — Called with the values once they pass validation.
+- onSubmit: (values: SignupValues) => void — Called with the values once they pass validation. Required: without it the submit button is not rendered, since the form has nowhere to send the values (ADR 0019).
 - loading?: boolean — Shows a spinner on the submit button while you sign in.
 - footer?: ReactNode — Links under the form: forgot password, create an account.
 - messages?: Partial<{ name: string; email: string; emailInvalid: string; password: string; passwordShort: string; }> — Replace the validation messages (translate them, or change the tone).
@@ -981,16 +1058,28 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {BlockSignup, Link} from '@monoline/react';
 
-<BlockSignup
-  description="It takes a minute."
-  footer={
-    <span>
-      Already have an account? <Link href="#">Sign in</Link>
-    </span>
-  }
-/>
+function SignUp() {
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <BlockSignup
+        description="It takes a minute."
+        footer={
+          <span>
+            Already have an account? <Link href="#">Sign in</Link>
+          </span>
+        }
+        onSubmit={({email}) => setStatus(`Account created for ${email}.`)}
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<SignUp />
 ```
 
 A11y:
@@ -1147,7 +1236,7 @@ Status: stable | Category: buttons | Related: shimmer-button, toggle
 Import: import {Button} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- variant?: "line" | "danger" | "solid" | "ghost" = 'solid' — Default `solid`: the one main action per view. `line` for the rest, `ghost` for inline links, `danger` for destructive.
+- variant?: "danger" | "solid" | "line" | "ghost" = 'solid' — Default `solid`: the one main action per view. `line` for the rest, `ghost` for inline links, `danger` for destructive.
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense toolbars and table rows, or `lg` for prominent calls to action. Same heights as Input and Select.
 - loading?: boolean = false — Shows a spinner, sets `aria-busy` and ignores clicks. The label stays so the width does not jump.
 - asChild?: boolean = false — Render the child element (a link, a router link) with the button styles instead of a `<button>`. With `disabled` the link gets `aria-disabled`, leaves the tab order and ignores clicks.
@@ -1178,7 +1267,8 @@ Status: stable | Category: buttons | Related: button
 Import: import {ButtonGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the group for assistive tech, for example "Text alignment".
+- aria-label?: string — Defines a string value that labels the current element. Names the group for assistive tech, for example "Text alignment". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -1290,7 +1380,8 @@ Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {Carousel} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the carousel, for example "Featured projects".
+- aria-label?: string — Defines a string value that labels the current element. Names the carousel, for example "Featured projects". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -1318,10 +1409,15 @@ Source: https://monoline.prashantdasari.com/registry/carousel.json
 
 ## Checkbox (checkbox)
 A box to turn one choice on or off, with an indeterminate state.
-Status: stable | Category: forms | Primitive: radix-ui/Checkbox | Related: field
+Status: stable | Category: forms | Related: field
 Import: import {Checkbox} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- checked?: CheckedState — The state, when you control it. Pair with `onCheckedChange`.
+- defaultChecked?: CheckedState = false — Starting state when uncontrolled. Default false.
+- onCheckedChange?: ((checked: CheckedState) => void) — Called with the new state when the user toggles the box, or a form reset restores it. A click on an indeterminate box turns it on.
+- required?: boolean — Inside a form, the checkbox blocks submit while off. Sets `aria-required`.
+- asChild?: boolean — Renders the checkbox's props onto its mark instead of a button. Kept from the Radix version; you rarely want it.
 - label?: ReactNode — Visible label. Without it, give the checkbox an `aria-label`.
 - invalid?: boolean — Marks the checkbox as having an error: sets `aria-invalid` and shows the error border.
 
@@ -1337,12 +1433,13 @@ import {Checkbox} from '@monoline/react';
 ```
 
 A11y:
-- role=checkbox; Space toggles; Tab focuses.
-- indeterminate is exposed as aria-checked=mixed.
+- A native button with role=checkbox; Space toggles, Enter does not; Tab focuses.
+- indeterminate is exposed as aria-checked=mixed; a click turns it on.
 - A visible label is clickable; without one, aria-label is required.
+- Inside a form a hidden checkbox submits name=value while checked, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal
 Source: https://monoline.prashantdasari.com/registry/checkbox.json
 
 ## Code block (code-block)
@@ -1382,15 +1479,21 @@ Source: https://monoline.prashantdasari.com/registry/code-block.json
 
 ## Collapsible (collapsible)
 Show or hide one region of content from a trigger.
-Status: stable | Category: data-display | Primitive: radix-ui/Collapsible | Related: accordion, area-chart, avatar
+Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {Collapsible} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- disabled?: boolean
-- defaultOpen?: boolean
-- open?: boolean
-- onOpenChange?: ((open: boolean) => void)
+CollapsibleProps:
+- open?: boolean — Whether the region is open, when you control it.
+- defaultOpen?: boolean = false — Whether the region starts open when uncontrolled. Default false.
+- onOpenChange?: ((open: boolean) => void) — Called with the new open state when the trigger is pressed.
+- disabled?: boolean — Disables the trigger. Default false.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
+CollapsibleTriggerProps:
+- asChild?: boolean — Renders the trigger's props onto its only child element instead of a `<button>`.
+CollapsibleContentProps:
+- forceMount?: true — Keeps the content mounted (and shown) while closed, for animation libraries that hide it themselves.
+- asChild?: boolean — Renders the content's props onto its only child element instead of a `<div>`.
 
 Usage:
 ```tsx
@@ -1409,8 +1512,9 @@ import {Button, Collapsible, CollapsibleContent, CollapsibleTrigger} from '@mono
 ```
 
 A11y:
-- The trigger is a button with aria-expanded and aria-controls.
+- The trigger is a button with aria-expanded, and aria-controls naming the content while it is open.
 - Space and Enter toggle it.
+- Closed content is found by Find in page where hidden=until-found is supported, and opens when found.
 
 CSS classes: collapsible-content
 Source: https://monoline.prashantdasari.com/registry/collapsible.json
@@ -1502,7 +1606,7 @@ Status: stable | Category: overlays | Primitive: native <dialog> | Related: dial
 Import: import {Command} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- items: CommandItem[] — The actions to list, each with an `id`, `label` and optional `group`, `keywords`, `hint`, `disabled` and `onSelect`.
+- items: CommandItem[] — The actions to list, each with an `id`, `label` and `onSelect`, and optional `group`, `keywords`, `hint` and `disabled`. An item without `onSelect` at runtime is not listed.
 - open?: boolean — Whether the palette is open when controlled. Pair with `onOpenChange`.
 - defaultOpen?: boolean = false — Whether the palette starts open when uncontrolled. Default false.
 - onOpenChange?: ((open: boolean) => void) — Called with the new open state when the palette opens or closes.
@@ -1515,9 +1619,10 @@ Props (name: type = default, ? means optional):
 
 Usage:
 ```tsx
+import {useState} from 'react';
 import {Command, type CommandItem} from '@monoline/react';
 
-const items: CommandItem[] = [
+const actions: Omit<CommandItem, 'onSelect'>[] = [
   {id: 'new', label: 'New file', group: 'File', hint: 'N'},
   {id: 'open', label: 'Open file', group: 'File', hint: 'O', keywords: ['browse']},
   {id: 'save', label: 'Save', group: 'File', hint: 'S'},
@@ -1526,15 +1631,26 @@ const items: CommandItem[] = [
   {id: 'help', label: 'Open help'},
 ];
 
-<Command
-  shortcut="mod+j"
-  items={items}
-  trigger={
-    <button type="button" className="btn btn-outline">
-      Open palette
-    </button>
-  }
-/>
+function Palette() {
+  const [status, setStatus] = useState('');
+  const items: CommandItem[] = actions.map((a) => ({...a, onSelect: () => setStatus(`Ran: ${a.label}.`)}));
+  return (
+    <>
+      <Command
+        shortcut="mod+j"
+        items={items}
+        trigger={
+          <button type="button" className="btn btn-line">
+            Open palette
+          </button>
+        }
+      />
+      <p role="status">{status}</p>
+    </>
+  );
+}
+
+<Palette />
 ```
 
 A11y:
@@ -1591,7 +1707,7 @@ Status: stable | Category: layout | Related: app-shell, aspect-ratio, box
 Import: import {Container} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- size?: "text" | "page" | "full" = 'page' — `text` is a reading column, `page` the widest main column, `full` no limit.
+- size?: "page" | "text" | "full" = 'page' — `text` is a reading column, `page` the widest main column, `full` no limit.
 - asChild?: boolean — Render the child (a `main`, `section`) with the container styles.
 
 Usage:
@@ -1708,7 +1824,7 @@ Props (name: type = default, ? means optional):
 - rowHeight?: number = 36 — Row height in px. Every row has the same height; that is what makes virtualising cheap. Default 36.
 - height?: string | number = 400 — Height of the scrolling grid, header included. Default 400.
 - overscan?: number = 5 — Extra rows rendered above and below the visible ones. Default 5.
-- selectionMode?: "none" | "single" | "multiple" = 'none' — Whether rows can be selected: `none` (default), `single` or `multiple`.
+- selectionMode?: "single" | "multiple" | "none" = 'none' — Whether rows can be selected: `none` (default), `single` or `multiple`.
 - selectedIds?: string[] — Controlled selected row ids. Pair with `onSelectedIdsChange`.
 - defaultSelectedIds?: string[] — Initially selected row ids when uncontrolled.
 - onSelectedIdsChange?: ((ids: string[]) => void) — Called with the new list of selected row ids.
@@ -1837,7 +1953,7 @@ A11y:
 - An empty result shows an empty state inside the table; pagination is a nav landmark of buttons.
 
 CSS classes: table-wrap, table, num, checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, crumbs, pager, steps, step, topbar, brand, topbar-nav, tab, tabpanel, empty, empty-icon, empty-title, empty-description, empty-actions, data-table-sort-btn, data-table-sort, data-table, data-table-check, data-table-footer
-Data attributes: data-state: checked | indeterminate | done | selected; data-orientation: horizontal; data-direction: desc
+Data attributes: data-state: checked | indeterminate | done | selected; data-orientation: vertical | horizontal; data-direction: desc
 Source: https://monoline.prashantdasari.com/registry/data-table.json
 
 ## Date picker (date-picker)
@@ -2257,8 +2373,8 @@ Import: import {Flex} from '@monoline/react'
 Props (name: type = default, ? means optional):
 - direction?: "row" | "column" | "row-reverse" | "column-reverse" = 'row' — Main axis: `row` (default), `column`, `row-reverse` or `column-reverse`.
 - wrap?: boolean — Lets children wrap onto new lines instead of shrinking. Default false.
-- align?: "center" | "start" | "end" | "stretch" | "baseline" — Cross-axis alignment (`align-items`): `start`, `center`, `end`, `stretch` or `baseline`.
-- justify?: "center" | "start" | "end" | "between" | "around" — Main-axis distribution (`justify-content`): `start`, `center`, `end`, `between` or `around`.
+- align?: "start" | "center" | "end" | "stretch" | "baseline" — Cross-axis alignment (`align-items`): `start`, `center`, `end`, `stretch` or `baseline`.
+- justify?: "start" | "center" | "end" | "between" | "around" — Main-axis distribution (`justify-content`): `start`, `center`, `end`, `between` or `around`.
 - gap?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 — Step on the spacing scale: 1 = --s1 up to 9.
 - inline?: boolean — `inline-flex` instead of `flex`.
 - asChild?: boolean — Render the child element (a `ul`, `nav`, `section`) with the flex styles instead of a `div`.
@@ -2474,8 +2590,9 @@ Status: stable | Category: buttons | Related: button
 Import: import {IconButton} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Required: what the button does, because there is no visible text.
 - children: ReactNode — An inline SVG with `currentColor` and `aria-hidden`.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
+- aria-label?: string — What the button does, because there is no visible text. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
 
 Usage:
 ```tsx
@@ -2626,11 +2743,12 @@ Source: https://monoline.prashantdasari.com/registry/kbd.json
 
 ## Label (label)
 The visible name of a form control.
-Status: stable | Category: forms | Primitive: radix-ui/Label | Related: autocomplete, calendar, checkbox
+Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {Label} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - required?: boolean — Adds a required marker. Pair with `required` on the control.
+- asChild?: boolean — Renders the label's props onto its only child element instead of a `<label>`.
 
 Usage:
 ```tsx
@@ -2646,6 +2764,7 @@ import {Label} from '@monoline/react';
 
 A11y:
 - A real <label>: clicking it focuses the control it names.
+- A double click on the label text does not select it, so clicking a label twice does not highlight words.
 - required adds a visual marker; set required on the control for assistive tech.
 
 CSS classes: field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt
@@ -3014,9 +3133,9 @@ Import: import {NotificationCenter} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - notifications: NotificationItem[] — The notifications, newest first. You own this list: update it in the callbacks below.
-- onMarkRead?: ((id: string) => void) — Called with the id when the user marks one notification as read. Hides that item's "Mark read" button once `read` is true.
-- onMarkAllRead?: (() => void) — Called when the user chooses "Mark all read". The button is disabled when nothing is unread.
-- onClear?: (() => void) — Called when the user chooses "Clear all". The button is disabled when the list is empty.
+- onMarkRead: (id: string) => void — Called with the id when the user marks one notification as read. Hides that item's "Mark read" button once `read` is true. Required: without it the buttons are not rendered (ADR 0019).
+- onMarkAllRead: () => void — Called when the user chooses "Mark all read". The button is disabled when nothing is unread. Required: without it the button is not rendered.
+- onClear: () => void — Called when the user chooses "Clear all". The button is disabled when the list is empty. Required: without it the button is not rendered.
 - label?: string = 'Notifications' — Name of the bell button and the panel. Default "Notifications".
 - emptyText?: string = "You're all caught up." — Shown when there are no notifications. Default "You're all caught up."
 
@@ -3169,7 +3288,6 @@ Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {OtpInput} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the group, for example "Verification code".
 - length?: number = 6 — Number of boxes, which is the length of the code. Default 6.
 - value?: string — The code typed so far when controlled. Pair with `onValueChange`.
 - defaultValue?: string = '' — The code typed at first when uncontrolled. Default empty.
@@ -3179,6 +3297,8 @@ Props (name: type = default, ? means optional):
 - disabled?: boolean — Disables every box.
 - name?: string — Form field name. A hidden input submits the whole code.
 - invalid?: boolean — Marks the boxes as having an error: sets `aria-invalid` and shows the error border.
+- aria-label?: string — Defines a string value that labels the current element. Names the group, for example "Verification code". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -3416,11 +3536,16 @@ Source: https://monoline.prashantdasari.com/registry/popover.json
 
 ## Progress (progress)
 How far along a task is, or that it is still working.
-Status: stable | Category: feedback | Primitive: radix-ui/Progress | Related: alert, empty-state, notification-center
+Status: stable | Category: feedback | Related: alert, empty-state, notification-center
 Import: import {Progress} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Accessible name. Required: a progress bar without one is meaningless to assistive tech.
+- value?: number | null = null — How far along, from 0 to `max`. Null or omitted means indeterminate; a value outside 0 to `max` is treated as null and logs an error.
+- max?: number = 100 — The value that means done. Default 100; zero, negative or NaN falls back to 100 and logs an error.
+- getValueLabel?: ((value: number, max: number) => string) = (n, of) => `${Math.round((n / of) * 100)}%` — Words the value for screen readers (`aria-valuetext`). Default: the rounded percentage, `"62%"`.
+- asChild?: boolean — Renders your child element as the bar. Kept from the Radix version; you rarely want it.
+- aria-label?: string — What is loading, for example "Uploading report". A progress bar without a name is meaningless to assistive tech. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -3433,8 +3558,8 @@ import {Progress} from '@monoline/react';
 ```
 
 A11y:
-- role=progressbar with aria-valuenow, aria-valuemin and aria-valuemax.
-- Indeterminate omits aria-valuenow.
+- role=progressbar with aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext (the percentage, or getValueLabel).
+- Indeterminate (no value, or one outside 0 to max) omits aria-valuenow and aria-valuetext.
 - aria-label is required.
 
 CSS classes: progress-bar, progress-fill
@@ -3443,11 +3568,28 @@ Source: https://monoline.prashantdasari.com/registry/progress.json
 
 ## Radio group (radio-group)
 Pick exactly one option from a short list.
-Status: stable | Category: forms | Primitive: radix-ui/RadioGroup | Related: autocomplete, calendar, checkbox
+Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {RadioGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+RadioGroupProps:
+- value?: string | null — The chosen value, when you control it. `null` or a value no item has means nothing is chosen.
+- defaultValue?: string — The value chosen at first when uncontrolled.
+- onValueChange?: ((value: string) => void) — Called with the value of the radio the user picks, or the first value again on form reset.
+- name?: string — Form field name; inside a form the chosen value is submitted under it.
+- form?: string — The id of a form elsewhere on the page to submit with, like the native `form` attribute.
+- required?: boolean = false — Inside a form, nothing chosen blocks submit. Sets `aria-required`. Default false.
+- disabled?: boolean = false — Disables every radio. Default false.
+- dir?: "ltr" | "rtl" — Text direction for the arrow keys; defaults to the surrounding `DirectionProvider`, else `ltr`.
+- orientation?: "horizontal" | "vertical" — `horizontal` uses Left/Right only, `vertical` Up/Down only; both when unset.
+- loop?: boolean = true — Arrow past the last radio wraps to the first. Default true.
+- asChild?: boolean — Renders the group's props onto its only child element instead of a `<div>`.
+RadioGroupItemProps:
+- value: string — The value this radio stands for; the group reports it when the radio is picked.
 - label?: ReactNode — Visible label shown next to the radio. Without it, give the item an `aria-label`.
+- checked?: boolean — Accepted for compatibility with the Radix version and ignored: the group's value decides.
+- required?: boolean = false — Accepted for compatibility with the Radix version and ignored: set `required` on the group.
+- asChild?: boolean — Renders the radio's props onto its dot instead of a button. Kept from the Radix version; you rarely want it.
 
 Usage:
 ```tsx
@@ -3460,12 +3602,14 @@ import {RadioGroup, RadioGroupItem} from '@monoline/react';
 ```
 
 A11y:
-- role=radiogroup with role=radio items; one Tab stop for the group.
-- Arrow keys move and select; Space selects the focused item.
+- role=radiogroup with role=radio items; one Tab stop for the group, already in the server HTML.
+- Arrow keys move and select, wrapping at the ends; Home and End jump; disabled radios are skipped; Space selects the focused item; Enter does not.
+- In RTL ArrowLeft moves forward; a horizontal group uses Left and Right only.
+- Inside a form each radio has a hidden radio input, so the chosen value submits under name, required blocks submit, and form reset restores the first value.
 - Give the group an accessible name with aria-label or aria-labelledby.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb, choice, choice-group
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal
 Source: https://monoline.prashantdasari.com/registry/radio-group.json
 
 ## Range calendar (range-calendar)
@@ -3509,7 +3653,6 @@ Status: stable | Category: forms | Related: autocomplete, calendar, checkbox
 Import: import {Rating} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the control, for example "Rate this article".
 - value?: number — The current score (0 to `max`) when controlled. Pair with `onValueChange`.
 - defaultValue?: number = 0 — The initial score when uncontrolled. Default 0.
 - onValueChange?: ((value: number) => void) — Called with the new score (1 to `max`, or 0 when `clearable` and the chosen star is clicked again) when the user picks a star.
@@ -3517,6 +3660,8 @@ Props (name: type = default, ? means optional):
 - readOnly?: boolean — Shows the score without letting anyone change it.
 - name?: string — Name of the underlying radio inputs, so the score submits with a native form. A unique name is generated if omitted.
 - clearable?: boolean = false — Lets a click on the chosen star clear the score back to 0. Default false.
+- aria-label?: string — Defines a string value that labels the current element. Names the control, for example "Rate this article". Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -3609,7 +3754,7 @@ A11y:
 - Pasted content is sanitized to a small tag allowlist; disabled and read-only set aria-disabled and aria-readonly and turn the toolbar off.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep, popover, menu-content, menu-item, menu-label, menu-indicator, menu-item-check, btn, btn-solid, btn-line, btn-danger, btn-ghost, btn-sm, btn-lg, btn-block, spinner, field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row, rte, rte-toolbar, rte-content, rte-link, rte-link-label, rte-link-error, rte-link-actions
-Data attributes: data-state: on; data-highlighted; data-disabled; data-variant: danger; data-valid: true; data-empty; data-readonly
+Data attributes: data-state: on; data-orientation: vertical; data-highlighted; data-disabled; data-variant: danger; data-valid: true; data-empty; data-readonly
 Source: https://monoline.prashantdasari.com/registry/rich-text-editor.json
 
 ## Rolling number (rolling-number)
@@ -3657,12 +3802,22 @@ Source: https://monoline.prashantdasari.com/registry/rolling-number.json
 
 ## Scroll area (scroll-area)
 A scrollable region with thin, themed scrollbars.
-Status: stable | Category: layout | Primitive: radix-ui/ScrollArea | Related: app-shell, aspect-ratio, box
+Status: stable | Category: layout | Related: direction-provider
 Import: import {ScrollArea} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- orientation?: "both" | "horizontal" | "vertical" = 'vertical' — Which scrollbars to render.
-- viewportProps?: Omit<Radix.ScrollAreaViewportProps & RefAttributes<HTMLDivElement>, "ref"> — Passed to the focusable viewport, e.g. a name for the region.
+ScrollAreaViewportProps:
+- nonce?: string — Nonce for the small `<style>` tag that hides the native scrollbars, for a Content Security Policy.
+- asChild?: boolean — Renders the viewport's props onto your only child element instead of a `<div>`; its children are measured.
+- disableImplicitContentElement?: boolean — Leaves out the `display: table` box around the content that the thumb size is measured from.
+- children?: ReactNode — Ignored: the ScrollArea's own children are the content.
+ScrollAreaProps:
+- orientation?: "horizontal" | "vertical" | "both" = 'vertical' — Which scrollbars to render.
+- viewportProps?: ScrollAreaViewportProps — Passed to the focusable viewport, e.g. a name for the region.
+- type?: Type = 'hover' — When the scrollbars show: `hover` (pointer over the area, default), `scroll` (while scrolling), `auto` (whenever the content overflows) or `always`.
+- scrollHideDelay?: number = 600 — How long, in ms, a `hover` or `scroll` scrollbar stays after the pointer leaves or scrolling stops. Default 600.
+- dir?: Dir — Text direction; in `rtl` the vertical bar sits on the left. Defaults to the surrounding `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the root's props onto its only child element instead of a `<div>`.
 
 Usage:
 ```tsx
@@ -3681,8 +3836,9 @@ import {ScrollArea} from '@monoline/react';
 ```
 
 A11y:
-- The viewport is focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.
-- Native scrolling semantics are preserved.
+- The viewport is native scrolling and focusable (tabindex 0) so keyboard users can scroll it; give it an aria-label when it holds standalone content.
+- Native scrolling semantics are preserved; the drawn scrollbars are not in the accessibility tree, as in Radix.
+- Dragging the thumb, pressing the track and the wheel over a bar scroll the viewport.
 
 CSS classes: scroll-area, scroll-viewport, scroll-bar, scroll-thumb
 Data attributes: data-orientation: vertical | horizontal
@@ -3713,7 +3869,7 @@ Source: https://monoline.prashantdasari.com/registry/scroll-progress.json
 
 ## Segmented control (segmented-control)
 Pick exactly one option from a short row, shown as joined segments.
-Status: stable | Category: buttons | Primitive: radix-ui/ToggleGroup | Related: toggle-group
+Status: stable | Category: buttons | Related: toggle-group, radio-group, tabs, direction-provider
 Import: import {SegmentedControl} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
@@ -3721,7 +3877,13 @@ Props (name: type = default, ? means optional):
 - value?: string — The selected segment's `value` when controlled. Pair with `onValueChange`.
 - defaultValue?: string — The segment selected at first when uncontrolled. Defaults to the first option.
 - onValueChange?: ((value: string) => void) — Called with the new segment's `value` when the user picks a different one.
-- aria-label: string — Names the control, for example "View".
+- disabled?: boolean = false — Disables every segment. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between segments and the control is one Tab stop. False makes every segment its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last segment wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- asChild?: boolean — Renders the control's props onto its only child instead of a `div`. Kept from the Radix version; you rarely want it.
+- aria-label?: string — Names the control, for example "View". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -3739,7 +3901,8 @@ import {SegmentedControl} from '@monoline/react';
 ```
 
 A11y:
-- A named radio group; arrow keys move and select, Home and End jump.
+- A named radiogroup of radio buttons (aria-checked, data-state on or off).
+- One Tab stop (the selected segment); arrow keys move focus and wrap, Home and End jump, disabled segments are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter select.
 - One option is always selected: pressing the active one does nothing.
 
 CSS classes: segmented, segment
@@ -3766,7 +3929,7 @@ SelectTriggerProps:
 - size?: "sm" | "md" | "lg" = 'md' — `md` (default), `sm` for dense layouts or `lg` for prominent forms. Heights match Button, Input and Select at each size.
 - invalid?: boolean — Marks the control invalid (`aria-invalid`). A surrounding Field sets this from its `error`.
 SelectContentProps:
-- position?: "item-aligned" | "popper" — Accepted for compatibility with earlier versions; the list is always positioned against the trigger.
+- position?: "item-aligned" | "popper" — Ignored: the list is always positioned against the trigger.
 SelectItemProps:
 - value: string — The value reported by `onValueChange` when this item is chosen. Must be non-empty.
 - disabled?: boolean — Makes the item unselectable and skipped by the keyboard.
@@ -3797,7 +3960,7 @@ import {Field, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, Sele
 A11y:
 - Trigger is role=combobox with aria-expanded; the list is role=listbox with option items.
 - Arrow keys, Home, End and type-ahead move; Enter selects; Escape closes.
-- Inside a Field it is labelled by the Field's label.
+- Inside a Field it is labelled by the Field's label, described by its hint and error, and a required Field sets aria-required.
 
 CSS classes: select-trigger, select-content, select-item, select-label, input-sm, input-lg
 Data attributes: data-placeholder; data-state: open; data-highlighted; data-disabled; data-invalid
@@ -3805,13 +3968,13 @@ Source: https://monoline.prashantdasari.com/registry/select.json
 
 ## Separator (separator)
 A thin rule between groups.
-Status: stable | Category: layout | Primitive: radix-ui/Separator | Related: app-shell, aspect-ratio, box
+Status: stable | Category: layout | Related: app-shell, aspect-ratio, box
 Import: import {Separator} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- orientation?: Orientation = 'horizontal' — Either `vertical` or `horizontal`. Defaults to `horizontal`.
-- decorative?: boolean = true — Whether or not the component is purely decorative. When true, accessibility-related attributes are updated so that the rendered element is removed from the accessibility tree.
+- orientation?: "horizontal" | "vertical" — `horizontal` (default) or `vertical`. Sets `data-orientation`, and `aria-orientation` when vertical and not decorative.
+- decorative?: boolean = true — Hides the rule from assistive tech (`role="none"`). Default true; pass false when it really divides content.
+- asChild?: boolean — Renders your child element (an `<hr>`, say) with the separator's props.
 
 Usage:
 ```tsx
@@ -3831,7 +3994,8 @@ import {Separator} from '@monoline/react';
 
 A11y:
 - Decorative by default: role=none so screen readers skip it.
-- With decorative=false it is role=separator with aria-orientation.
+- With decorative=false it is role=separator; vertical ones add aria-orientation=vertical.
+- data-orientation is set either way.
 
 CSS classes: separator
 Data attributes: data-orientation: horizontal | vertical
@@ -3861,7 +4025,7 @@ Source: https://monoline.prashantdasari.com/registry/shimmer-button.json
 
 ## Sidebar (sidebar)
 A collapsible navigation sidebar with groups, icons and a mobile drawer.
-Status: beta | Category: navigation | Primitive: radix-ui/Slot | Related: drawer, tooltip, button, icon-button
+Status: beta | Category: navigation | Related: drawer, tooltip, button, icon-button
 Import: import {Sidebar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
@@ -4013,8 +4177,9 @@ Props (name: type = default, ? means optional):
 - value?: number | [number, number] — A number for one thumb, or [low, high] for a range.
 - defaultValue?: number | [number, number] — The starting value when uncontrolled: a number for one thumb or `[low, high]` for a range. Default 0.
 - onValueChange?: ((value: number[]) => void) — Called with an array holding the value of each thumb while the user drags or uses the keyboard.
-- aria-label: string — Accessible name of the slider. For a range, each thumb gets this name followed by "minimum" or "maximum" (see `labels`).
 - labels?: { minimum?: string | undefined; maximum?: string | undefined; } — Words added to the name of a range's two thumbs, for other languages. Defaults "minimum" and "maximum".
+- aria-label?: string — Names the slider. For a range, each thumb gets this name followed by "minimum" or "maximum" (see `labels`). Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -4032,7 +4197,7 @@ A11y:
 - aria-label is required; a range labels its thumbs minimum and maximum.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group, range, progress
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/slider.json
 
 ## Sortable list (sortable-list)
@@ -4041,11 +4206,12 @@ Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {SortableList} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Required: names the list.
 - value?: SortableItem[] — The items in their current order when controlled. Pair with `onValueChange`.
 - defaultValue?: SortableItem[] = [] — The items in their starting order when uncontrolled.
 - onValueChange?: ((items: SortableItem[]) => void) — Called with the new order when the user drops an item in a new place. Not called for a cancelled move or a drop where it started.
 - orientation?: "horizontal" | "vertical" = 'vertical' — `vertical` (default) moves with ArrowUp and ArrowDown; `horizontal` lays the items in a row and moves with ArrowLeft and ArrowRight.
+- aria-label?: string — Defines a string value that labels the current element. Names the list. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -4163,8 +4329,8 @@ Import: import {Stack} from '@monoline/react'
 Props (name: type = default, ? means optional):
 - direction?: "row" | "column" = 'column' — `column` (default) stacks children vertically; `row` lays them out horizontally.
 - gap?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 = 3 — Step on the spacing scale: 1 = --s1 (4px) up to 9.
-- align?: "center" | "start" | "end" | "stretch" — Cross-axis alignment (`align-items`): `start`, `center`, `end` or `stretch`.
-- justify?: "center" | "start" | "end" | "between" — Main-axis distribution (`justify-content`): `start`, `center`, `end` or `between`.
+- align?: "start" | "center" | "end" | "stretch" — Cross-axis alignment (`align-items`): `start`, `center`, `end` or `stretch`.
+- justify?: "start" | "center" | "end" | "between" — Main-axis distribution (`justify-content`): `start`, `center`, `end` or `between`.
 - wrap?: boolean — Lets children wrap onto new lines. Useful with `direction="row"`. Default false.
 
 Usage:
@@ -4241,10 +4407,15 @@ Source: https://monoline.prashantdasari.com/registry/stepper.json
 
 ## Switch (switch)
 An on/off setting that takes effect immediately.
-Status: stable | Category: forms | Primitive: radix-ui/Switch | Related: field
+Status: stable | Category: forms | Related: field
 Import: import {Switch} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+- checked?: boolean — On or off, when you control it. Pair with `onCheckedChange`.
+- defaultChecked?: boolean = false — Starting state when uncontrolled. Default false.
+- onCheckedChange?: ((checked: boolean) => void) — Called with the new state when the user toggles the switch, or a form reset restores it.
+- required?: boolean — Inside a form, the switch blocks submit while off. Sets `aria-required`.
+- asChild?: boolean — Renders the switch's props onto its thumb instead of a button; kept from the Radix version.
 - label?: ReactNode — Visible label. Without it, give the switch an `aria-label`.
 - invalid?: boolean — Marks the switch as having an error: sets `aria-invalid` and `data-invalid`.
 
@@ -4260,11 +4431,12 @@ import {Switch} from '@monoline/react';
 ```
 
 A11y:
-- role=switch with aria-checked; Space and Enter toggle.
+- A native button with role=switch and aria-checked; Space and Enter toggle.
 - A visible label is clickable; without one, aria-label is required.
+- Inside a form a hidden checkbox submits name=value while on, makes required block submit, and form reset restores the first state.
 
 CSS classes: checkbox, radio, sw, checkbox-mark, radio-dot, radio-group, sw-thumb
-Data attributes: data-state: checked | indeterminate; data-orientation: horizontal
+Data attributes: data-state: checked | indeterminate; data-orientation: vertical | horizontal
 Source: https://monoline.prashantdasari.com/registry/switch.json
 
 ## Table (table)
@@ -4315,17 +4487,30 @@ Source: https://monoline.prashantdasari.com/registry/table.json
 
 ## Tabs (tabs)
 Switch between related views in the same place.
-Status: stable | Category: navigation | Primitive: radix-ui/Tabs | Related: accordion, toggle-group
+Status: stable | Category: navigation | Related: accordion, toggle-group, direction-provider
 Import: import {Tabs} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- defaultValue?: string — The value of the tab to select by default, if uncontrolled
-- dir?: Direction — The direction of navigation between toolbar items.
-- asChild?: boolean
-- value?: string — The value for the selected tab, if controlled
-- onValueChange?: ((value: string) => void) — A function called when a new tab is selected
-- orientation?: Orientation — The orientation the tabs are layed out. Mainly so arrow navigation is done accordingly (left & right vs. up & down)
-- activationMode?: ActivationMode — Whether a tab is activated automatically or manually.
+TabsProps:
+- value?: string — The selected tab's `value` when controlled. Pair with `onValueChange`.
+- defaultValue?: string — The tab selected at first when uncontrolled.
+- onValueChange?: ((value: string) => void) — Called with the new tab's `value` when the user selects it.
+- orientation?: "horizontal" | "vertical" = 'horizontal' — `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down).
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next tab. Defaults to the `DirectionProvider`, else `ltr`.
+- activationMode?: "manual" | "automatic" — `automatic` (the default) selects a tab when it gets focus; `manual` waits for Enter, Space or a click.
+- asChild?: boolean — Renders the root's props onto its only child instead of a `div`.
+TabsListProps:
+- loop?: boolean — Arrow past the last tab wraps to the first, and back. Default true.
+- asChild?: boolean — Renders the list's props onto its only child instead of a `div`.
+- aria-label?: string — What the tabs are about, for example "Account settings". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
+TabsTriggerProps:
+- value: string — Matches the `value` of the `TabsContent` this tab shows.
+- asChild?: boolean — Renders the tab's props onto its only child instead of a `button`.
+TabsContentProps:
+- value: string — Matches the `value` of the `TabsTrigger` that shows this panel.
+- forceMount?: true — Keeps the panel's content mounted and visible while inactive, for your own show/hide (style `[data-state="inactive"]`).
+- asChild?: boolean — Renders the panel's props onto its only child instead of a `div`.
 
 Usage:
 ```tsx
@@ -4344,8 +4529,10 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '@monoline/react';
 ```
 
 A11y:
-- role=tablist, tab and tabpanel with aria-selected and aria-controls.
-- Arrow keys move between tabs, Home and End jump; only the active tab is a Tab stop.
+- role=tablist, tab and tabpanel with aria-selected, aria-controls, aria-labelledby and aria-orientation.
+- One Tab stop (the active tab); arrow keys move between tabs and wrap, Home and End jump, disabled tabs are skipped; ArrowLeft and ArrowRight swap in rtl; vertical tabs use ArrowUp and ArrowDown.
+- Selection follows focus; with activationMode="manual" arrows only move focus and Enter or Space selects.
+- Tab from the tab list goes to the panel, which is focusable.
 - Give the list an accessible name with aria-label.
 
 CSS classes: tabs-root, tabs-list, tabs-trigger, tabs-content, crumbs, pager, steps, step, topbar, brand, topbar-nav, tab, tabpanel
@@ -4485,7 +4672,7 @@ import {Textarea} from '@monoline/react';
 ```
 
 A11y:
-- Native <textarea>.
+- Native <textarea>: Tab focuses, Enter adds a new line, autofill and spellcheck are the browser's.
 - Inside a Field it is labelled and described automatically; invalid sets aria-invalid.
 
 CSS classes: field, field-hint, input, select, textarea, input-sm, input-lg, input-wrap, input-end, input-bare, switch, setting, seg, muted, seg-opt, field-error, field-ok, input-group, input-affix, field-required, form-row
@@ -4645,11 +4832,11 @@ Import: import {Toast} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - onPause?: (() => void)
+- open?: boolean
+- defaultOpen?: boolean
+- onOpenChange?: ((open: boolean) => void)
 - asChild?: boolean
 - type?: ToastType
-- defaultOpen?: boolean
-- open?: boolean
-- onOpenChange?: ((open: boolean) => void)
 - duration?: number — Time in milliseconds that toast should remain visible for. Overrides value given to `ToastProvider`.
 - onEscapeKeyDown?: ((event: KeyboardEvent) => void)
 - onResume?: (() => void)
@@ -4702,7 +4889,7 @@ Import: import {Toaster} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 - limit?: number = 3 — Most toasts shown at once. Older ones wait out of sight and return when there is room. Default 3.
-- position?: "center" | "start" | "end" = 'end' — Where the stack sits. `end` is the bottom corner at the end of the reading direction. Default "end".
+- position?: "start" | "center" | "end" = 'end' — Where the stack sits. `end` is the bottom corner at the end of the reading direction. Default "end".
 - label?: string = 'Notifications' — Names the region for screen readers. Default "Notifications".
 - dismissLabel?: string = 'Dismiss' — Text of each close button. Default "Dismiss".
 
@@ -4818,14 +5005,23 @@ Source: https://monoline.prashantdasari.com/registry/toc.json
 
 ## Toggle (toggle)
 A button that stays pressed or not.
-Status: stable | Category: buttons | Primitive: radix-ui/Toggle | Related: toggle-group
+Status: stable | Category: buttons | Related: toggle-group
 Import: import {Toggle} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- asChild?: boolean
-- pressed?: boolean — The controlled state of the toggle.
-- defaultPressed?: boolean — The state of the toggle when initially rendered. Use `defaultPressed` if you do not need to control the state of the toggle.
-- onPressedChange?: ((pressed: boolean) => void) — The callback that fires when the state of the toggle changes.
+ToggleBaseProps:
+- pressed?: boolean — Pressed or not, when you control it. Pair with `onPressedChange`.
+- defaultPressed?: boolean = false — Starting state when uncontrolled. Default false.
+- onPressedChange?: ((pressed: boolean) => void) — Called with the new state when the user presses the toggle.
+- asChild?: boolean — Renders the toggle's props onto its only child instead of a `button`.
+ToggleProps:
+- pressed?: boolean — Pressed or not, when you control it. Pair with `onPressedChange`.
+- defaultPressed?: boolean = false — Starting state when uncontrolled. Default false.
+- onPressedChange?: ((pressed: boolean) => void) — Called with the new state when the user presses the toggle.
+- asChild?: boolean — Renders the toggle's props onto its only child instead of a `button`. With `asChild`, the child element brings its own content and name.
+- children?: ReactNode — The toggle's visible text, which is also its name. An inline SVG with `currentColor` and `aria-hidden`, or other content without plain text.
+- aria-label?: string — Replaces the visible text as the name. Rarely needed. What the toggle does, because there is no visible text. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it.
 
 Usage:
 ```tsx
@@ -4839,29 +5035,63 @@ import {Toggle} from '@monoline/react';
 ```
 
 A11y:
-- A button with aria-pressed; Space and Enter toggle it.
+- A native button with aria-pressed and data-state on or off; Space and Enter toggle it.
 - Icon-only toggles need an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/toggle.json
 
 ## Toggle group (toggle-group)
 A row of toggles where one or several can be on.
-Status: stable | Category: buttons | Primitive: radix-ui/ToggleGroup | Related: toggle, tabs
+Status: stable | Category: buttons | Related: toggle, tabs, direction-provider
 Import: import {ToggleGroup} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- defaultValue?: string | string[] — The value of the item that is pressed when initially rendered. Use `defaultValue` if you do not need to control the state of a toggle group. The value of the items that are pressed when initially rendered. Use `defaultValue` if you do not need to control the state of a toggle group.
-- dir?: Direction
-- asChild?: boolean
-- type: "single" | "multiple"
-- value?: string | string[] — The controlled stateful value of the item that is pressed. The controlled stateful value of the items that are pressed.
-- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — The callback that fires when the value of the toggle group changes. The callback that fires when the state of the toggle group changes.
-- disabled?: boolean — Whether the group is disabled from user interaction.
-- orientation?: Orientation
-- rovingFocus?: boolean — Whether the group should maintain roving focus of its buttons.
-- loop?: boolean
+ToggleGroupBaseProps:
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupSingleProps:
+- type: "single" — One item at most is on.
+- value?: string — The pressed item's `value` (`''` for none) when controlled. Pair with `onValueChange`.
+- defaultValue?: string — The item pressed at first when uncontrolled. Default none.
+- onValueChange?: ((value: string) => void) — Called with the pressed item's `value`, or `''` when the user presses the active item again.
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupMultipleProps:
+- type: "multiple" — Any number of items can be on.
+- value?: string[] — The pressed items' values when controlled. Pair with `onValueChange`.
+- defaultValue?: string[] — The items pressed at first when uncontrolled. Default none.
+- onValueChange?: ((value: string[]) => void) — Called with the pressed items' values, in the order they were pressed.
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+ToggleGroupProps:
+- type: "single" | "multiple" — One item at most is on. Any number of items can be on.
+- value?: string | string[] — The pressed item's `value` (`''` for none) when controlled. Pair with `onValueChange`. The pressed items' values when controlled. Pair with `onValueChange`.
+- defaultValue?: string | string[] — The item pressed at first when uncontrolled. Default none. The items pressed at first when uncontrolled. Default none.
+- onValueChange?: ((value: string) => void) | ((value: string[]) => void) — Called with the pressed item's `value`, or `''` when the user presses the active item again. Called with the pressed items' values, in the order they were pressed.
+- disabled?: boolean = false — Disables every item. Default false.
+- rovingFocus?: boolean = true — Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true.
+- loop?: boolean — Arrow past the last item wraps to the first, and back. Default true.
+- orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
+- asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+- aria-label?: string — Names the group, for example "Text alignment". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
+ToggleGroupItemProps:
+- value: string | (readonly string[] & string) — This item's value in the group's `value`.
 
 Usage:
 ```tsx
@@ -4875,21 +5105,36 @@ import {ToggleGroup, ToggleGroupItem} from '@monoline/react';
 ```
 
 A11y:
-- single type is role=radiogroup with radio items; multiple type is a group of toggle buttons.
-- Arrow keys move focus between items; Space and Enter toggle.
+- single type is role=radiogroup with radio items (aria-checked); multiple type is role=toolbar with aria-pressed buttons.
+- One Tab stop (the pressed item, else the first); arrow keys move focus and wrap, Home and End jump, disabled items are skipped; ArrowLeft and ArrowRight swap in rtl. Space and Enter toggle.
+- rovingFocus={false} makes every item its own Tab stop.
 - Give the group an aria-label.
 
 CSS classes: slider, slider-track, slider-range, slider-thumb, toggle, toggle-group
-Data attributes: data-disabled; data-state: on
+Data attributes: data-disabled; data-state: on; data-orientation: horizontal | vertical
 Source: https://monoline.prashantdasari.com/registry/toggle-group.json
 
 ## Toolbar (toolbar)
 A row of related controls that share one tab stop and arrow-key movement.
-Status: stable | Category: buttons | Primitive: radix-ui/Toolbar | Related: button, button-group, copy-button
+Status: stable | Category: buttons | Related: direction-provider
 Import: import {Toolbar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Names the toolbar, for example "Text formatting".
+ToolbarProps:
+- orientation?: Orientation = 'horizontal' — `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down).
+- dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`.
+- loop?: boolean — Arrow past the last control wraps to the first, and back. Default true.
+- asChild?: boolean — Renders the toolbar's props onto its only child instead of a `div`.
+- aria-label?: string — Names the toolbar, for example "Text formatting". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
+ToolbarButtonProps:
+- asChild?: boolean — Renders the button's props onto its only child instead of a `button`.
+ToolbarLinkProps:
+- asChild?: boolean — Renders the link's props onto its only child instead of an `a`.
+ToolbarSeparatorProps:
+- decorative?: boolean — Purely visual: `role="none"` instead of `separator`. Default false.
+- orientation?: Orientation = 'horizontal' — Defaults to across the toolbar: `vertical` in a horizontal toolbar and the other way round.
+- asChild?: boolean — Renders the separator's props onto its only child instead of a `div`.
 
 Usage:
 ```tsx
@@ -4905,11 +5150,12 @@ import {Toolbar, ToolbarButton, ToolbarSeparator} from '@monoline/react';
 ```
 
 A11y:
-- role="toolbar" with a required name; one Tab stop, arrow keys move between controls.
+- role="toolbar" with a required name and aria-orientation; one Tab stop, arrow keys move between controls and wrap, disabled controls are skipped, ArrowLeft and ArrowRight swap in rtl.
 - Home and End jump to the first and last control.
+- Space follows a ToolbarLink; separators are role=separator across the toolbar, or role=none when decorative.
 
 CSS classes: toolbar, toolbar-item, toolbar-sep
-Data attributes: data-state: on
+Data attributes: data-state: on; data-orientation: vertical
 Source: https://monoline.prashantdasari.com/registry/toolbar.json
 
 ## Tooltip (tooltip)
@@ -5026,7 +5272,8 @@ Props (name: type = default, ? means optional):
 - expanded?: string[] — Open branches. Controlled with `expanded` + `onExpandedChange`, or uncontrolled with `defaultExpanded`.
 - defaultExpanded?: string[] = [] — Ids of the branches open at first when uncontrolled. Default none.
 - onExpandedChange?: ((ids: string[]) => void) — Called with the full list of open branch ids when the user opens or closes a branch.
-- aria-label: string — Required: names the tree.
+- aria-label?: string — Defines a string value that labels the current element. Names the tree. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -5164,12 +5411,13 @@ Status: stable | Category: data-display | Related: accordion, area-chart, avatar
 Import: import {VirtualList} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Required: names the list for screen readers.
 - count: number — How many rows the whole list has, rendered or not.
 - itemHeight: number — Height of every row in pixels. All rows share it.
 - height: number — Height of the scrolling window in pixels.
 - overscan?: number = 4 — Extra rows rendered above and below the visible ones, so fast scrolling shows no blanks. Default 4.
 - renderItem: (index: number) => ReactNode — Returns the content of row `index`. Only called for rows in or near the window.
+- aria-label?: string — Defines a string value that labels the current element. Names the list for screen readers. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — Identifies the element (or elements) that labels the current element. The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx

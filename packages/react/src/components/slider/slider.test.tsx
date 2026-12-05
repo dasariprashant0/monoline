@@ -35,3 +35,27 @@ describe('Slider', () => {
     expect(screen.getByRole('slider', {name: 'Preis Maximum'})).toBeInTheDocument();
   });
 });
+
+describe('Slider name (ADR 0019)', () => {
+  it('names one thumb from aria-labelledby', () => {
+    render(
+      <>
+        <span id="vol">Volume</span>
+        <Slider aria-labelledby="vol" defaultValue={5} />
+      </>,
+    );
+    expect(screen.getByRole('slider', {name: 'Volume'})).toBeTruthy();
+  });
+  it('names each range thumb from aria-labelledby plus its word', () => {
+    render(
+      <>
+        <span id="price">Price</span>
+        <Slider aria-labelledby="price" defaultValue={[2, 8]} labels={{minimum: 'from', maximum: 'to'}} />
+      </>,
+    );
+    expect(screen.getByRole('slider', {name: 'Price from'})).toBeTruthy();
+    expect(screen.getByRole('slider', {name: 'Price to'})).toBeTruthy();
+    // @ts-expect-error a Slider needs aria-label or aria-labelledby
+    expect(<Slider defaultValue={5} />).toBeTruthy();
+  });
+});

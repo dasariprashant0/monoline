@@ -100,5 +100,5 @@ Dependencies, used only in `examples/styling-poc/package.json` (not a workspace,
 
 ## Action items
 
-1. [ ] M3: a variant check in `npm run check` for every component, from the prototype `examples/styling-poc/scripts/variant-check.ts`: each value of a component's `variant`, `size` and `tone` unions (except its default) has a modifier class or `[data-*]` selector in its stylesheet. It will need the unions from the component types rather than a regex, and the prop-to-class mapping from `meta.json` or a convention.
+1. [x] M3: a variant check (done: `packages/react/scripts/check-variants.ts`, [ADR 0020](0020-variant-check.md)) in `npm run check` for every component, from the prototype `examples/styling-poc/scripts/variant-check.ts`: each value of a component's `variant`, `size` and `tone` unions (except its default) has a modifier class or `[data-*]` selector in its stylesheet. It will need the unions from the component types rather than a regex, and the prop-to-class mapping from `meta.json` or a convention.
 2. [ ] Add the row for 0015 to `docs/decisions/README.md` and `examples/styling-poc` to `examples/README.md` (lead).

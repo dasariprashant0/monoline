@@ -44,18 +44,25 @@
       "name": "IconButtonProps",
       "props": [
         {
-          "name": "aria-label",
-          "type": "string",
-          "optional": false,
-          "default": null,
-          "description": "Required: what the button does, because there is no visible text."
-        },
-        {
           "name": "children",
           "type": "ReactNode",
           "optional": false,
           "default": null,
           "description": "An inline SVG with `currentColor` and `aria-hidden`."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Identifies the element (or elements) that labels the current element.\nThe id of the element that names it. Use it instead of `aria-label` when a visible heading already says it."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What the button does, because there is no visible text. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set."
         }
       ]
     }
@@ -78,7 +85,7 @@
   "source": [
     {
       "path": "packages/react/src/components/icon-button/icon-button.tsx",
-      "content": "import {forwardRef} from 'react';\nimport {Button, type ButtonProps} from '../button';\nimport {cx} from '../../utils/cx';\n\nexport interface IconButtonProps extends Omit<ButtonProps, 'aria-label' | 'children'> {\n  /** Required: what the button does, because there is no visible text. */\n  'aria-label': string;\n  /** An inline SVG with `currentColor` and `aria-hidden`. */\n  children: React.ReactNode;\n}\n\n/** A square button for one icon. */\nexport const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(\n  {className, ...rest},\n  ref,\n) {\n  return <Button ref={ref} variant=\"line\" className={cx('btn-icon', className)} {...rest} />;\n});\n"
+      "content": "import {forwardRef} from 'react';\nimport {Button, type ButtonProps} from '../button';\nimport {cx} from '../../utils/cx';\n\ninterface IconButtonBase extends Omit<ButtonProps, 'aria-label' | 'children'> {\n  /** An inline SVG with `currentColor` and `aria-hidden`. */\n  children: React.ReactNode;\n}\n\n/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */\ntype Name =\n  | {\n      /** What the button does, because there is no visible text. Or pass `aria-labelledby` with the id of a visible heading. Required unless `aria-labelledby` is set. */\n      'aria-label': string;\n      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */\n      'aria-labelledby'?: string | undefined;\n    }\n  | {'aria-label'?: string | undefined; 'aria-labelledby': string};\n\nexport type IconButtonProps = IconButtonBase & Name;\n\n/** A square button for one icon. */\nexport const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(\n  {className, ...rest},\n  ref,\n) {\n  return <Button ref={ref} variant=\"line\" className={cx('btn-icon', className)} {...rest} />;\n});\n"
     },
     {
       "path": "packages/react/src/components/icon-button/index.ts",

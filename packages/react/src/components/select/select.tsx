@@ -143,7 +143,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
   {className, size = 'md', invalid, children, id, onClick, onKeyDown, disabled, ...rest},
   ref,
 ) {
-  const f = useFieldControl(),
+  const f = useFieldControl(rest),
     c = useSelectCtx();
   const off = disabled ?? c.disabled;
   return (
@@ -156,7 +156,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
       aria-controls={c.open ? c.listId : undefined}
       aria-autocomplete="none"
       id={id ?? f.id ?? c.triggerId}
-      aria-describedby={f['aria-describedby']}
+      aria-required={f.required}
       {...invalidAttrs(invalid || Boolean(f['aria-invalid']))}
       data-state={c.open ? 'open' : 'closed'}
       data-placeholder={c.value ? undefined : ''}
@@ -164,6 +164,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
       disabled={off}
       className={cx('select-trigger', size !== 'md' && `input-${size}`, className)}
       {...rest}
+      aria-describedby={f['aria-describedby'] ?? rest['aria-describedby']}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) c.setOpen(!c.open);
@@ -182,7 +183,10 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(f
 });
 
 export interface SelectContentProps extends HTMLAttributes<HTMLDivElement>, Placement {
-  /** Accepted for compatibility with earlier versions; the list is always positioned against the trigger. */
+  /**
+   * Ignored: the list is always positioned against the trigger.
+   * @deprecated Removed in 1.0 (ADR 0019).
+   */
   position?: 'item-aligned' | 'popper' | undefined;
 }
 

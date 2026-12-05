@@ -8,7 +8,7 @@
   "css": [
     {
       "path": "packages/css/src/components/slider.css",
-      "content": "/* Slider and toggle on Radix. */\n.slider { position: relative; display: flex; align-items: center; width: 100%; height: 20px; touch-action: none; user-select: none; }\n.slider-track { position: relative; flex: 1; height: 2px; background: var(--rule); }\n.slider-range { position: absolute; height: 100%; background: var(--foreground); }\n.slider-thumb { display: block; width: 14px; height: 14px; background: var(--foreground); border: 0; cursor: grab; }\n.slider[data-disabled] { opacity: var(--opacity-disabled); }\n.toggle { padding: var(--s2) var(--s4); border: 1px solid var(--rule); color: var(--muted); font-size: var(--text-sm); }\n.toggle:not([data-state=\"on\"]):hover:not(:disabled) { color: var(--foreground); border-color: var(--foreground); }\n.toggle[data-state=\"on\"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }\n.toggle:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }\n.toggle-group { display: inline-flex; gap: var(--s2); }\n/* Forced colours: the filled range and the unfilled track would both become the text colour. Fill with Highlight, draw the track as a dashed rule. */\n@media (forced-colors: active) {\n  .slider-track { background: transparent; border-block-start: 2px dashed GrayText; height: 0; }\n  .slider-range { background: Highlight; height: 4px; top: -3px; }\n}\n"
+      "content": "/* Slider on Radix; Toggle and ToggleGroup are Monoline's own. */\n.slider { position: relative; display: flex; align-items: center; width: 100%; height: 20px; touch-action: none; user-select: none; }\n.slider-track { position: relative; flex: 1; height: 2px; background: var(--rule); }\n.slider-range { position: absolute; height: 100%; background: var(--foreground); }\n.slider-thumb { display: block; width: 14px; height: 14px; background: var(--foreground); border: 0; cursor: grab; }\n.slider[data-disabled] { opacity: var(--opacity-disabled); }\n.toggle { padding: var(--s2) var(--s4); border: 1px solid var(--rule); color: var(--muted); font-size: var(--text-sm); }\n.toggle:not([data-state=\"on\"]):hover:not(:disabled) { color: var(--foreground); border-color: var(--foreground); }\n.toggle[data-state=\"on\"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }\n.toggle:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }\n.toggle-group { display: inline-flex; gap: var(--s2); }\n.toggle-group[data-orientation=\"horizontal\"] { flex-direction: row; }\n.toggle-group[data-orientation=\"vertical\"] { flex-direction: column; align-items: stretch; }\n/* Forced colours: the filled range and the unfilled track would both become the text colour. Fill with Highlight, draw the track as a dashed rule. */\n@media (forced-colors: active) {\n  .slider-track { background: transparent; border-block-start: 2px dashed GrayText; height: 0; }\n  .slider-range { background: Highlight; height: 4px; top: -3px; }\n}\n"
     },
     {
       "path": "packages/css/src/components/12-range.css",
@@ -66,18 +66,25 @@
           "description": "Called with an array holding the value of each thumb while the user drags or uses the keyboard."
         },
         {
-          "name": "aria-label",
-          "type": "string",
-          "optional": false,
-          "default": null,
-          "description": "Accessible name of the slider. For a range, each thumb gets this name followed by \"minimum\" or \"maximum\" (see `labels`)."
-        },
-        {
           "name": "labels",
           "type": "{ minimum?: string | undefined; maximum?: string | undefined; }",
           "optional": true,
           "default": null,
           "description": "Words added to the name of a range's two thumbs, for other languages. Defaults \"minimum\" and \"maximum\"."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Names the slider. For a range, each thumb gets this name followed by \"minimum\" or \"maximum\" (see `labels`). Required unless `aria-labelledby` is set."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it."
         }
       ]
     }
@@ -92,6 +99,13 @@
       "name": "data-state",
       "values": [
         "on"
+      ]
+    },
+    {
+      "name": "data-orientation",
+      "values": [
+        "horizontal",
+        "vertical"
       ]
     }
   ],
@@ -119,7 +133,7 @@
     },
     {
       "path": "packages/react/src/components/slider/slider.tsx",
-      "content": "import {forwardRef, type ComponentPropsWithoutRef, type ElementRef} from 'react';\nimport {Slider as RadixSlider} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\nexport interface SliderProps\n  extends Omit<ComponentPropsWithoutRef<typeof RadixSlider.Root>, 'value' | 'defaultValue' | 'onValueChange'> {\n  /** A number for one thumb, or [low, high] for a range. */\n  value?: number | [number, number] | undefined;\n  /** The starting value when uncontrolled: a number for one thumb or `[low, high]` for a range. Default 0. */\n  defaultValue?: number | [number, number] | undefined;\n  /** Called with an array holding the value of each thumb while the user drags or uses the keyboard. */\n  onValueChange?: ((value: number[]) => void) | undefined;\n  /** Accessible name of the slider. For a range, each thumb gets this name followed by \"minimum\" or \"maximum\" (see `labels`). */\n  'aria-label': string;\n  /** Words added to the name of a range's two thumbs, for other languages. Defaults \"minimum\" and \"maximum\". */\n  labels?: {minimum?: string | undefined; maximum?: string | undefined} | undefined;\n}\n\nconst arr = (v: number | [number, number] | undefined) => (v === undefined ? undefined : Array.isArray(v) ? v : [v]);\n\n/** One thumb or two. Arrow keys step, Home and End jump to the ends, PageUp and PageDown take larger steps. */\nexport const Slider = forwardRef<ElementRef<typeof RadixSlider.Root>, SliderProps>(function Slider(\n  {value, defaultValue, className, labels, 'aria-label': label, ...rest},\n  ref,\n) {\n  const v = arr(value),\n    d = arr(defaultValue) ?? (v ? undefined : [0]);\n  const count = (v ?? d ?? [0]).length;\n  return (\n    <RadixSlider.Root ref={ref} value={v} defaultValue={d} className={cx('slider', className)} {...rest}>\n      <RadixSlider.Track className=\"slider-track\">\n        <RadixSlider.Range className=\"slider-range\" />\n      </RadixSlider.Track>\n      {Array.from({length: count}, (_, i) => (\n        <RadixSlider.Thumb\n          key={i}\n          className=\"slider-thumb\"\n          aria-label={\n            count > 1 ? `${label} ${i === 0 ? (labels?.minimum ?? 'minimum') : (labels?.maximum ?? 'maximum')}` : label\n          }\n        />\n      ))}\n    </RadixSlider.Root>\n  );\n});\n"
+      "content": "'use client';\nimport {forwardRef, useId, type ComponentPropsWithoutRef, type ElementRef} from 'react';\nimport {Slider as RadixSlider} from 'radix-ui';\nimport {cx} from '../../utils/cx';\n\ninterface SliderBase\n  extends Omit<\n    ComponentPropsWithoutRef<typeof RadixSlider.Root>,\n    'value' | 'defaultValue' | 'onValueChange' | 'aria-label' | 'aria-labelledby'\n  > {\n  /** A number for one thumb, or [low, high] for a range. */\n  value?: number | [number, number] | undefined;\n  /** The starting value when uncontrolled: a number for one thumb or `[low, high]` for a range. Default 0. */\n  defaultValue?: number | [number, number] | undefined;\n  /** Called with an array holding the value of each thumb while the user drags or uses the keyboard. */\n  onValueChange?: ((value: number[]) => void) | undefined;\n  /** Words added to the name of a range's two thumbs, for other languages. Defaults \"minimum\" and \"maximum\". */\n  labels?: {minimum?: string | undefined; maximum?: string | undefined} | undefined;\n}\n\n/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */\ntype Name =\n  | {\n      /** Names the slider. For a range, each thumb gets this name followed by \"minimum\" or \"maximum\" (see `labels`). Required unless `aria-labelledby` is set. */\n      'aria-label': string;\n      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */\n      'aria-labelledby'?: string | undefined;\n    }\n  | {'aria-label'?: string | undefined; 'aria-labelledby': string};\n\nexport type SliderProps = SliderBase & Name;\n\nconst arr = (v: number | [number, number] | undefined) => (v === undefined ? undefined : Array.isArray(v) ? v : [v]);\n\n/** One thumb or two. Arrow keys step, Home and End jump to the ends, PageUp and PageDown take larger steps. */\nexport const Slider = forwardRef<ElementRef<typeof RadixSlider.Root>, SliderProps>(function Slider(\n  {value, defaultValue, className, labels, 'aria-label': label, 'aria-labelledby': labelledby, ...rest},\n  ref,\n) {\n  const v = arr(value),\n    d = arr(defaultValue) ?? (v ? undefined : [0]);\n  const count = (v ?? d ?? [0]).length;\n  const id = useId();\n  return (\n    <RadixSlider.Root ref={ref} value={v} defaultValue={d} className={cx('slider', className)} {...rest}>\n      <RadixSlider.Track className=\"slider-track\">\n        <RadixSlider.Range className=\"slider-range\" />\n      </RadixSlider.Track>\n      {Array.from({length: count}, (_, i) => {\n        const word = count > 1 ? (i === 0 ? (labels?.minimum ?? 'minimum') : (labels?.maximum ?? 'maximum')) : '';\n        // With aria-labelledby, a range thumb lists its own id too, so its name is the label's text and then its word.\n        const own = labelledby && word ? `${id}-${i}` : undefined;\n        return (\n          <RadixSlider.Thumb\n            key={i}\n            id={own}\n            className=\"slider-thumb\"\n            aria-label={labelledby ? word || undefined : word ? `${label} ${word}` : label}\n            aria-labelledby={own ? `${labelledby} ${own}` : labelledby}\n          />\n        );\n      })}\n    </RadixSlider.Root>\n  );\n});\n"
     }
   ],
   "utils": []
