@@ -40,13 +40,6 @@
       "name": "ProgressProps",
       "props": [
         {
-          "name": "aria-label",
-          "type": "string",
-          "optional": false,
-          "default": null,
-          "description": "Accessible name. Required: a progress bar without one is meaningless to assistive tech."
-        },
-        {
           "name": "value",
           "type": "number | null",
           "optional": true,
@@ -73,6 +66,20 @@
           "optional": true,
           "default": null,
           "description": "Renders your child element as the bar. Kept from the Radix version; you rarely want it."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "What is loading, for example \"Uploading report\". A progress bar without a name is meaningless to assistive tech. Required unless `aria-labelledby` is set."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it."
         }
       ]
     }
@@ -102,7 +109,7 @@
     },
     {
       "path": "packages/react/src/components/progress/progress.tsx",
-      "content": "import {forwardRef, type HTMLAttributes} from 'react';\nimport {cx} from '../../utils/cx';\nimport {Slot} from '../../utils/slot';\n\nexport interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {\n  /** Accessible name. Required: a progress bar without one is meaningless to assistive tech. */\n  'aria-label': string;\n  /** How far along, from 0 to `max`. Null or omitted means indeterminate; a value outside 0 to `max` is treated as null and logs an error. */\n  value?: number | null | undefined;\n  /** The value that means done. Default 100; zero, negative or NaN falls back to 100 and logs an error. */\n  max?: number | undefined;\n  /** Words the value for screen readers (`aria-valuetext`). Default: the rounded percentage, `\"62%\"`. */\n  getValueLabel?: ((value: number, max: number) => string) | undefined;\n  /** Renders your child element as the bar. Kept from the Radix version; you rarely want it. */\n  asChild?: boolean | undefined;\n}\n\nconst ok = (n: unknown): n is number => typeof n === 'number' && !Number.isNaN(n);\nconst state = (value: number | null, max: number) =>\n  value == null ? 'indeterminate' : value === max ? 'complete' : 'loading';\n\n/** Determinate with a `value` (0 to `max`), indeterminate when `value` is null or omitted. */\nexport const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progress(\n  {\n    value: v = null,\n    max: m = 100,\n    getValueLabel = (n, of) => `${Math.round((n / of) * 100)}%`,\n    asChild,\n    className,\n    ...rest\n  },\n  ref,\n) {\n  // Same validation and messages as Radix Progress.\n  const max = ok(m) && m > 0 ? m : 100;\n  if ((m || m === 0) && max !== m)\n    console.error(\n      `Invalid prop \\`max\\` of value \\`${m}\\` supplied to \\`Progress\\`. Only numbers greater than 0 are valid max values. Defaulting to \\`100\\`.`,\n    );\n  const value = ok(v) && v >= 0 && v <= max ? v : null;\n  if (v != null && value == null)\n    console.error(\n      `Invalid prop \\`value\\` of value \\`${v}\\` supplied to \\`Progress\\`. The \\`value\\` prop must be:\\n  - a positive number\\n  - less than the value passed to \\`max\\` (or 100 if no \\`max\\` prop is set)\\n  - \\`null\\` or \\`undefined\\` if the progress is indeterminate.\\n\\nDefaulting to \\`null\\`.`,\n    );\n  // The fill uses the caller's value clamped, as before, so an out-of-range value still draws.\n  const pct = v == null || !(m > 0) ? 0 : Math.min(100, Math.max(0, (v / m) * 100));\n  const data = {'data-state': state(value, max), 'data-value': value ?? undefined, 'data-max': max};\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <Comp\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={max}\n      aria-valuenow={value ?? undefined}\n      aria-valuetext={value == null ? undefined : getValueLabel(value, max)}\n      {...data}\n      className={cx('progress-bar', className)}\n      {...rest}\n      ref={ref}\n    >\n      <div {...data} className=\"progress-fill\" style={v == null ? undefined : {width: `${pct}%`}} />\n    </Comp>\n  );\n});\n"
+      "content": "import {forwardRef, type HTMLAttributes} from 'react';\nimport {cx} from '../../utils/cx';\nimport {Slot} from '../../utils/slot';\n\ninterface ProgressBase extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'aria-label' | 'aria-labelledby'> {\n  /** How far along, from 0 to `max`. Null or omitted means indeterminate; a value outside 0 to `max` is treated as null and logs an error. */\n  value?: number | null | undefined;\n  /** The value that means done. Default 100; zero, negative or NaN falls back to 100 and logs an error. */\n  max?: number | undefined;\n  /** Words the value for screen readers (`aria-valuetext`). Default: the rounded percentage, `\"62%\"`. */\n  getValueLabel?: ((value: number, max: number) => string) | undefined;\n  /** Renders your child element as the bar. Kept from the Radix version; you rarely want it. */\n  asChild?: boolean | undefined;\n}\n\n/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */\ntype Name =\n  | {\n      /** What is loading, for example \"Uploading report\". A progress bar without a name is meaningless to assistive tech. Required unless `aria-labelledby` is set. */\n      'aria-label': string;\n      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */\n      'aria-labelledby'?: string | undefined;\n    }\n  | {'aria-label'?: string | undefined; 'aria-labelledby': string};\n\nexport type ProgressProps = ProgressBase & Name;\n\nconst ok = (n: unknown): n is number => typeof n === 'number' && !Number.isNaN(n);\nconst state = (value: number | null, max: number) =>\n  value == null ? 'indeterminate' : value === max ? 'complete' : 'loading';\n\n/** Determinate with a `value` (0 to `max`), indeterminate when `value` is null or omitted. */\nexport const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progress(\n  {\n    value: v = null,\n    max: m = 100,\n    getValueLabel = (n, of) => `${Math.round((n / of) * 100)}%`,\n    asChild,\n    className,\n    ...rest\n  },\n  ref,\n) {\n  // Same validation and messages as Radix Progress.\n  const max = ok(m) && m > 0 ? m : 100;\n  if ((m || m === 0) && max !== m)\n    console.error(\n      `Invalid prop \\`max\\` of value \\`${m}\\` supplied to \\`Progress\\`. Only numbers greater than 0 are valid max values. Defaulting to \\`100\\`.`,\n    );\n  const value = ok(v) && v >= 0 && v <= max ? v : null;\n  if (v != null && value == null)\n    console.error(\n      `Invalid prop \\`value\\` of value \\`${v}\\` supplied to \\`Progress\\`. The \\`value\\` prop must be:\\n  - a positive number\\n  - less than the value passed to \\`max\\` (or 100 if no \\`max\\` prop is set)\\n  - \\`null\\` or \\`undefined\\` if the progress is indeterminate.\\n\\nDefaulting to \\`null\\`.`,\n    );\n  // The fill uses the caller's value clamped, as before, so an out-of-range value still draws.\n  const pct = v == null || !(m > 0) ? 0 : Math.min(100, Math.max(0, (v / m) * 100));\n  const data = {'data-state': state(value, max), 'data-value': value ?? undefined, 'data-max': max};\n  const Comp = asChild ? Slot : 'div';\n  return (\n    <Comp\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={max}\n      aria-valuenow={value ?? undefined}\n      aria-valuetext={value == null ? undefined : getValueLabel(value, max)}\n      {...data}\n      className={cx('progress-bar', className)}\n      {...rest}\n      ref={ref}\n    >\n      <div {...data} className=\"progress-fill\" style={v == null ? undefined : {width: `${pct}%`}} />\n    </Comp>\n  );\n});\n"
     }
   ],
   "utils": [

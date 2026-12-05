@@ -113,3 +113,17 @@ describe('Progress', () => {
     expect(container.querySelector('.progress-fill')!.getAttribute('style') ?? '').not.toContain('NaN');
   });
 });
+
+describe('Progress name (ADR 0019)', () => {
+  it('takes aria-labelledby instead of aria-label, and the type needs one of them', () => {
+    render(
+      <>
+        <span id="up">Uploading</span>
+        <Progress aria-labelledby="up" value={10} />
+      </>,
+    );
+    expect(screen.getByRole('progressbar', {name: 'Uploading'})).toBeTruthy();
+    // @ts-expect-error a Progress needs aria-label or aria-labelledby
+    expect(<Progress value={10} />).toBeTruthy();
+  });
+});

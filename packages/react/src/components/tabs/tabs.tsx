@@ -79,13 +79,25 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   );
 });
 
-/** Props of TabsList. */
-export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
+interface TabsListBase extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby'> {
   /** Arrow past the last tab wraps to the first, and back. Default true. */
   loop?: boolean | undefined;
   /** Renders the list's props onto its only child instead of a `div`. */
   asChild?: boolean | undefined;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** What the tabs are about, for example "Account settings". Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+/** Props of TabsList. */
+export type TabsListProps = TabsListBase & Name;
 
 /** The row of tab buttons: one Tab stop; arrow keys, Home and End move between the tabs. */
 export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsList(

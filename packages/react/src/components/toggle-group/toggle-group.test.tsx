@@ -185,3 +185,22 @@ describe('ToggleGroup (Radix parity)', () => {
     expect(item('C')).toHaveFocus();
   });
 });
+
+describe('ToggleGroup names (ADR 0019)', () => {
+  it('needs a group name, and a name on an item without text', () => {
+    // @ts-expect-error a ToggleGroup needs aria-label or aria-labelledby
+    expect(<ToggleGroup type="single" />).toBeTruthy();
+    expect(
+      <ToggleGroup type="multiple" aria-label="Style">
+        <ToggleGroupItem value="b">B</ToggleGroupItem>
+        <ToggleGroupItem value="i" aria-label="Italic">
+          <svg aria-hidden />
+        </ToggleGroupItem>
+        {/* @ts-expect-error an icon-only item needs aria-label or aria-labelledby */}
+        <ToggleGroupItem value="u">
+          <svg aria-hidden />
+        </ToggleGroupItem>
+      </ToggleGroup>,
+    ).toBeTruthy();
+  });
+});

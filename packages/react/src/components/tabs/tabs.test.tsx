@@ -44,10 +44,7 @@ describe('Tabs', () => {
 });
 
 describe('Tabs keyboard, state and parts (Radix parity)', () => {
-  const three = (
-    props: Partial<ComponentProps<typeof Tabs>> = {},
-    list: Partial<ComponentProps<typeof TabsList>> = {},
-  ) => (
+  const three = (props: Partial<ComponentProps<typeof Tabs>> = {}, list: {loop?: boolean} = {}) => (
     <Tabs defaultValue="a" {...props}>
       <TabsList aria-label="Demo" {...list}>
         <TabsTrigger value="a">One</TabsTrigger>
@@ -223,5 +220,21 @@ describe('Tabs keyboard, state and parts (Radix parity)', () => {
     expect(screen.getByRole('tabpanel').tagName).toBe('SECTION');
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('TabsList name (ADR 0019)', () => {
+  it('takes aria-labelledby, and the type needs a name', () => {
+    render(
+      <Tabs defaultValue="a">
+        <h2 id="acct">Account</h2>
+        <TabsList aria-labelledby="acct">
+          <TabsTrigger value="a">One</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+    expect(screen.getByRole('tablist', {name: 'Account'})).toBeTruthy();
+    // @ts-expect-error a TabsList needs aria-label or aria-labelledby
+    expect(<TabsList />).toBeTruthy();
   });
 });

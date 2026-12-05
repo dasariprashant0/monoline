@@ -15,10 +15,7 @@ import {useDirection} from '../direction-provider';
 type Orientation = 'horizontal' | 'vertical';
 const ToolbarCtx = createContext<{orientation: Orientation; stop?: TabStop | undefined}>({orientation: 'horizontal'});
 
-/** Props of Toolbar: `orientation`, `dir`, `loop`. */
-export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'dir'> {
-  /** Names the toolbar, for example "Text formatting". */
-  'aria-label': string;
+interface ToolbarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby' | 'dir'> {
   /** `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down). */
   orientation?: Orientation | undefined;
   /** Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`. */
@@ -29,7 +26,20 @@ export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria
   asChild?: boolean | undefined;
 }
 
-/** A single tab stop that groups related controls; arrow keys, Home and End move between them, skipping disabled ones. Requires an `aria-label`. */
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the toolbar, for example "Text formatting". Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+/** Props of Toolbar: `orientation`, `dir`, `loop`. */
+export type ToolbarProps = ToolbarBase & Name;
+
+/** A single tab stop that groups related controls; arrow keys, Home and End move between them, skipping disabled ones. Requires `aria-label` or `aria-labelledby`. */
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
   {className, orientation = 'horizontal', dir: dirProp, loop, asChild, ...rest},
   ref,

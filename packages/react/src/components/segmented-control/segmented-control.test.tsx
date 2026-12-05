@@ -104,3 +104,17 @@ describe('SegmentedControl (Radix parity)', () => {
     }
   });
 });
+
+describe('SegmentedControl name (ADR 0019)', () => {
+  it('takes aria-labelledby instead of aria-label, and the type needs one of them', () => {
+    render(
+      <>
+        <h2 id="view">View</h2>
+        <SegmentedControl aria-labelledby="view" options={[{value: 'a', label: 'A'}]} />
+      </>,
+    );
+    expect(screen.getByRole('radiogroup', {name: 'View'})).toBeTruthy();
+    // @ts-expect-error a SegmentedControl needs aria-label or aria-labelledby
+    expect(<SegmentedControl options={[]} />).toBeTruthy();
+  });
+});

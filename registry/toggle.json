@@ -34,7 +34,7 @@
   ],
   "props": [
     {
-      "name": "ToggleProps",
+      "name": "ToggleBaseProps",
       "props": [
         {
           "name": "pressed",
@@ -63,6 +63,60 @@
           "optional": true,
           "default": null,
           "description": "Renders the toggle's props onto its only child instead of a `button`."
+        }
+      ]
+    },
+    {
+      "name": "ToggleProps",
+      "props": [
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Pressed or not, when you control it. Pair with `onPressedChange`."
+        },
+        {
+          "name": "defaultPressed",
+          "type": "boolean",
+          "optional": true,
+          "default": "false",
+          "description": "Starting state when uncontrolled. Default false."
+        },
+        {
+          "name": "onPressedChange",
+          "type": "((pressed: boolean) => void)",
+          "optional": true,
+          "default": null,
+          "description": "Called with the new state when the user presses the toggle."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "optional": true,
+          "default": null,
+          "description": "Renders the toggle's props onto its only child instead of a `button`.\nWith `asChild`, the child element brings its own content and name."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "default": null,
+          "description": "The toggle's visible text, which is also its name.\nAn inline SVG with `currentColor` and `aria-hidden`, or other content without plain text."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "Replaces the visible text as the name. Rarely needed.\nWhat the toggle does, because there is no visible text. Required unless `aria-labelledby` is set."
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "optional": true,
+          "default": null,
+          "description": "The id of the element that names it."
         }
       ]
     }
@@ -107,7 +161,7 @@
     },
     {
       "path": "packages/react/src/components/toggle/toggle.tsx",
-      "content": "'use client';\nimport {forwardRef, type ButtonHTMLAttributes} from 'react';\nimport {useControllableState} from '../../hooks/use-controllable-state';\nimport {cx} from '../../utils/cx';\nimport {chain} from '../../utils/roving-focus';\nimport {Slot} from '../../utils/slot';\n\n/** Props of Toggle: `pressed`, `defaultPressed`, `onPressedChange`. */\nexport interface ToggleProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n  /** Pressed or not, when you control it. Pair with `onPressedChange`. */\n  pressed?: boolean | undefined;\n  /** Starting state when uncontrolled. Default false. */\n  defaultPressed?: boolean | undefined;\n  /** Called with the new state when the user presses the toggle. */\n  onPressedChange?: ((pressed: boolean) => void) | undefined;\n  /** Renders the toggle's props onto its only child instead of a `button`. */\n  asChild?: boolean | undefined;\n}\n\n/** A two-state button (pressed or not), for things like Bold. Use a Switch for a setting. A native `<button aria-pressed>`: Space and Enter toggle it. */\nexport const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(\n  {className, pressed: pressedProp, defaultPressed = false, onPressedChange, asChild, onClick, ...rest},\n  ref,\n) {\n  const [pressed, setPressed] = useControllableState({\n    value: pressedProp,\n    defaultValue: defaultPressed,\n    onChange: onPressedChange,\n  });\n  const Comp = asChild ? Slot : 'button';\n  return (\n    <Comp\n      type=\"button\"\n      aria-pressed={pressed}\n      data-state={pressed ? 'on' : 'off'}\n      data-disabled={rest.disabled ? '' : undefined}\n      {...rest}\n      ref={ref}\n      className={cx('toggle', className)}\n      onClick={chain(onClick, () => {\n        if (!rest.disabled) setPressed(!pressed);\n      })}\n    />\n  );\n});\n"
+      "content": "'use client';\nimport {forwardRef, type ButtonHTMLAttributes, type ReactNode} from 'react';\nimport {useControllableState} from '../../hooks/use-controllable-state';\nimport {cx} from '../../utils/cx';\nimport {chain} from '../../utils/roving-focus';\nimport {Slot} from '../../utils/slot';\n\n/** Toggle's props apart from its children and name. */\nexport interface ToggleBaseProps\n  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label' | 'aria-labelledby'> {\n  /** Pressed or not, when you control it. Pair with `onPressedChange`. */\n  pressed?: boolean | undefined;\n  /** Starting state when uncontrolled. Default false. */\n  defaultPressed?: boolean | undefined;\n  /** Called with the new state when the user presses the toggle. */\n  onPressedChange?: ((pressed: boolean) => void) | undefined;\n  /** Renders the toggle's props onto its only child instead of a `button`. */\n  asChild?: boolean | undefined;\n}\n\n/** Text children name the toggle. Any other children (an icon) need `aria-label` or `aria-labelledby`: the type fails without a name (ADR 0019). */\nexport type ToggleLabel =\n  | {\n      /** The toggle's visible text, which is also its name. */\n      children: string | number;\n      /** Replaces the visible text as the name. Rarely needed. */\n      'aria-label'?: string | undefined;\n      /** The id of the element that names it. */\n      'aria-labelledby'?: string | undefined;\n    }\n  | {\n      /** An inline SVG with `currentColor` and `aria-hidden`, or other content without plain text. */\n      children?: ReactNode;\n      /** What the toggle does, because there is no visible text. Required unless `aria-labelledby` is set. */\n      'aria-label': string;\n      /** The id of the element that names it. */\n      'aria-labelledby'?: string | undefined;\n    }\n  | {children?: ReactNode; 'aria-label'?: string | undefined; 'aria-labelledby': string}\n  | {\n      /** With `asChild`, the child element brings its own content and name. */\n      asChild: true;\n      children: ReactNode;\n      'aria-label'?: string | undefined;\n      'aria-labelledby'?: string | undefined;\n    };\n\n/** Props of Toggle: `pressed`, `defaultPressed`, `onPressedChange`. */\nexport type ToggleProps = ToggleBaseProps & ToggleLabel;\n\n/** A two-state button (pressed or not), for things like Bold. Use a Switch for a setting. A native `<button aria-pressed>`: Space and Enter toggle it. */\nexport const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(\n  {className, pressed: pressedProp, defaultPressed = false, onPressedChange, asChild, onClick, ...rest},\n  ref,\n) {\n  const [pressed, setPressed] = useControllableState({\n    value: pressedProp,\n    defaultValue: defaultPressed,\n    onChange: onPressedChange,\n  });\n  const Comp = asChild ? Slot : 'button';\n  return (\n    <Comp\n      type=\"button\"\n      aria-pressed={pressed}\n      data-state={pressed ? 'on' : 'off'}\n      data-disabled={rest.disabled ? '' : undefined}\n      {...rest}\n      ref={ref}\n      className={cx('toggle', className)}\n      onClick={chain(onClick, () => {\n        if (!rest.disabled) setPressed(!pressed);\n      })}\n    />\n  );\n});\n"
     }
   ],
   "utils": [

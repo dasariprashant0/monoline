@@ -149,3 +149,19 @@ describe('Toolbar (Radix parity)', () => {
     expect(screen.getByRole('link', {name: 'Docs'})).toHaveClass('toolbar-item');
   });
 });
+
+describe('Toolbar name (ADR 0019)', () => {
+  it('takes aria-labelledby instead of aria-label, and the type needs one of them', () => {
+    render(
+      <>
+        <h2 id="fmt">Formatting</h2>
+        <Toolbar aria-labelledby="fmt">
+          <ToolbarButton>Bold</ToolbarButton>
+        </Toolbar>
+      </>,
+    );
+    expect(screen.getByRole('toolbar', {name: 'Formatting'})).toBeTruthy();
+    // @ts-expect-error a Toolbar needs aria-label or aria-labelledby
+    expect(<Toolbar />).toBeTruthy();
+  });
+});

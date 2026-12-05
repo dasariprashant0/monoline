@@ -85,3 +85,20 @@ describe('Toggle (Radix parity)', () => {
     expect(b).toHaveClass('toggle');
   });
 });
+
+describe('Toggle name (ADR 0019)', () => {
+  it('is named by its text; an icon-only toggle needs aria-label or aria-labelledby', () => {
+    expect(<Toggle>Bold</Toggle>).toBeTruthy();
+    expect(
+      <Toggle aria-label="Bold">
+        <svg aria-hidden />
+      </Toggle>,
+    ).toBeTruthy();
+    expect(
+      // @ts-expect-error an icon-only toggle needs a name
+      <Toggle>
+        <svg aria-hidden />
+      </Toggle>,
+    ).toBeTruthy();
+  });
+});

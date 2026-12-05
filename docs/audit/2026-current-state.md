@@ -106,7 +106,6 @@ Every component in `packages/react/src/components` (136). "Done in M3" left Radi
 | refactor | direction-provider | A small own context once NavigationMenu, Slider and Toast leave Radix; until then it must keep feeding Radix's Direction context. Migrated components already read it through `useDirection`. S. |
 | refactor | dropdown-menu, context-menu, menubar, command, tree, data-grid, tree-select | Move arrow-key, Home/End and disabled-skip logic onto `utils/roving-focus.ts` (ADR 0017) where it fits; each has its own `onKeyDown` today. Menus keep their own type-ahead. M each. |
 | refactor | segmented-control | `orientation="vertical"` has no layout (variant check lists it as behaviour); add the CSS when the all-CSS budget allows. S. |
-| refactor | checkbox, switch, radio-group, tabs, toggle, toggle-group, progress, slider, toolbar | ADR 0019 action items 3–4: widen `'aria-label': string` to the label-or-labelledby union and require a name at type level where there is no visible text. Breaking (types). S each. |
 | refactor | overflow-list | ADR 0019 action item 5: hidden items without `onSelect` need a plain list instead of menu items. S. |
 | refactor | table | The scroll region is a Tab stop even when nothing overflows, and is named "Table" even with a caption (worker C). Behaviour change, needs a note. S. |
 | refactor | card | `CardTitle` is always an `h3`; add `asChild` (the standard has no `as`). S. |

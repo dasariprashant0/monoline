@@ -86,8 +86,9 @@ Deprecated (changes in worker A's folders, listed for the lead):
 
 1. [x] Lead: CHANGELOG lines (below) and the decisions README row.
 2. [x] Lead (at integration): add the `@deprecated` lines above to Switch `asChild` (`switch/switch.tsx:29`) and SelectContent `position` (`select/select.tsx:186`).
-3. [ ] Owners, widen `'aria-label': string` to the union: `segmented-control/segmented-control.tsx:26`, `progress/progress.tsx:7`, `toolbar/toolbar.tsx:21`, `slider/slider.tsx:14`.
-4. [ ] Owners, add a type-level name where there is no visible text: Checkbox (`checkbox/checkbox.tsx:9`), Switch (`switch/switch.tsx:31`) and RadioGroupItem (`radio-group/radio-group.tsx:15`) as `{label: ReactNode} | Name`; RadioGroup (`radio-group/radio-group.tsx:6`), TabsList (`tabs/tabs.tsx:15`) and ToggleGroup (`toggle-group/toggle-group.tsx:9`) require `Name`; Toggle and ToggleGroupItem need a rule for icon-only children (`{children: string} | ({children?: ReactNode} & Name)` is one option).
+3. [x] Owners, widen `'aria-label': string` to the union: `segmented-control/segmented-control.tsx:26`, `progress/progress.tsx:7`, `toolbar/toolbar.tsx:21`, `slider/slider.tsx:14`.
+4. [x] Owners, add a type-level name where there is no visible text: Checkbox (`checkbox/checkbox.tsx:9`), Switch (`switch/switch.tsx:31`) and RadioGroupItem (`radio-group/radio-group.tsx:15`) as `{label: ReactNode} | Name`; RadioGroup (`radio-group/radio-group.tsx:6`), TabsList (`tabs/tabs.tsx:15`) and ToggleGroup (`toggle-group/toggle-group.tsx:9`) require `Name`; Toggle and ToggleGroupItem need a rule for icon-only children (`{children: string} | ({children?: ReactNode} & Name)` is one option).
+   Done at integration (2026-12-05) except for four components, at the owner's decision: Checkbox, Switch, RadioGroupItem and RadioGroup keep the name optional. A surrounding `Field` or `<label htmlFor>` names the first three, and a `Fieldset` legend groups RadioGroup, as the docs show (`apps/docs/src/forms-snippets.ts`). The type cannot see either, so requiring a name would reject correct code. TabsList and ToggleGroup require `Name`. Toggle and ToggleGroupItem take `{children: string | number}`, an icon with `Name`, or `asChild` (the child brings its own name).
 5. [ ] OverflowList: decide how to show hidden items that have no `onSelect` (plain list rather than menu items).
 
 ## CHANGELOG lines

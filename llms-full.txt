@@ -3540,11 +3540,12 @@ Status: stable | Category: feedback | Related: alert, empty-state, notification-
 Import: import {Progress} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
-- aria-label: string — Accessible name. Required: a progress bar without one is meaningless to assistive tech.
 - value?: number | null = null — How far along, from 0 to `max`. Null or omitted means indeterminate; a value outside 0 to `max` is treated as null and logs an error.
 - max?: number = 100 — The value that means done. Default 100; zero, negative or NaN falls back to 100 and logs an error.
 - getValueLabel?: ((value: number, max: number) => string) = (n, of) => `${Math.round((n / of) * 100)}%` — Words the value for screen readers (`aria-valuetext`). Default: the rounded percentage, `"62%"`.
 - asChild?: boolean — Renders your child element as the bar. Kept from the Radix version; you rarely want it.
+- aria-label?: string — What is loading, for example "Uploading report". A progress bar without a name is meaningless to assistive tech. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -3876,12 +3877,13 @@ Props (name: type = default, ? means optional):
 - value?: string — The selected segment's `value` when controlled. Pair with `onValueChange`.
 - defaultValue?: string — The segment selected at first when uncontrolled. Defaults to the first option.
 - onValueChange?: ((value: string) => void) — Called with the new segment's `value` when the user picks a different one.
-- aria-label: string — Names the control, for example "View".
 - disabled?: boolean = false — Disables every segment. Default false.
 - rovingFocus?: boolean = true — Arrow keys move between segments and the control is one Tab stop. False makes every segment its own Tab stop. Default true.
 - loop?: boolean — Arrow past the last segment wraps to the first, and back. Default true.
 - orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
 - asChild?: boolean — Renders the control's props onto its only child instead of a `div`. Kept from the Radix version; you rarely want it.
+- aria-label?: string — Names the control, for example "View". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -4175,8 +4177,9 @@ Props (name: type = default, ? means optional):
 - value?: number | [number, number] — A number for one thumb, or [low, high] for a range.
 - defaultValue?: number | [number, number] — The starting value when uncontrolled: a number for one thumb or `[low, high]` for a range. Default 0.
 - onValueChange?: ((value: number[]) => void) — Called with an array holding the value of each thumb while the user drags or uses the keyboard.
-- aria-label: string — Accessible name of the slider. For a range, each thumb gets this name followed by "minimum" or "maximum" (see `labels`).
 - labels?: { minimum?: string | undefined; maximum?: string | undefined; } — Words added to the name of a range's two thumbs, for other languages. Defaults "minimum" and "maximum".
+- aria-label?: string — Names the slider. For a range, each thumb gets this name followed by "minimum" or "maximum" (see `labels`). Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 
 Usage:
 ```tsx
@@ -4499,6 +4502,8 @@ TabsProps:
 TabsListProps:
 - loop?: boolean — Arrow past the last tab wraps to the first, and back. Default true.
 - asChild?: boolean — Renders the list's props onto its only child instead of a `div`.
+- aria-label?: string — What the tabs are about, for example "Account settings". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 TabsTriggerProps:
 - value: string — Matches the `value` of the `TabsContent` this tab shows.
 - asChild?: boolean — Renders the tab's props onto its only child instead of a `button`.
@@ -5004,10 +5009,19 @@ Status: stable | Category: buttons | Related: toggle-group
 Import: import {Toggle} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
+ToggleBaseProps:
 - pressed?: boolean — Pressed or not, when you control it. Pair with `onPressedChange`.
 - defaultPressed?: boolean = false — Starting state when uncontrolled. Default false.
 - onPressedChange?: ((pressed: boolean) => void) — Called with the new state when the user presses the toggle.
 - asChild?: boolean — Renders the toggle's props onto its only child instead of a `button`.
+ToggleProps:
+- pressed?: boolean — Pressed or not, when you control it. Pair with `onPressedChange`.
+- defaultPressed?: boolean = false — Starting state when uncontrolled. Default false.
+- onPressedChange?: ((pressed: boolean) => void) — Called with the new state when the user presses the toggle.
+- asChild?: boolean — Renders the toggle's props onto its only child instead of a `button`. With `asChild`, the child element brings its own content and name.
+- children?: ReactNode — The toggle's visible text, which is also its name. An inline SVG with `currentColor` and `aria-hidden`, or other content without plain text.
+- aria-label?: string — Replaces the visible text as the name. Rarely needed. What the toggle does, because there is no visible text. Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it.
 
 Usage:
 ```tsx
@@ -5074,8 +5088,10 @@ ToggleGroupProps:
 - orientation?: "horizontal" | "vertical" — `horizontal` takes Left/Right arrows, `vertical` Up/Down; unset takes both.
 - dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next item. Defaults to the `DirectionProvider`, else `ltr`.
 - asChild?: boolean — Renders the group's props onto its only child instead of a `div`.
+- aria-label?: string — Names the group, for example "Text alignment". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 ToggleGroupItemProps:
-- value: string — This item's value in the group's `value`.
+- value: string | (readonly string[] & string) — This item's value in the group's `value`.
 
 Usage:
 ```tsx
@@ -5105,11 +5121,12 @@ Import: import {Toolbar} from '@monoline/react'
 
 Props (name: type = default, ? means optional):
 ToolbarProps:
-- aria-label: string — Names the toolbar, for example "Text formatting".
 - orientation?: Orientation = 'horizontal' — `horizontal` (Left/Right arrows, the default) or `vertical` (Up/Down).
 - dir?: "ltr" | "rtl" — Reading direction; in `rtl` ArrowLeft goes to the next control. Defaults to the `DirectionProvider`, else `ltr`.
 - loop?: boolean — Arrow past the last control wraps to the first, and back. Default true.
 - asChild?: boolean — Renders the toolbar's props onto its only child instead of a `div`.
+- aria-label?: string — Names the toolbar, for example "Text formatting". Required unless `aria-labelledby` is set.
+- aria-labelledby?: string — The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it.
 ToolbarButtonProps:
 - asChild?: boolean — Renders the button's props onto its only child instead of a `button`.
 ToolbarLinkProps:

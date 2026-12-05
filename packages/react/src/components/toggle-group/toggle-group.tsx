@@ -5,10 +5,11 @@ import {cx} from '../../utils/cx';
 import {tabStop, useFirstTabIndex, useRovingFocus, type TabStop} from '../../utils/roving-focus';
 import {Slot} from '../../utils/slot';
 import {useDirection} from '../direction-provider';
-import {Toggle, type ToggleProps} from '../toggle';
+import {Toggle} from '../toggle';
+import type {ToggleBaseProps, ToggleLabel} from '../toggle/toggle';
 
 /** Props shared by both kinds of ToggleGroup. */
-export interface ToggleGroupBaseProps extends HTMLAttributes<HTMLDivElement> {
+export interface ToggleGroupBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'aria-label' | 'aria-labelledby'> {
   /** Disables every item. Default false. */
   disabled?: boolean | undefined;
   /** Arrow keys move between items and the group is one Tab stop. False makes every item its own Tab stop. Default true. */
@@ -45,7 +46,17 @@ export interface ToggleGroupMultipleProps extends ToggleGroupBaseProps {
   onValueChange?: ((value: string[]) => void) | undefined;
 }
 /** Props of ToggleGroup: `type`, `value`, `defaultValue`, `onValueChange`, `disabled`, `orientation`, `rovingFocus`. */
-export type ToggleGroupProps = ToggleGroupSingleProps | ToggleGroupMultipleProps;
+export type ToggleGroupProps = (ToggleGroupSingleProps | ToggleGroupMultipleProps) & Name;
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the group, for example "Text alignment". Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
 
 type Ctx = {
   single: boolean;
@@ -113,10 +124,11 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
 });
 
 /** Props of ToggleGroupItem. `pressed` is accepted but the group decides it. */
-export interface ToggleGroupItemProps extends Omit<ToggleProps, 'defaultPressed' | 'onPressedChange'> {
-  /** This item's value in the group's `value`. */
-  value: string;
-}
+export type ToggleGroupItemProps = Omit<ToggleBaseProps, 'defaultPressed' | 'onPressedChange'> &
+  ToggleLabel & {
+    /** This item's value in the group's `value`. */
+    value: string;
+  };
 
 /** One toggle button in a `ToggleGroup`; give it a `value` and an accessible name. */
 export const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(

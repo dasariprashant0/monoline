@@ -2,9 +2,7 @@ import {forwardRef, type HTMLAttributes} from 'react';
 import {cx} from '../../utils/cx';
 import {Slot} from '../../utils/slot';
 
-export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Accessible name. Required: a progress bar without one is meaningless to assistive tech. */
-  'aria-label': string;
+interface ProgressBase extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'aria-label' | 'aria-labelledby'> {
   /** How far along, from 0 to `max`. Null or omitted means indeterminate; a value outside 0 to `max` is treated as null and logs an error. */
   value?: number | null | undefined;
   /** The value that means done. Default 100; zero, negative or NaN falls back to 100 and logs an error. */
@@ -14,6 +12,18 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   /** Renders your child element as the bar. Kept from the Radix version; you rarely want it. */
   asChild?: boolean | undefined;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** What is loading, for example "Uploading report". A progress bar without a name is meaningless to assistive tech. Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type ProgressProps = ProgressBase & Name;
 
 const ok = (n: unknown): n is number => typeof n === 'number' && !Number.isNaN(n);
 const state = (value: number | null, max: number) =>

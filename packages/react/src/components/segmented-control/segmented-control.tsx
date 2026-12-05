@@ -12,8 +12,8 @@ export interface SegmentedOption {
   disabled?: boolean | undefined;
 }
 
-export interface SegmentedControlProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'dir'> {
+interface SegmentedControlBase
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'children' | 'dir' | 'aria-label' | 'aria-labelledby'> {
   /** The segments to show, each with a `value`, a `label` and an optional `disabled`. */
   options: SegmentedOption[];
   /** The selected segment's `value` when controlled. Pair with `onValueChange`. */
@@ -22,8 +22,6 @@ export interface SegmentedControlProps
   defaultValue?: string | undefined;
   /** Called with the new segment's `value` when the user picks a different one. */
   onValueChange?: ((value: string) => void) | undefined;
-  /** Names the control, for example "View". */
-  'aria-label': string;
   /** Disables every segment. Default false. */
   disabled?: boolean | undefined;
   /** Arrow keys move between segments and the control is one Tab stop. False makes every segment its own Tab stop. Default true. */
@@ -35,6 +33,18 @@ export interface SegmentedControlProps
   /** Renders the control's props onto its only child instead of a `div`. Kept from the Radix version; you rarely want it. */
   asChild?: boolean | undefined;
 }
+
+/** `aria-label` or `aria-labelledby` is required: the type fails without a name (ADR 0019). */
+type Name =
+  | {
+      /** Names the control, for example "View". Required unless `aria-labelledby` is set. */
+      'aria-label': string;
+      /** The id of the element that names it. Use it instead of `aria-label` when a visible heading already says it. */
+      'aria-labelledby'?: string | undefined;
+    }
+  | {'aria-label'?: string | undefined; 'aria-labelledby': string};
+
+export type SegmentedControlProps = SegmentedControlBase & Name;
 
 /** A single choice among a few options. Unlike ToggleGroup it can never be empty. A `radiogroup` of `radio` buttons: one Tab stop; arrow keys, Home and End move focus; Space and Enter select. */
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(function SegmentedControl(

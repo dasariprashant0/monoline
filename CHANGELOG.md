@@ -11,6 +11,8 @@ Versions follow [semver](https://semver.org). Before 1.0, a minor version may ch
 - Command: every item's `onSelect` is required. Items without it at runtime are not listed.
 - BlockPricing: `onSelect` is required unless every tier has `href`. A tier with neither renders no button.
 - Tree, SortableList, Rating, OtpInput, Carousel, AvatarGroup, VirtualList, IconButton and ButtonGroup accept `aria-labelledby` in place of `aria-label`; one of the two is required. Their props types are now type aliases, so an `interface` cannot extend them.
+- SegmentedControl, Progress, Toolbar and Slider accept `aria-labelledby` in place of `aria-label`; one of the two is required. A range Slider names each thumb with the label followed by "minimum" or "maximum" either way. Their props types are now type aliases.
+- TabsList and ToggleGroup require `aria-label` or `aria-labelledby`. Toggle and ToggleGroupItem require one when their children are not plain text (an icon), unless `asChild` is set. `ToggleProps`, `TabsListProps` and `ToggleGroupItemProps` are now type aliases (ADR 0019).
 
 ### Deprecated
 
