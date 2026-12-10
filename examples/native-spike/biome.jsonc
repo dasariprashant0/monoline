@@ -1,0 +1,13 @@
+{
+  // Nested config: the repo's rules, plus one option. Biome turns on its React Native rules here because this
+  // package depends on react-native. Button wraps a string child in a Text itself, so a raw string inside it is fine.
+  "root": false,
+  "extends": "//",
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noReactNativeRawText": {"level": "error", "options": {"skip": ["Button"]}}
+      }
+    }
+  }
+}
