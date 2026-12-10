@@ -39,7 +39,7 @@ const until = async (what: string, test: () => Promise<boolean>, ms = 15_000) =>
 };
 
 export async function checkInBrowser(url: string, {ssr}: {ssr: boolean}) {
-  const b = await launchChrome({label: 'monoline-smoke'});
+  const b = await launchChrome({label: 'monoline-smoke-chrome'});
   const errors: string[] = [];
   let loaded = false;
   b.listeners.push((msg: CdpMessage) => {
