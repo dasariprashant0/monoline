@@ -33,6 +33,7 @@
     "ax": "node scripts/ax/run.ts",
     "check:package-types": "node scripts/check-package-types.ts",
     "install-smoke": "node scripts/install-smoke/run.ts",
+    "install-smoke:desktop": "node scripts/install-smoke/desktop.ts",
     "test:vscode": "node --test 'packages/vscode/test/*.test.ts'",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "lint": "biome check --error-on-warnings .",
