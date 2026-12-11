@@ -10,7 +10,6 @@ const script = themeScript({accent: 'teal'});
 const hash = createHash('sha256').update(script).digest('base64');
 
 export default defineConfig({
-  base: './', // the app loads dist/index.html from file://, so asset URLs must be relative
   plugins: [
     react(),
     {
@@ -24,7 +23,7 @@ export default defineConfig({
                 tag: 'meta',
                 attrs: {
                   'http-equiv': 'Content-Security-Policy',
-                  content: `default-src 'self'; script-src 'self' 'sha256-${hash}'; img-src 'self' data:`,
+                  content: `default-src 'self'; script-src 'self' 'sha256-${hash}'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'`,
                 },
                 injectTo: 'head-prepend' as const,
               },

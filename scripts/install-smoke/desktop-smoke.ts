@@ -51,7 +51,11 @@ const run = async (): Promise<Check[]> => {
     `${html.dataset.accent}`,
   );
   const accent = getComputedStyle(html).getPropertyValue('--accent').trim().toLowerCase();
-  check('the CSS paints the teal accent', ['#0f766e', '#2dd4bf', '#5eead4'].includes(accent), accent);
+  check(
+    'the computed --accent is teal (the stylesheet loaded and applied)',
+    ['#0f766e', '#2dd4bf', '#5eead4'].includes(accent),
+    accent,
+  );
   const roots: [string, string][] = [
     ['Button', '.btn'],
     ['Field', '.field'],
@@ -73,7 +77,19 @@ const run = async (): Promise<Check[]> => {
   check('its Close button closes it', await until(() => !q('dialog[open]')));
   button('Actions')?.click();
   check('clicking the DropdownMenu trigger opens a menu', await until(() => q('[role="menu"]')));
-  document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  q('[role="menu"]')?.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  check('Escape closes the menu', await until(() => !q('[role="menu"]')));
+  for (const role of ['switch', 'checkbox']) {
+    const el = q(`[role="${role}"]`);
+    const was = el?.getAttribute('aria-checked');
+    el?.click();
+    const flipped = await until(() => el?.getAttribute('aria-checked') !== was);
+    check(
+      `clicking the ${role} toggles aria-checked`,
+      Boolean(was) && flipped,
+      `${was} -> ${el?.getAttribute('aria-checked')}`,
+    );
+  }
   // A pointer move, not focus(): a hidden window never has focus, so focus events do not fire in it.
   button('Save')?.dispatchEvent(new PointerEvent('pointermove', {bubbles: true, pointerType: 'mouse'}));
   check('a pointer move over the Tooltip trigger shows the tooltip', await until(() => q('[role="tooltip"]'), 2000));
