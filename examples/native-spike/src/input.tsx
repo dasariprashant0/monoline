@@ -7,7 +7,10 @@ interface InputBase
   extends Omit<TextInputProps, 'style' | 'editable' | 'onChangeText' | 'aria-label' | 'accessibilityLabel'> {
   /** `md` (default), `sm` for dense layouts or `lg` for prominent forms. Heights match Button at each size. */
   size?: Size | undefined;
-  /** Draws the danger border. React Native has no `aria-invalid`, so pair it with an error message (ADR 0023). */
+  /**
+   * Draws the danger border and sets `aria-invalid`. react-native-web renders it on the `<input>`; React Native's
+   * own accessibility API has no invalid state, so on a device pair it with an error message (ADR 0023).
+   */
   invalid?: boolean | undefined;
   /** Dims the input and makes it read-only. */
   disabled?: boolean | undefined;
@@ -34,6 +37,8 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
       ref={ref}
       editable={!disabled}
       aria-disabled={disabled}
+      // spike: not in React Native's TextInput types (0.89), so it goes in as a spread.
+      {...(invalid ? {'aria-invalid': true} : {})}
       onChangeText={onValueChange}
       placeholderTextColor={c.muted}
       onFocus={(e) => {
