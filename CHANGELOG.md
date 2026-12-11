@@ -33,6 +33,11 @@ Versions follow [semver](https://semver.org). Before 1.0, a minor version may ch
 - **Props and types from the audit fixes (all optional, nothing removed):** a `labels` object for the built-in strings of Pagination, NumberInput, Calendar, RangeCalendar and FileUpload; `open`, `defaultOpen` and `onOpenChange` on DatePicker and DateRangePicker, and `size` on DateRangePicker; `invalid` on Switch; `onSearchError` on Mentions; exported prop types for Popover, Select, Table, HoverCard, DropdownMenu and the Radix wrappers.
 - **CLI:** `monoline add` now copies the shared helpers a component imports (`utils/slot.tsx`, `utils/overlay.ts`, `utils/cx.ts`), so copied Button, Card and Dialog compile. The registry lists `radix-ui` as a dependency only for components whose copied files import it.
 - **`@monoline/tokens` React Native values:** `native.json`, exported as `@monoline/tokens/native.json`, with colours per theme and accent (resolved to `#RRGGBB` or `rgba()`) and lengths, durations (ms) and the easing curve as numbers.
+- **Starters set the theme before the first paint:** the Vite, Next.js, Astro and React Router starters inline `themeScript` with the same options as their `ThemeProvider` and no longer hard-code `data-theme` (ADR 0013). The Next.js root layout is the getting-started guide's snippet, and its page is a Server Component that renders `@monoline/react` components.
+- **`install-smoke` checks what a visitor gets:** it serves each starter, checks the inline theme script in the served HTML, finds a representative set of 12 components in the server HTML and after hydration in headless Chrome (Dialog opens, no console errors), and checks that the first paint's accent equals the hydrated one.
+- **Electron and Tauri starters** and `npm run install-smoke:desktop`, which installs the packed tarballs into each app and checks the representative set inside the shell under a strict CSP (local only; ADR 0022).
+- **`docs/compatibility.md`:** each platform and feature with its level (supported, experimental, unsupported, unverified) and the command that showed it.
+- **React Native spike** in `examples/native-spike` (private, not published): Button, Input and Switch on React Native with the token values. ADR 0023 defers `@monoline/native`.
 
 ### Changed
 

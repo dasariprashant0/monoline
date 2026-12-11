@@ -10,11 +10,15 @@ Three small apps that use Monoline the way a consumer would: `import '@monoline/
 
 `styling-poc/` is the M2 styling comparison: Button, Alert, Tabs and Dialog built with plain CSS, CSS Modules, Vanilla Extract and Panda over one behaviour layer ([ADR 0015](../docs/decisions/0015-styling-approach.md), numbers in [docs/audit/m2-styling-poc.md](../docs/audit/m2-styling-poc.md)). It has its own `package.json` and lockfile, is not a workspace and is not in CI; its README says how to run it.
 
+`native-spike/` is the M4 React Native spike (package name `@monoline/native`, private): Button, Input and Switch on React Native primitives with the values from `packages/tokens/dist/native.json`, tested under React Native's Jest preset and rendered in Chrome through react-native-web. Like `styling-poc` it has its own `package.json` and lockfile and is not a workspace; it is in the root Biome lint only. [ADR 0023](../docs/decisions/0023-react-native.md) defers it; its README says how to run it.
+
 `consumer-types/` is not an app: one type-only file that fails to compile if an optional prop of any exported component rejects an explicit `undefined` ([ADR 0009](../docs/decisions/0009-exact-optional-property-types.md)). `npm run typecheck:examples` checks it and the three apps.
 
 ## Starter
 
 Starters in `starters/`: `vite`, `next` (App Router), `astro` and `react-router` (the framework mode Remix became). Each is a standalone app with no aliases: it imports `@monoline/react` and `@monoline/css` like any consumer. `npm run install-smoke` (repo root, after `npm run build`) packs both packages, installs the tarballs into a fresh temp dir with React 18 and with React 19, builds every starter (Next.js only on React 19, which it needs) and server-renders from the ESM and CJS entry points.
+
+`electron` and `tauri` are desktop starters: the same Vite and React app inside each shell, under a strict CSP. `npm run install-smoke:desktop` installs the packed tarballs into them and runs each app's self-check (local only, needs Rust for Tauri; [ADR 0022](../docs/decisions/0022-desktop-shells.md)). All the starters inline `themeScript` with their `ThemeProvider`'s options; `install-smoke` checks each one in headless Chrome ([docs/compatibility.md](../docs/compatibility.md)).
 
 The starters depend on `@monoline/css` and `@monoline/react` `^0.5.0`. Until 0.5.0 is published, `npm install` in a copied starter fails; `npm run install-smoke` installs the packed local packages instead.
 

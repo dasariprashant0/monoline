@@ -1,6 +1,6 @@
 # 0022: Desktop shells: Electron and Tauri get a starter and a smoke, not a package
 
-Status: proposed (M4, 2026-12-12), revised after an independent review (accept with changes). Electron and Tauri both run the representative set from the packed tarballs on macOS arm64; both are **experimental**, because the desktop smoke runs locally and is not part of CI (user decision).
+Status: accepted (M4, 2026-12-12, after an independent review; its required changes are in). Electron and Tauri both run the representative set from the packed tarballs on macOS arm64; both are **experimental**, because the desktop smoke runs locally and is not part of CI (user decision).
 
 ## Context
 

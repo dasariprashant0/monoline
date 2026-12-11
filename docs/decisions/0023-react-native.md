@@ -1,13 +1,13 @@
 # 0023: React Native: defer `@monoline/native`; the spike stays in `examples/`
 
-Status: proposed (M4, 2026-12-10; revised 2026-12-11 after an independent review). Recommends **defer**, with an owner, a review point and a sunset (see "Decision"). Nothing is published and nothing under `packages/*` changes.
+Status: accepted (M4, 2026-12-12, after an independent review; its required changes are in). **Defer**, with an owner, a review point and a sunset (see "Decision"). Nothing is published and nothing under `packages/*` changes.
 
 ## Context
 
 - M4 asks for a time-boxed spike, not a product: a separate `@monoline/native` that shares tokens and TypeScript contracts with the web, never DOM components; Button, Input and Switch with React Native Testing Library; then a go / no-go ADR on cost, demand and maintenance ([MISSION.md](../MISSION.md) M4).
 - What exists for React Native today: `packages/tokens/dist/native.json`, generated from `packages/tokens/src/tokens.ts` ([ADR 0014](0014-token-source-of-truth.md)). It holds 28 colours for each of the 3 × 8 theme and accent pairs, and 50 unthemed values: type sizes, weights, leading, spacing, radii, opacity, durations and ease, layout widths, breakpoints, z-index, control heights. 12 tokens are left out (`$omitted`): fonts, `--focus-ring`, `--hatch`, display and heading sizes, `--measure`, shadows. `@monoline/tokens` is `private`, so none of it is installable by an app today.
 - [ADR 0015](0015-styling-approach.md) found that React Native reach comes from the token values, not the styling layer. This ADR tests the next step: components.
-- The spike is [`examples/native-spike`](../../examples/native-spike) (package name `@monoline/native`, `private`, own lockfile, not a workspace), on the pattern of `examples/styling-poc`. It is in the root Biome lint and format check (`npm run lint`, which CI runs), because the root `biome.json` covers `.` and the spike's `biome.jsonc` extends it. It is not in the root typecheck, tests or build, nor in CI's example jobs.
+- The spike is [`examples/native-spike`](../../examples/native-spike) (package name `@monoline/native`, `private`, own lockfile, not a workspace), on the pattern of `examples/styling-poc`. It is in the root Biome lint and format check (`npm run lint`, which CI runs), because the root `biome.jsonc` covers `.` and the spike's `biome.jsonc` extends it. It is not in the root typecheck, tests or build, nor in CI's example jobs.
 - No Xcode, iOS simulator, Android SDK or emulator exists here. Everything about iOS and Android devices below is **unverified**. What was run: the component code under React Native's own Jest preset, and the same code in headless Chrome through react-native-web.
 - Skills used: `agentic-council:pathfinder-platform-audit` (the HIG, Material and web checklist behind "Platform audit" below), `engineering:architecture` (this record's format).
 
@@ -207,8 +207,8 @@ The spike's own results stay here, not in the compatibility table: React Native 
 
 ## Action items
 
-1. [ ] Independent challenge of this record, then set Status (M4 lead). The first review (2026-12-11) asked for the changes in this revision.
-2. [ ] Add the rows above to `docs/compatibility.md` (the lead records it in ROADMAP).
-3. [ ] Decisions README row, CHANGELOG line, `examples/README.md` paragraph for `native-spike` (lead).
-4. [ ] Web inconsistencies: `02-buttons.css:4` opacity 0.55 vs `--opacity-disabled`; raw `10px` / `18px` in `03-form-fields.css:12-13` (the lead records it in ROADMAP).
+1. [x] Independent challenge of this record, then set Status (M4 lead). The first review (2026-12-11) asked for the changes in this revision.
+2. [x] Add the rows above to `docs/compatibility.md` (the lead records it in ROADMAP).
+3. [x] Decisions README row, CHANGELOG line, `examples/README.md` paragraph for `native-spike` (lead).
+4. [x] Web inconsistencies: `02-buttons.css:4` opacity 0.55 vs `--opacity-disabled`; raw `10px` / `18px` in `03-form-fields.css:12-13` (the lead records it in ROADMAP).
 5. [ ] At each milestone close and at M6, check triggers 1 to 4 and record the result in `docs/ROADMAP.md` (lead); at 1.0 with no trigger fired, set this record to no-go.
