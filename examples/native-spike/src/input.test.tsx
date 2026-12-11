@@ -47,9 +47,16 @@ describe('Input', () => {
     expect(input).toHaveDisplayValue('AB');
   });
 
-  it('draws the danger border when invalid', async () => {
+  it('draws the danger border and sets aria-invalid when invalid', async () => {
     await render(<Input aria-label="Email" invalid />);
-    expect(screen.getByLabelText('Email')).toHaveStyle({borderColor: warm.danger});
+    const input = screen.getByLabelText('Email');
+    expect(input).toHaveStyle({borderColor: warm.danger});
+    expect(input).toHaveProp('aria-invalid', true);
+  });
+
+  it('sets no aria-invalid when valid', async () => {
+    await render(<Input aria-label="Email" />);
+    expect(screen.getByLabelText('Email')).not.toHaveProp('aria-invalid');
   });
 
   it('is read-only and dimmed when disabled', async () => {

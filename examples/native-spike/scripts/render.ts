@@ -95,6 +95,17 @@ check(
   'readOnly',
 );
 check(
+  'invalid input is aria-invalid, valid one is not',
+  `${await attr('input-invalid', 'aria-invalid')} ${await attr('input', 'aria-invalid')}` === 'true null',
+  `${await attr('input-invalid', 'aria-invalid')} ${await attr('input', 'aria-invalid')}`,
+);
+// hitSlop: records what the web does with it. react-native-web's Pressable and View never read hitSlop, so a point
+// 10px above the switch (inside the 14px slop) should hit something else. A device would differ: unverified.
+const slop = await evaluate(
+  `(() => { const s = document.querySelector('[data-testid="switch"]'); const r = s.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top - 10); return [Math.round(r.width) + 'x' + Math.round(r.height), s.contains(hit)].join(' '); })()`,
+);
+check('web ignores hitSlop: 10px above the switch misses it', slop.endsWith(' false'), `box ${slop}`);
+check(
   'switch has role=switch, aria-checked=false',
   `${await attr('switch', 'role')} ${await attr('switch', 'aria-checked')}` === 'switch false',
   `${await attr('switch', 'role')} ${await attr('switch', 'aria-checked')}`,
