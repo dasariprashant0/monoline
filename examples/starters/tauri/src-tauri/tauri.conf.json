@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "monoline-starter-tauri",
+  "version": "0.0.0",
+  "identifier": "com.example.monoline-starter-tauri",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [{"title": "Monoline + Tauri", "width": 960, "height": 720}],
+    "security": {"csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:"}
+  },
+  "bundle": {"active": false, "icon": ["icons/icon.png"]}
+}
