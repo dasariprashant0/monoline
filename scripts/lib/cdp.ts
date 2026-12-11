@@ -94,7 +94,9 @@ async function launchOnce({extraArgs = [], label = 'monoline'}: {extraArgs?: str
   });
   let closing = false;
   chrome.on('exit', (code) => {
-    if (!closing && !existsSync(join(profile, 'DevToolsActivePort')))
+    // Chrome writes its profile back while it shuts down, after close() removed it: remove it again once it is gone.
+    if (closing) rmSync(profile, {recursive: true, force: true});
+    else if (!existsSync(join(profile, 'DevToolsActivePort')))
       console.error(`Chrome exited early (code ${code}).\n${chromeLog.slice(-1500)}`);
   });
   const close = () => {
