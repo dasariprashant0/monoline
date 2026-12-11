@@ -5,8 +5,11 @@
 // and the app prints one JSON line and exits with its code.
 //   node scripts/install-smoke/desktop.ts [--app electron|tauri]   (default: both)
 // Needs a prior `npm run build`, the npm registry, and (Electron) the Electron binary download from GitHub, about
-// 100 MB into the temp dir. Tauri needs a Rust toolchain (cargo); without one it builds the web frontend, checks it,
-// and reports the app run as skipped. Run outside the sandbox: Electron and the Tauri app open a window.
+// 130 MB into the temp dir. Tauri needs a Rust toolchain (cargo); without one the default run builds and checks the
+// web frontend and skips the app, and `--app tauri` fails. Run outside the sandbox: both apps open a window, and the
+// sandbox cannot read ~/.cargo. Cargo output stays in $TMPDIR/monoline-desktop-cargo-target between runs (the OS may
+// clean $TMPDIR); free it with: rm -rf "$TMPDIR/monoline-desktop-cargo-target"
+// Both smokes run locally only, with React 19 (the starters' range); neither is part of CI.
 import {spawn, spawnSync} from 'node:child_process';
 import {cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {homedir, tmpdir} from 'node:os';
@@ -16,6 +19,7 @@ const root = resolve(new URL('../..', import.meta.url).pathname);
 const APPS = ['electron', 'tauri'];
 const aArg = process.argv.indexOf('--app');
 const apps = aArg > 0 ? [process.argv[aArg + 1]] : APPS;
+const explicit = aArg > 0;
 for (const a of apps)
   if (!APPS.includes(a ?? '')) {
     console.error('--app takes electron or tauri');
@@ -33,7 +37,7 @@ const env = {
   npm_config_cache: join(work, 'npm-cache'),
   npm_config_update_notifier: 'false',
   electron_config_cache: join(work, 'electron-cache'), // the binary zip lands here, not in ~/Library/Caches
-  // Rust output is kept between runs (a first build compiles about 400 crates); it is never inside the repo.
+  // Rust output is kept between runs, so only the first build compiles every crate; it is never inside the repo.
   CARGO_TARGET_DIR: join(tmpdir(), 'monoline-desktop-cargo-target'),
 };
 const sh = (cmd: string, args: string[], cwd: string) => {
@@ -94,6 +98,7 @@ for (const app of apps as string[]) {
     for (const t of tarballs) pkg.dependencies[t.includes('-css-') ? '@monoline/css' : '@monoline/react'] = `file:${t}`;
     writeFileSync(pkgFile, JSON.stringify(pkg, null, 2));
     await timed('install', times, () => sh('npm', ['install', '--no-audit', '--no-fund'], dir));
+    const react = JSON.parse(readFileSync(join(dir, 'node_modules/react/package.json'), 'utf8')).version;
     // The built page must hold, verbatim, the script the installed tarball produces for the starter's options.
     const headHasScript = () => {
       const script = sh('node', ['--input-type=module', '-e', THEME_SCRIPT], dir);
@@ -112,6 +117,7 @@ for (const app of apps as string[]) {
       console.log(
         JSON.stringify({
           app,
+          react,
           times,
           electronDist: size(join(dir, 'node_modules/electron/dist')),
           download: size(env.electron_config_cache),
@@ -123,7 +129,8 @@ for (const app of apps as string[]) {
       // Without Rust only the web frontend can be proven: it builds from the tarball with the theme script inline.
       await timed('build', times, () => sh('npm', ['run', 'build'], dir));
       headHasScript();
-      console.log(JSON.stringify({app, times}));
+      console.log(JSON.stringify({app, react, times}));
+      if (explicit) throw new Error('cargo not found (install Rust: https://rustup.rs); the web frontend built');
       console.log('SKIP tauri app run: cargo not found (install Rust: https://rustup.rs), web frontend built\n');
       continue;
     } else {
@@ -132,7 +139,20 @@ for (const app of apps as string[]) {
       headHasScript();
       const bin = join(env.CARGO_TARGET_DIR, 'debug/monoline-starter-tauri');
       const run = await timed('run', times, () => runApp(bin, [], dir));
-      console.log(JSON.stringify({app, times, binary: size(bin), cargoTarget: size(env.CARGO_TARGET_DIR)}));
+      const lock = readFileSync(join(dir, 'src-tauri/Cargo.lock'), 'utf8');
+      const crate = (name: string) => lock.match(new RegExp(`name = "${name}"\\nversion = "([^"]+)"`))?.[1];
+      console.log(
+        JSON.stringify({
+          app,
+          react,
+          tauri: crate('tauri'),
+          wry: crate('wry'),
+          crates: lock.match(/^\[\[package\]\]/gm)?.length,
+          times,
+          binary: size(bin),
+          cargoTarget: size(env.CARGO_TARGET_DIR),
+        }),
+      );
       console.log(run.result ? JSON.stringify(run.result, null, 2) : run.log);
       if (run.code !== 0 || !run.result?.ok) throw new Error(`the app exited ${run.code}`);
     }
