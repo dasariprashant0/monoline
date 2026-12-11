@@ -1,0 +1,6 @@
+{
+  // The web entry and Vite config, which need the DOM lib that src/ must not see.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"lib": ["ES2023", "DOM"], "types": ["node"]},
+  "include": ["web", "vite.config.ts"]
+}
