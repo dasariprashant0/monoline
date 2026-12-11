@@ -41,7 +41,7 @@ app.whenReady().then(async () => {
     await win.loadFile(page);
     finish(
       await win.webContents.executeJavaScript(
-        'window.__monolineSmoke ?? {ok: false, errors: ["no self-check: build with VITE_MONOLINE_SMOKE=1"]}',
+        'window.__monolineSmoke ?? {ok: false, errors: ["no self-check: src/smoke.ts is the empty stub; run scripts/install-smoke/desktop.ts"]}',
       ),
     );
   } catch (e) {

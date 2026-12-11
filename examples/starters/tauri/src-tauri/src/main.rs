@@ -1,6 +1,6 @@
 // Tauri shell for the Monoline starter. `npm run tauri dev` opens the app.
-// The `report` command serves the desktop smoke (scripts/install-smoke/desktop.ts): the web frontend, built with
-// VITE_MONOLINE_SMOKE=1, checks itself in the web view and calls it once with its JSON result and exit code.
+// The `report` command serves the desktop smoke (scripts/install-smoke/desktop.ts): there the web frontend carries a
+// self-check in src/smoke.ts, runs it in the web view and calls `report` once with its JSON result and exit code.
 // A normal build never calls it.
 
 #[tauri::command]

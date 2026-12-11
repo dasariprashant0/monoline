@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Desktop-shell smoke (ADR 0022). Packs @monoline/css and @monoline/react, installs the tarballs into a copy of
-// examples/starters/electron and examples/starters/tauri in a temp dir, builds each app with its self-check
-// (src/smoke.ts, VITE_MONOLINE_SMOKE=1) and runs it: the check runs inside the shell's own web view and the app
-// prints one JSON line and exits with its code.
+// examples/starters/electron and examples/starters/tauri in a temp dir, copies in the representative set (demo.tsx)
+// and the self-check (desktop-smoke.ts), builds each app and runs it: the check runs inside the shell's own web view
+// and the app prints one JSON line and exits with its code.
 //   node scripts/install-smoke/desktop.ts [--app electron|tauri]   (default: both)
 // Needs a prior `npm run build`, the npm registry, and (Electron) the Electron binary download from GitHub, about
 // 100 MB into the temp dir. Tauri needs a Rust toolchain (cargo); without one it builds the web frontend, checks it,
@@ -25,13 +25,6 @@ if (!existsSync(join(root, 'packages/react/dist/index.js'))) {
   console.error('Build first: npm run build');
   process.exit(2);
 }
-// One self-check for both shells, so a pass means the same thing in Chromium and WKWebView.
-const smokeFile = (app: string) => readFileSync(join(root, 'examples/starters', app, 'src/smoke.ts'), 'utf8');
-if (smokeFile('electron') !== smokeFile('tauri')) {
-  console.error('examples/starters/{electron,tauri}/src/smoke.ts differ; keep them identical');
-  process.exit(1);
-}
-
 const work = mkdtempSync(join(tmpdir(), 'monoline-desktop-'));
 const cargoBin = join(homedir(), '.cargo/bin');
 const env = {
@@ -42,7 +35,6 @@ const env = {
   electron_config_cache: join(work, 'electron-cache'), // the binary zip lands here, not in ~/Library/Caches
   // Rust output is kept between runs (a first build compiles about 400 crates); it is never inside the repo.
   CARGO_TARGET_DIR: join(tmpdir(), 'monoline-desktop-cargo-target'),
-  VITE_MONOLINE_SMOKE: '1',
 };
 const sh = (cmd: string, args: string[], cwd: string) => {
   console.log(`$ ${cmd} ${args.join(' ')}`);
@@ -94,6 +86,9 @@ for (const app of apps as string[]) {
       recursive: true,
       filter: (s) => !/node_modules|\/dist$|\/target$|\/gen$/.test(s),
     });
+    // The representative set and the self-check, over the starter's own small demo and its empty smoke stub.
+    cpSync(join(root, 'scripts/install-smoke/demo.tsx'), join(dir, 'src/demo.tsx'));
+    cpSync(join(root, 'scripts/install-smoke/desktop-smoke.ts'), join(dir, 'src/smoke.ts'));
     const pkgFile = join(dir, 'package.json');
     const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
     for (const t of tarballs) pkg.dependencies[t.includes('-css-') ? '@monoline/css' : '@monoline/react'] = `file:${t}`;
