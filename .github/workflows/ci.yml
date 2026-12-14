@@ -103,7 +103,8 @@ jobs:
         run: node -p "require('react/package.json').version"
       - run: npm test -w @monoline/react
 
-  # Packs the tarballs, installs them into a fresh directory with React 18 and 19, builds the starters.
+  # Packs the tarballs, installs them into a fresh directory with React 18 and 19, builds and serves the starters, and
+  # checks each one in headless Chrome (docs/compatibility.md).
   install-smoke:
     needs: build
     runs-on: ubuntu-latest
@@ -118,6 +119,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: dist}
       - run: npm run install-smoke
+        env:
+          CHROME: /usr/bin/google-chrome
 
   # Real keyboard and pointer input in Chrome against apps/docs/dist. One retry; a test that needs it is reported as FLAKY.
   e2e:

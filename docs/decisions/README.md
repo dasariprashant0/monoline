@@ -25,3 +25,5 @@ Short records of choices that shaped the code. One file each: context, decision,
 | [0019](0019-required-handlers-and-accessible-names.md) | Handlers of always-rendered controls and names of icon-only controls are required in the types; without a handler at runtime the control is not rendered |
 | [0020](0020-variant-check.md) | Variant check: every styling value has a selector, read from the component source |
 | [0021](0021-remaining-radix-components.md) | Collapsible, Accordion and ScrollArea leave Radix (same props, refs and attributes); NavigationMenu, Toast and Slider stay, with the reasons and size estimates |
+| [0022](0022-desktop-shells.md) | Electron and Tauri get a starter and a local smoke (`npm run install-smoke:desktop`), not a package; both experimental |
+| [0023](0023-react-native.md) | React Native: defer `@monoline/native`; the spike stays in `examples/native-spike`, tokens (`native.json`) are the offer, revisited at each milestone, no-go at 1.0 if nothing changes |

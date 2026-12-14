@@ -1,0 +1,24 @@
+{
+  // The components and tests. No DOM lib: a DOM type reaching the native code fails here (ADR 0023, contracts).
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    // react-native 0.89's own declarations fail under skipLibCheck: false (TS2411, TS2344, TS2416 in
+    // types_generated), which the other examples keep on.
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src"]
+}

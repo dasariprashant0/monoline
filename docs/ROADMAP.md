@@ -37,7 +37,7 @@ Skip on purpose: 3D, WebGL and glow effects; enterprise-only widgets (Transfer, 
 | 0.1 Per-module build and size budget | done | `scripts/size.ts`; budgets raised on purpose (all CSS 21 KB; Tooltip +0.3, Popover +0.3, DropdownMenu +0.2, Select +0.1 KB for anchor positioning), see ADR 0002 |
 | 0.2 Green CI on GitHub | unverified | workflows exist in `.github/workflows`; run history not read |
 | 0.3 Publish to npm with provenance | open | workflow, `scripts/release.ts` and a release dry run exist; the owner decides when to publish. `@monoline/tokens` has never been published |
-| 0.4 Clean installs in Vite, Next.js, Astro, React Router | done | `npm run install-smoke` (`scripts/install-smoke/run.ts`), `examples/starters/{vite,next,astro,react-router}`. A React Router starter stands in for Remix |
+| 0.4 Clean installs in Vite, Next.js, Astro, React Router | done | `npm run install-smoke` (`scripts/install-smoke/run.ts`), `examples/starters/{vite,next,astro,react-router}`. A React Router starter stands in for Remix. M4: each starter is served and checked in headless Chrome; levels per platform in `docs/compatibility.md` |
 | 0.5 React 18 and 19 matrix | done | `react-matrix` job in `.github/workflows/ci.yml` (run history not read) |
 | 0.6 Real-browser interaction tests | partial | `scripts/e2e` runs in Chrome. Firefox and WebKit run a smoke test only (`scripts/e2e/cross-browser/smoke.mjs`) |
 | 0.7 CSS split with `@layer` | done | `core.css` plus per-component files; layers added in `packages/css/scripts/bundle.ts` (ADR 0003) |
@@ -79,6 +79,18 @@ Open: tests against react-hook-form and TanStack Form (no test workspace).
 - Benchmark page: `apps/docs/src/site/Compare.tsx` exists. The written benchmark (2026-11-20) is `docs/archive/BENCHMARK.md`.
 - Governance: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` exist. No RFC process; decisions go in `docs/decisions/`.
 - Real users: no evidence yet. Dogfood first, then three outside projects.
+
+## Platforms (M4)
+
+Levels and the command behind each: [compatibility.md](compatibility.md).
+
+| Item | Status | Evidence |
+|---|---|---|
+| Web: Vite, Next.js App Router (Server Components), Astro, React Router | supported | `npm run install-smoke`, React 18 and 19 (Next 19 only) |
+| Electron, Tauri | experimental: run locally, not in CI (ADR 0022) | `npm run install-smoke:desktop`; macOS arm64 only |
+| React Native (`@monoline/native`) | deferred (ADR 0023): owner is the project owner; at each milestone close and at M6 the lead checks triggers 1-4 and records the result here; no trigger by 1.0 means no-go and the spike moves to `docs/archive/` or is deleted | `examples/native-spike`, `docs/decisions/0023-react-native.md`. 2026-12-12 (M4 close): triggers 1-4 not fired (no requests, no device CI, `@monoline/tokens` unpublished, React Native has no invalid state) |
+| `.btn:disabled` opacity 0.55 instead of `--opacity-disabled` (0.5) | open | `packages/css/src/components/02-buttons.css:4`; found by the native spike (ADR 0023) |
+| `.input-sm` / `.input-lg` pad with raw `10px` / `18px`, not tokens | open | `packages/css/src/components/03-form-fields.css:12-13`; the spike uses `--s3` / `--s4` (ADR 0023) |
 
 ## Platform enhancements
 

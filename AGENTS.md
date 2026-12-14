@@ -53,7 +53,7 @@ Scripts are TypeScript that Node runs directly (type stripping, Node 22.18 or la
 Agents often run in a sandbox (macOS Seatbelt in Claude Code). Most commands, `npm run build` included, work inside it. These do not:
 
 - `e2e`, `ax` and `test:css-browser` launch Chrome, which the sandbox blocks. Run them outside it.
-- `install-smoke` builds an Astro starter, which writes `~/Library/Preferences/astro`. Run it outside the sandbox.
+- `install-smoke` builds an Astro starter, which writes `~/Library/Preferences/astro`, and opens each starter in headless Chrome; `install-smoke:desktop` downloads Electron and runs the Electron and Tauri apps. Run both outside the sandbox.
 - `npx skills find` and other skills.sh calls return nothing unless `NODE_USE_ENV_PROXY=1` is set.
 - Pass `--cache "$TMPDIR/npm-cache"` to `npm install`; the default cache is outside the writable folders.
 
@@ -140,7 +140,7 @@ CSS styles these attributes (`[data-state="open"]`, `[aria-invalid="true"]`, `:d
 
 - A file that uses a client-only React API (state, effects, refs, context; the list is in `packages/react/scripts/check-use-client.ts`) starts with `'use client'`; `npm run check` fails otherwise. Other files stay without it so they render on the server. Today: 82 of 143 files have it.
 - Read `window`, `document`, `localStorage` and `matchMedia` in effects and event handlers only; at module scope guard them with `typeof window !== 'undefined'`. Render output must be the same on the server and the client: ids come from `useId`. Today: 7 files read `window`, all in effects or handlers.
-- A Server Component may import any export of `@monoline/react` and render it: a `'use client'` file is a client boundary. It may pass serializable props and JSX children; handlers (`onValueChange`) and render props need a client parent. (RSC is not yet built in Next; M4 proves it.)
+- A Server Component may import any export of `@monoline/react` and render it: a `'use client'` file is a client boundary. It may pass serializable props and JSX children; handlers (`onValueChange`) and render props need a client parent. Verified in the Next.js 15 App Router: a Server Component imports Card, Badge, Alert and Button from the package root and renders them (`npm run install-smoke -- --starter next`).
 
 ### Dependencies and platform features
 
